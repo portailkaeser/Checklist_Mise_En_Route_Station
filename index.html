@@ -104,6 +104,7 @@ button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit
   background:#2D343C;color:#FFD100;border:1px solid rgba(255,209,0,.35);
   white-space:nowrap;
 }
+.brand-pill.off{color:#FCA5A5;border-color:rgba(252,165,165,.45)}
 .brand .sub{font-family:var(--sans);font-size:11.5px;color:#CBD5E1;letter-spacing:0}
 .topbar .spacer{flex:1}
 .chip-client{
@@ -853,7 +854,7 @@ input.miss:not(:disabled)::placeholder,textarea.miss:not(:disabled)::placeholder
       <div class="brand-txt">
         <div class="brand-row">
           <h1>Mise en route <span class="hl">station</span></h1>
-          <span class="brand-pill">Check-list • Hors ligne</span>
+          <span class="brand-pill" id="netPill">Check-list • En ligne</span>
         </div>
         <span class="sub">Contrôle électrique, bilan aéraulique, raccordements et rapport PDF</span>
       </div>
@@ -1083,7 +1084,7 @@ input.miss:not(:disabled)::placeholder,textarea.miss:not(:disabled)::placeholder
     <div class="adm-bar usr-v" hidden>
       <input type="search" id="usrSearch" placeholder="Rechercher un nom ou une adresse e-mail…">
       <button class="btn" id="usrRefresh">Actualiser</button>
-      <button type="button" class="btn primary" id="authInvite" title="Copier le lien d'inscription à envoyer aux nouveaux utilisateurs">Lien d'inscription</button>
+      <button type="button" class="btn primary" id="authInvite" title="Copier le lien de l'application à envoyer aux utilisateurs (connexion avec leurs identifiants Pôle Expert)">Copier le lien</button>
       <span class="count" id="usrCount"></span>
     </div>
     <div class="usr-body usr-v" id="usrBody" hidden><table class="adm-tbl usr-tbl" id="usrTbl"></table></div>
@@ -1234,6 +1235,12 @@ const FileEnvoi = (() => {
 function majBandeauReseau(){
   const b = $('#netBadge');
   if (b) b.hidden = (navigator.onLine !== false);
+  const p = $('#netPill');
+  if (p){
+    const off = (navigator.onLine === false);
+    p.textContent = 'Check-list \u2022 ' + (off ? 'Hors ligne' : 'En ligne');
+    p.classList.toggle('off', off);
+  }
 }
 
 async function majFileUI(texte){
@@ -3368,7 +3375,7 @@ function admWire(){
 </script>
 <div class="authov no-print" id="authOv" role="dialog" aria-modal="true" aria-label="Connexion">
   <div class="authbox">
-    <div class="authhead"><div class="authbrand">Mise en route station</div><div class="authsub">Accès réservé</div></div>
+    <div class="authhead"><div class="authbrand">Mise en route station</div><div class="authsub">Accès réservé • identifiants Pôle Expert</div></div>
     <form id="auForm" novalidate>
       <h2 id="auTitre">Connexion</h2>
       <div class="f hidden" id="auNomW"><label><span class="lt">Nom et prénom</span></label><input id="au_nom" type="text" autocomplete="name"></div>
@@ -3398,6 +3405,8 @@ function admWire(){
                       l'inscription est refusée sans lui.
      domaines       — facultatif : liste de domaines e-mail autorisés
                       (ex. ['kaeser.com']). Vide = tous.
+     inscription    — false (par défaut) : aucun compte ne se crée depuis cette page,
+                      les utilisateurs se connectent avec leurs identifiants Pôle Expert.
      verifierEmail  — true : l'e-mail doit être confirmé (lien reçu par mail)
                       avant la première connexion.
    Côté Firebase : Authentication > Méthode de connexion > activer
@@ -3410,7 +3419,8 @@ function admWire(){
     apiKey: 'AIzaSyBvgjz4FAVpKpSdfIw46JOEHe1Os3kKHSY',
     codeInvitation: '',
     domaines: [],
-    verifierEmail: true
+    verifierEmail: true,
+    inscription: false   /* false : pas de création de compte ici ; on utilise les comptes de Pôle Expert */
   };
   const KEY = 'mer:auth';
   const q = s => document.querySelector(s);
@@ -3478,6 +3488,7 @@ function admWire(){
     clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.add('hidden'), 4500);
   }
   function setVue(v){
+    if (v === 'inscription' && !AUTH_CONFIG.inscription) v = 'login';
     vue = v; msg('');
     const login = v === 'login', insc = v === 'inscription', oubli = v === 'oubli';
     q('#auTitre').textContent = login ? 'Connexion' : insc ? 'Créer un compte' : 'Mot de passe oublié';
@@ -3486,6 +3497,7 @@ function admWire(){
     q('#au_pw').autocomplete = insc ? 'new-password' : 'current-password';
     q('#auGo').textContent = login ? 'Se connecter' : insc ? 'Créer mon compte' : 'Envoyer le lien';
     show('#auL1', login);
+    show('#auL2', !login || AUTH_CONFIG.inscription);
     q('#auL2').textContent = login ? 'Créer un compte' : (insc ? "J'ai déjà un compte" : 'Retour à la connexion');
     setTimeout(() => { const f = q(insc ? '#au_nom' : '#au_email'); if (f) f.focus(); }, 30);
   }
@@ -3522,6 +3534,7 @@ function admWire(){
     return s;
   }
   async function sInscrire(nom, email, pw){
+    if (!AUTH_CONFIG.inscription) throw new Error("La création de compte est désactivée : utilisez vos identifiants Pôle Expert.");
     const dom = (email.split('@')[1] || '').toLowerCase();
     if (AUTH_CONFIG.domaines.length && !AUTH_CONFIG.domaines.map(d => d.toLowerCase()).includes(dom))
       throw new Error("Cette adresse e-mail n'est pas autorisée à s'inscrire.");
@@ -3580,6 +3593,7 @@ function admWire(){
   /* ---------- lien d'inscription à envoyer ---------- */
   function lienInscription(){
     const base = location.href.split('#')[0].split('?')[0];
+    if (!AUTH_CONFIG.inscription) return base;
     return base + '#inscription' + (AUTH_CONFIG.codeInvitation ? '=' + encodeURIComponent(AUTH_CONFIG.codeInvitation) : '');
   }
   q('#authInvite').addEventListener('click', async () => {
@@ -3590,7 +3604,7 @@ function admWire(){
       document.body.appendChild(t); t.select(); try { ok = document.execCommand('copy'); } catch(_){} t.remove();
     }
     if (location.protocol === 'file:') toast("Lien copié, mais il ne fonctionnera que depuis l'adresse hébergée (https://…).");
-    else toast(ok ? "Lien d'inscription copié : collez-le dans votre e-mail." : lien);
+    else toast(ok ? "Lien copié : collez-le dans votre e-mail. Connexion avec les identifiants Pôle Expert." : lien);
   });
 
   /* ---------- session : renouvellement et démarrage ---------- */
@@ -3605,6 +3619,7 @@ function admWire(){
     }
   }
   function lireLien(){
+    if (!AUTH_CONFIG.inscription) return false;
     const m = location.hash.match(/^#inscription(?:=(.*))?$/);
     if (!m) return false;
     try { codeLien = AUTH_CONFIG.codeInvitation && decodeURIComponent(m[1] || '') === AUTH_CONFIG.codeInvitation ? AUTH_CONFIG.codeInvitation : ''; } catch(e){ codeLien = ''; }
