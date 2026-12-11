@@ -36,32 +36,38 @@
 //# sourceMappingURL=html2pdf.bundle.min.js.map</script>
 <style>
 :root{
-  --bg:#E6E9EC;
+  --bg:#F8FAFC;
   --surface:#FFFFFF;
-  --surface-2:#F4F6F7;
-  --ink:#11151A;
-  --ink-2:#59616B;
-  --ink-3:#858D97;
-  --line:#D3D8DD;
-  --line-2:#AEB6BF;
-  --accent:#00596B;
-  --accent-2:#0A7E92;
-  --accent-soft:#DCEEF1;
-  --ok:#166B4A;
-  --ok-soft:#DFF0E7;
-  --warn:#8A5A05;
-  --warn-soft:#FBEED4;
-  --bad:#A82A1E;
-  --bad-soft:#FBE3E0;
-  --r:3px;
+  --surface-2:#F1F5F9;
+  --ink:#1E2328;
+  --ink-2:#475569;
+  --ink-3:#64748B;
+  --line:#E2E8F0;
+  --line-2:#CBD5E1;
+  --accent:#1E2328;
+  --accent-2:#FFD100;
+  --accent-hover:#F0C200;
+  --accent-soft:#FFF9DB;
+  --emerald:#059669;
+  --emerald-hover:#047857;
+  --ok:#059669;
+  --ok-soft:#ECFDF5;
+  --warn:#B45309;
+  --warn-soft:#FFFBEB;
+  --bad:#DC2626;
+  --bad-soft:#FEF2F2;
+  --r:14px;
+  --r-sm:10px;
   --sans:"IBM Plex Sans",system-ui,-apple-system,Segoe UI,sans-serif;
-  --cond:"IBM Plex Sans Condensed","IBM Plex Sans",system-ui,sans-serif;
+  --cond:"IBM Plex Sans",system-ui,-apple-system,Segoe UI,sans-serif;
   --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
 }
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
 body{
-  background:var(--bg);
+  background-color:var(--bg);
+  background-image:radial-gradient(#CBD5E1 1px, transparent 1px);
+  background-size:20px 20px;
   color:var(--ink);
   font-family:var(--sans);
   font-size:14px;
@@ -73,135 +79,160 @@ button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit
 /* ---------- bandeau ---------- */
 .topbar{
   position:sticky;top:0;z-index:40;
-  background:var(--ink);
+  background:#1E2328;
   color:#fff;
-  border-bottom:3px solid var(--accent-2);
+  border-bottom:4px solid #FFD100;
+  box-shadow:0 4px 14px rgba(15,23,42,.15);
 }
-.topbar-in{max-width:1180px;margin:0 auto;padding:10px 18px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
-.brand{display:flex;align-items:baseline;gap:10px;min-width:0}
+.topbar-in{max-width:1240px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.brand-icon{
+  width:38px;height:38px;border-radius:11px;background:#FFD100;color:#1E2328;
+  display:flex;align-items:center;justify-content:center;flex:none;
+  box-shadow:0 2px 6px rgba(0,0,0,.25);
+}
+.brand-txt{display:flex;flex-direction:column;gap:1px;min-width:0}
+.brand-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .brand h1{
-  font-family:var(--cond);font-weight:700;font-size:19px;letter-spacing:.06em;
-  text-transform:uppercase;margin:0;white-space:nowrap;
+  font-family:var(--sans);font-weight:800;font-size:17px;letter-spacing:-.01em;
+  margin:0;white-space:nowrap;color:#fff;
 }
-.brand .sub{font-family:var(--mono);font-size:10.5px;color:#8FB6BE;letter-spacing:.08em;text-transform:uppercase}
+.brand h1 .hl{color:#FFD100}
+.brand-pill{
+  font-family:var(--mono);font-size:10.5px;font-weight:600;
+  padding:2px 8px;border-radius:999px;
+  background:#2D343C;color:#FFD100;border:1px solid rgba(255,209,0,.35);
+  white-space:nowrap;
+}
+.brand .sub{font-family:var(--sans);font-size:11.5px;color:#CBD5E1;letter-spacing:0}
 .topbar .spacer{flex:1}
 .chip-client{
-  font-family:var(--mono);font-size:11.5px;color:#C9D3D8;
-  border-left:1px solid #333B44;padding-left:14px;
-  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:340px;
+  font-family:var(--mono);font-size:11.5px;color:#E2E8F0;
+  background:#2D343C;border:1px solid #3F4852;border-radius:10px;
+  padding:5px 11px;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:320px;
 }
 .verdict{
-  display:flex;align-items:center;gap:8px;
-  font-family:var(--cond);font-weight:600;font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;
-  padding:5px 12px;border-radius:2px;
+  display:flex;align-items:center;gap:7px;
+  font-family:var(--sans);font-weight:700;font-size:12px;letter-spacing:.01em;
+  padding:5px 12px;border-radius:999px;
 }
-.verdict .dot{width:9px;height:9px;border-radius:50%;background:currentColor;box-shadow:0 0 0 3px rgba(255,255,255,.14)}
-.verdict.ok{background:var(--ok-soft);color:#0E4F36}
-.verdict.warn{background:var(--warn-soft);color:#6B4604}
-.verdict.bad{background:var(--bad-soft);color:#8C2117}
+.verdict .dot{width:8px;height:8px;border-radius:50%;background:currentColor;box-shadow:0 0 0 3px rgba(255,255,255,.2)}
+.verdict.ok{background:#ECFDF5;color:#065F46;border:1px solid #A7F3D0}
+.verdict.warn{background:#FFFBEB;color:#92400E;border:1px solid #FDE68A}
+.verdict.bad{background:#FEF2F2;color:#991B1B;border:1px solid #FECACA}
 .btn-ext{
-  appearance:none;background:none;border:1px solid #3A434D;color:#D6DDE3;border-radius:2px;
+  appearance:none;background:#2D343C;border:1px solid #475569;color:#F8FAFC;border-radius:10px;
   padding:6px 12px;cursor:pointer;text-decoration:none;white-space:nowrap;
-  font-family:var(--cond);font-weight:600;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;
+  font-family:var(--sans);font-weight:600;font-size:12px;letter-spacing:0;
+  transition:all .15s ease;
 }
-.btn-ext:hover{border-color:var(--accent-2);color:#fff}
+.btn-ext:hover{border-color:#FFD100;background:#374151;color:#FFD100}
 
 /* ---------- onglets ---------- */
-.tabs{background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:53px;z-index:35}
-.tabs-in{max-width:1180px;margin:0 auto;display:flex;overflow-x:auto;scrollbar-width:none}
+.tabs{background:rgba(255,255,255,.95);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);position:sticky;top:66px;z-index:35}
+.tabs-in{max-width:1240px;margin:0 auto;padding:0 12px;display:flex;overflow-x:auto;scrollbar-width:none;gap:4px}
 .tabs-in::-webkit-scrollbar{display:none}
 .tab{
   appearance:none;background:none;border:none;border-bottom:3px solid transparent;
-  padding:12px 16px;cursor:pointer;white-space:nowrap;color:var(--ink-2);
-  font-family:var(--cond);font-weight:600;font-size:13.5px;letter-spacing:.05em;text-transform:uppercase;
-  display:flex;align-items:center;gap:8px;
+  padding:11px 14px;cursor:pointer;white-space:nowrap;color:var(--ink-2);
+  font-family:var(--sans);font-weight:600;font-size:13px;letter-spacing:0;
+  display:flex;align-items:center;gap:8px;transition:all .15s ease;
 }
 .tab:hover{color:var(--ink);background:var(--surface-2)}
-.tab[aria-selected="true"]{color:var(--accent);border-bottom-color:var(--accent)}
-.tab .num{font-family:var(--mono);font-size:10px;color:var(--ink-3);font-weight:500}
-.tab[aria-selected="true"] .num{color:var(--accent-2)}
+.tab[aria-selected="true"]{color:var(--ink);border-bottom-color:#FFD100;font-weight:700}
+.tab .num{
+  font-family:var(--mono);font-size:10.5px;font-weight:700;
+  width:20px;height:20px;border-radius:6px;
+  display:inline-flex;align-items:center;justify-content:center;
+  background:var(--surface-2);color:var(--ink-3);
+}
+.tab[aria-selected="true"] .num{background:#FFD100;color:#1E2328}
 .tab .badge{
-  font-family:var(--mono);font-size:10px;font-weight:600;min-width:17px;height:17px;
-  border-radius:9px;display:inline-flex;align-items:center;justify-content:center;padding:0 5px;
+  font-family:var(--mono);font-size:10.5px;font-weight:700;min-width:18px;height:18px;
+  border-radius:999px;display:inline-flex;align-items:center;justify-content:center;padding:0 5px;
   background:var(--bad);color:#fff;
 }
 .tab .badge.warn{background:var(--warn)}
 
 /* ---------- mise en page ---------- */
-main{max-width:1180px;margin:0 auto;padding:20px 18px 90px}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);margin-bottom:16px}
-.card > h2{
-  margin:0;padding:11px 16px;border-bottom:1px solid var(--line);
-  font-family:var(--cond);font-weight:700;font-size:13px;letter-spacing:.1em;text-transform:uppercase;
-  color:var(--ink);display:flex;align-items:center;gap:10px;background:var(--surface-2);
+main{max-width:1240px;margin:0 auto;padding:20px 18px 92px}
+.card{
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--r);
+  margin-bottom:18px;box-shadow:0 1px 3px rgba(15,23,42,.05);overflow:hidden;
 }
-.card > h2 .idx{font-family:var(--mono);font-size:10.5px;color:var(--accent-2);font-weight:600}
-.card > h2 .hint{margin-left:auto;font-family:var(--sans);font-weight:400;font-size:11.5px;letter-spacing:0;text-transform:none;color:var(--ink-3)}
-.card-body{padding:14px 16px}
-.grid{display:grid;gap:12px 18px}
+.card > h2{
+  margin:0;padding:13px 18px;border-bottom:1px solid var(--line);
+  font-family:var(--sans);font-weight:700;font-size:14.5px;letter-spacing:-.01em;
+  color:var(--ink);display:flex;align-items:center;gap:10px;background:#FFFFFF;
+}
+.card > h2 .idx{
+  font-family:var(--mono);font-size:11px;font-weight:700;
+  padding:3px 7px;border-radius:7px;
+  background:#FFD100;color:#1E2328;
+}
+.card > h2 .hint{margin-left:auto;font-family:var(--sans);font-weight:500;font-size:12px;color:var(--ink-3)}
+.card-body{padding:16px 18px}
+.grid{display:grid;gap:14px 18px}
 .g2{grid-template-columns:repeat(2,minmax(0,1fr))}
 .g3{grid-template-columns:repeat(3,minmax(0,1fr))}
 .g4{grid-template-columns:repeat(4,minmax(0,1fr))}
 @media (max-width:860px){.g3,.g4{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:560px){.g2,.g3,.g4{grid-template-columns:1fr}}
-/* champ élargi sur deux colonnes (ex. type + marque + taille de protection) : jamais sur mobile, une seule colonne */
 @media (min-width:561px){.f.span2{grid-column:span 2}}
 
 /* ---------- champs ---------- */
-.f{display:flex;flex-direction:column;gap:4px;min-width:0}
+.f{display:flex;flex-direction:column;gap:5px;min-width:0}
 .f > label{
-  font-family:var(--cond);font-size:11.5px;font-weight:600;letter-spacing:.055em;
-  text-transform:uppercase;color:var(--ink-2);
+  font-family:var(--sans);font-size:12px;font-weight:600;letter-spacing:0;
+  color:var(--ink-2);
 }
-/* préserve la casse d'une notation technique (ex. classe de fusible Gg) dans un libellé tout capitales */
 .f > label .keep-case{text-transform:none}
-/* dans une grille, le libellé occupe deux lignes et se cale en bas :
-   les champs d'une même rangée démarrent alors tous à la même hauteur */
-.grid > .f > label{display:flex;align-items:flex-end;min-height:3em}
+.grid > .f > label{display:flex;align-items:flex-end;min-height:2.6em}
 .f > label > .lt{display:block;width:100%}
-.f > label .u{color:var(--ink-3);font-weight:500}
+.f > label .u{color:var(--ink-3);font-weight:500;font-family:var(--mono);font-size:11px}
 .f input,.f select,.f textarea{
-  background:var(--surface);border:1px solid var(--line-2);border-radius:2px;
-  padding:7px 9px;width:100%;min-width:0;
+  background:#F8FAFC;border:1px solid var(--line-2);border-radius:var(--r-sm);
+  padding:7px 11px;width:100%;min-width:0;transition:border-color .15s,box-shadow .15s,background-color .15s;
 }
-/* hauteur commune aux champs de saisie et aux valeurs catalogue */
-.f input:not([type=checkbox]),.f select,.spec{height:36px;line-height:1.35}
+.f input:not([type=checkbox]),.f select,.spec{height:38px;line-height:1.35}
 .f input[type=number],.f input.num{font-family:var(--mono);font-size:13.5px}
-.f input:focus,.f select:focus,.f textarea:focus{outline:2px solid var(--accent-2);outline-offset:-1px;border-color:var(--accent-2)}
-.f textarea{resize:vertical;min-height:74px;height:auto;line-height:1.45}
-/* plusieurs champs sous un même libellé (ex. protection installée) */
+.f input:focus,.f select:focus,.f textarea:focus{
+  outline:none;border-color:#FFD100;box-shadow:0 0 0 3px rgba(255,209,0,.28);background:#FFFFFF;
+}
+.f textarea{resize:vertical;min-height:78px;height:auto;line-height:1.45}
 .f .multi{display:flex;gap:6px}
 .f .multi input,.f .multi select{min-width:0;width:auto}
 .f .multi > *:nth-child(1){flex:1.3}
 .f .multi > *:nth-child(2){flex:1}
 .f .multi > *:nth-child(3){flex:0.8}
-.f.bad input,.f.bad select{border-color:var(--bad);background:#FFF8F7}
+.f.bad input,.f.bad select{border-color:var(--bad);background:#FEF2F2}
 .f .msg{font-size:11.5px;line-height:1.35;color:var(--ink-2);display:flex;align-items:center;gap:5px;min-height:1.35em}
-.f .msg.bad{color:var(--bad)}
-.f .msg.ok{color:var(--ok)}
-.f .msg.warn{color:var(--warn)}
+.f .msg.bad{color:var(--bad);font-weight:500}
+.f .msg.ok{color:var(--ok);font-weight:500}
+.f .msg.warn{color:var(--warn);font-weight:500}
 .f .msg b{font-family:var(--mono);font-weight:600}
 
 /* valeur constructeur (lecture seule) */
 .spec{
-  background:var(--accent-soft);border:1px solid #B9DCE3;border-radius:2px;
-  padding:0 9px;font-family:var(--mono);font-size:13.5px;color:#003D4A;
+  background:#FFF9DB;border:1px solid #FDE047;border-radius:var(--r-sm);
+  padding:0 11px;font-family:var(--mono);font-size:13px;font-weight:600;color:#713F12;
   display:flex;align-items:center;justify-content:space-between;gap:8px;
 }
-.spec .tag{font-family:var(--cond);font-size:10px;letter-spacing:.09em;text-transform:uppercase;color:#3E7E8B;font-weight:600}
-.spec.empty{background:var(--surface-2);border-color:var(--line);color:var(--ink-3)}
+.spec .tag{font-family:var(--sans);font-size:10.5px;letter-spacing:.03em;text-transform:uppercase;color:#A16207;font-weight:700}
+.spec.empty{background:var(--surface-2);border-color:var(--line);color:var(--ink-3);font-weight:400}
 
 /* ---------- champs non renseignés ---------- */
 .f input.miss,.f select.miss,.f textarea.miss,
 .tbl input.miss,.tbl select.miss,
-.common-body .tbl input.miss{border-color:var(--ink-3);background:#E4E8EB;color:var(--ink-2)}
+.common-body .tbl input.miss{border-color:#CBD5E1;background:#FFFBEB;color:var(--ink)}
 .f input.miss:focus,.f select.miss:focus,.f textarea.miss:focus,
-.tbl input.miss:focus{background:var(--surface);color:var(--ink)}
+.tbl input.miss:focus{background:#FFFFFF;color:var(--ink)}
 input.miss::placeholder,textarea.miss::placeholder{color:var(--ink-3);opacity:1}
-.f.miss > label,.f.miss > label .u{color:var(--ink-3)}
-.chk.miss{background:#E4E8EB}
-.chk.miss:hover{background:#D7DDE2}
-.chk.miss input{border-color:var(--ink-3)}
+.f.miss > label,.f.miss > label .u{color:var(--ink-2)}
+.chk.miss{background:#FFFBEB}
+.chk.miss:hover{background:#FEF3C7}
+.chk.miss input{border-color:#CBD5E1}
 @media print{
   .f input.miss,.f select.miss,.f textarea.miss,.tbl input.miss{
     border-color:var(--ink-3) !important;
@@ -209,110 +240,111 @@ input.miss::placeholder,textarea.miss::placeholder{color:var(--ink-3);opacity:1}
 }
 
 /* checklist */
-.checks{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:2px}
-.chk{display:flex;align-items:center;gap:11px;padding:9px 12px;border-bottom:1px solid var(--line);cursor:pointer}
+.checks{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:var(--r-sm);overflow:hidden}
+.chk{display:flex;align-items:center;gap:11px;padding:10px 14px;border-bottom:1px solid var(--line);cursor:pointer;transition:background .12s}
 .chk:last-child{border-bottom:none}
 .chk:hover{background:var(--surface-2)}
-.chk input{appearance:none;width:19px;height:19px;flex:none;border:1.5px solid var(--line-2);border-radius:2px;background:#fff;cursor:pointer;position:relative}
+.chk input{appearance:none;width:19px;height:19px;flex:none;border:1.5px solid var(--line-2);border-radius:6px;background:#fff;cursor:pointer;position:relative}
 .chk input:checked{background:var(--ok);border-color:var(--ok)}
 .chk input:checked::after{content:"";position:absolute;left:6px;top:2px;width:5px;height:10px;border:2px solid #fff;border-top:0;border-left:0;transform:rotate(42deg)}
-.chk input:focus-visible{outline:2px solid var(--accent-2);outline-offset:2px}
+.chk input:focus-visible{outline:2px solid #FFD100;outline-offset:2px}
 .chk span{flex:1}
-.chk .state{font-family:var(--cond);font-size:11px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--bad)}
+.chk .state{font-family:var(--sans);font-size:11px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:var(--bad)}
 .chk input:checked ~ .state{color:var(--ok)}
 
 /* ---------- machines ---------- */
-.mrow{border:1px solid var(--line);border-radius:var(--r);margin-bottom:14px;background:var(--surface)}
-.mhead{display:flex;align-items:center;gap:12px;padding:9px 12px;background:var(--ink);color:#fff;border-radius:2px 2px 0 0;flex-wrap:wrap}
-.mhead .n{font-family:var(--mono);font-size:11px;color:#7FB0BA;font-weight:600;letter-spacing:.06em}
-.mhead .t{font-family:var(--cond);font-weight:700;font-size:15px;letter-spacing:.04em;text-transform:uppercase}
-.mhead .t.void{color:#8B939C;font-weight:500;text-transform:none;font-style:italic;letter-spacing:0}
-.mhead .cool{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;padding:2px 7px;border-radius:2px;background:#2A323B;color:#A8CDD5}
-.mhead .cool.eau{background:#0D4E5C;color:#9FDDE9}
+.mrow{border:1px solid var(--line);border-radius:var(--r);margin-bottom:16px;background:var(--surface);box-shadow:0 1px 3px rgba(15,23,42,.05);overflow:hidden}
+.mhead{display:flex;align-items:center;gap:12px;padding:11px 16px;background:#1E2328;color:#fff;border-bottom:3px solid #FFD100;flex-wrap:wrap}
+.mhead .n{font-family:var(--mono);font-size:11px;background:#FFD100;color:#1E2328;padding:2px 7px;border-radius:6px;font-weight:700}
+.mhead .t{font-family:var(--sans);font-weight:700;font-size:15px;letter-spacing:0}
+.mhead .t.void{color:#94A3B8;font-weight:500;font-style:italic}
+.mhead .cool{font-family:var(--mono);font-size:10.5px;letter-spacing:.04em;text-transform:uppercase;padding:3px 8px;border-radius:999px;background:#2D343C;color:#E2E8F0;border:1px solid #475569}
+.mhead .cool.eau{background:#064E3B;color:#A7F3D0;border-color:#059669}
 .mhead .sp{flex:1}
-.mhead .st{font-family:var(--cond);font-size:11px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;padding:3px 8px;border-radius:2px}
-.mhead .st.ok{background:var(--ok-soft);color:#0E4F36}
-.mhead .st.warn{background:var(--warn-soft);color:#6B4604}
-.mhead .st.bad{background:var(--bad-soft);color:#8C2117}
-.mhead button.x{appearance:none;background:none;border:1px solid #39424C;color:#C3CBD3;border-radius:2px;padding:3px 9px;cursor:pointer;font-family:var(--cond);font-size:11.5px;letter-spacing:.06em;text-transform:uppercase}
-.mhead button.x:hover{border-color:var(--bad);color:#FFB4AC}
-.mbody{padding:14px}
+.mhead .st{font-family:var(--sans);font-size:11px;font-weight:700;letter-spacing:.02em;padding:3px 10px;border-radius:999px}
+.mhead .st.ok{background:#ECFDF5;color:#065F46}
+.mhead .st.warn{background:#FFFBEB;color:#92400E}
+.mhead .st.bad{background:#FEF2F2;color:#991B1B}
+.mhead button.x{appearance:none;background:#2D343C;border:1px solid #475569;color:#E2E8F0;border-radius:8px;padding:4px 10px;cursor:pointer;font-family:var(--sans);font-size:11.5px;font-weight:600}
+.mhead button.x:hover{border-color:#EF4444;background:#7F1D1D;color:#FEE2E2}
+.mbody{padding:16px}
 .sect{
-  font-family:var(--cond);font-size:11px;font-weight:700;letter-spacing:.11em;text-transform:uppercase;
-  color:var(--accent);padding-bottom:5px;margin:6px 0 11px;border-bottom:1px solid var(--line);
+  font-family:var(--sans);font-size:12px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;
+  color:var(--ink);padding-bottom:6px;margin:10px 0 12px;border-bottom:1px solid var(--line);
   display:flex;align-items:center;gap:8px;
 }
-.sect::before{content:"";width:14px;height:2px;background:var(--accent-2);flex:none}
+.sect::before{content:"";width:12px;height:4px;border-radius:2px;background:#FFD100;flex:none}
 
-/* ---------- jauges (élément signature) ---------- */
+/* ---------- jauges ---------- */
 .gauge{margin-bottom:22px}
 .gauge-top{display:flex;align-items:baseline;gap:10px;margin-bottom:7px;flex-wrap:wrap}
-.gauge-top .lbl{font-family:var(--cond);font-weight:600;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2)}
-.gauge-top .val{font-family:var(--mono);font-size:26px;font-weight:600;line-height:1;letter-spacing:-.02em}
+.gauge-top .lbl{font-family:var(--sans);font-weight:700;font-size:12.5px;color:var(--ink-2)}
+.gauge-top .val{font-family:var(--mono);font-size:26px;font-weight:700;line-height:1;letter-spacing:-.02em}
 .gauge-top .val.ok{color:var(--ok)}
 .gauge-top .val.warn{color:var(--warn)}
 .gauge-top .val.bad{color:var(--bad)}
 .gauge-top .val.none{color:var(--ink-3);font-size:19px}
 .gauge-top .unit{font-family:var(--mono);font-size:12px;color:var(--ink-3)}
-.gauge-top .note{margin-left:auto;font-size:11.5px;color:var(--ink-2)}
-.scale{position:relative;height:30px;background:var(--surface-2);border:1px solid var(--line);border-radius:2px;overflow:hidden}
-.scale .zone{position:absolute;top:0;bottom:0;background:repeating-linear-gradient(135deg,#F6D9D5 0 6px,#FBE8E5 6px 12px)}
+.gauge-top .note{margin-left:auto;font-size:12px;color:var(--ink-2);background:none;border:none;padding:0}
+.scale{position:relative;height:28px;background:var(--surface-2);border:1px solid var(--line-2);border-radius:8px;overflow:hidden}
+.scale .zone{position:absolute;top:0;bottom:0;background:repeating-linear-gradient(135deg,#FECACA 0 6px,#FEE2E2 6px 12px)}
 .scale .fill{position:absolute;top:0;bottom:0;left:0;background:var(--ok);transition:width .35s cubic-bezier(.2,.7,.3,1)}
 .scale .fill.warn{background:var(--warn)}
 .scale .fill.bad{background:var(--bad)}
 .scale .tick{position:absolute;top:0;bottom:0;width:1px;background:var(--line-2)}
 .scale .tick.major{background:var(--ink-3)}
 .scale .limit{position:absolute;top:0;bottom:0;width:2px;background:var(--bad)}
-.scale-lbl{display:flex;justify-content:space-between;margin-top:3px;font-family:var(--mono);font-size:10px;color:var(--ink-3)}
-.bars{display:flex;flex-direction:column;gap:7px;margin-top:4px}
+.scale-lbl{display:flex;justify-content:space-between;margin-top:4px;font-family:var(--mono);font-size:10.5px;color:var(--ink-3)}
+.bars{display:flex;flex-direction:column;gap:8px;margin-top:6px}
 .bar{display:grid;grid-template-columns:minmax(120px,1.6fr) 1fr 88px;gap:10px;align-items:center;font-size:12.5px}
-.bar .nm{font-family:var(--cond);font-weight:600;letter-spacing:.03em;text-transform:uppercase;font-size:12px;color:var(--ink-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.bar .track{height:12px;background:var(--surface-2);border:1px solid var(--line);border-radius:2px;overflow:hidden}
-.bar .track i{display:block;height:100%;background:var(--accent-2)}
-.bar .qty{font-family:var(--mono);font-size:12px;text-align:right;color:var(--ink)}
+.bar .nm{font-family:var(--sans);font-weight:600;font-size:12.5px;color:var(--ink-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar .track{height:12px;background:var(--surface-2);border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.bar .track i{display:block;height:100%;background:#FFD100;border-radius:999px}
+.bar .qty{font-family:var(--mono);font-size:12px;font-weight:600;text-align:right;color:var(--ink)}
 @media (max-width:560px){.bar{grid-template-columns:1fr 70px}.bar .track{grid-column:1/-1;order:3}}
 
 /* ---------- constats ---------- */
-.finding{display:flex;gap:11px;padding:11px 14px;border-bottom:1px solid var(--line);align-items:flex-start}
+.finding{display:flex;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line);align-items:flex-start}
 .finding:last-child{border-bottom:none}
 .finding .sev{
-  flex:none;width:64px;font-family:var(--cond);font-size:10.5px;font-weight:700;letter-spacing:.08em;
-  text-transform:uppercase;padding:2px 0;text-align:center;border-radius:2px;margin-top:1px;
+  flex:none;width:72px;font-family:var(--sans);font-size:10.5px;font-weight:700;letter-spacing:.03em;
+  text-transform:uppercase;padding:3px 0;text-align:center;border-radius:999px;margin-top:1px;
 }
-.finding.bad .sev{background:var(--bad-soft);color:#8C2117}
-.finding.warn .sev{background:var(--warn-soft);color:#6B4604}
+.finding.bad .sev{background:var(--bad-soft);color:#991B1B;border:1px solid #FECACA}
+.finding.warn .sev{background:var(--warn-soft);color:#92400E;border:1px solid #FDE68A}
 .finding .txt{flex:1;min-width:0}
 .finding .txt b{font-weight:600}
 .finding .txt .where{font-family:var(--mono);font-size:11px;color:var(--ink-3);display:block;margin-top:2px}
-.finding .goto{appearance:none;background:none;border:1px solid var(--line-2);border-radius:2px;padding:3px 9px;cursor:pointer;font-family:var(--cond);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);white-space:nowrap}
-.finding .goto:hover{border-color:var(--accent);color:var(--accent)}
-.empty-state{padding:34px 18px;text-align:center;color:var(--ink-2)}
-.empty-state .big{font-family:var(--cond);font-size:16px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--ink);margin-bottom:5px}
+.finding .goto{appearance:none;background:#F8FAFC;border:1px solid var(--line-2);border-radius:8px;padding:4px 10px;cursor:pointer;font-family:var(--sans);font-size:11.5px;font-weight:600;color:var(--ink-2);white-space:nowrap}
+.finding .goto:hover{border-color:#FFD100;background:#FFF9DB;color:var(--ink)}
+.empty-state{padding:36px 18px;text-align:center;color:var(--ink-2)}
+.empty-state .big{font-family:var(--sans);font-size:16px;font-weight:700;color:var(--ink);margin-bottom:5px}
 
 /* ---------- boutons ---------- */
 .btn{
-  appearance:none;background:var(--surface);border:1px solid var(--line-2);border-radius:2px;
-  padding:8px 15px;cursor:pointer;
-  font-family:var(--cond);font-weight:600;font-size:12.5px;letter-spacing:.07em;text-transform:uppercase;
-  display:inline-flex;align-items:center;gap:8px;
+  appearance:none;background:#FFFFFF;border:1px solid var(--line-2);border-radius:10px;
+  padding:8px 15px;cursor:pointer;color:var(--ink);
+  font-family:var(--sans);font-weight:600;font-size:13px;letter-spacing:0;
+  display:inline-flex;align-items:center;gap:8px;box-shadow:0 1px 2px rgba(15,23,42,.04);
+  transition:all .15s ease;
 }
-.btn:hover{border-color:var(--accent);color:var(--accent)}
-.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
-.btn.primary:hover{background:var(--accent-2);border-color:var(--accent-2);color:#fff}
-.btn.ghost{border-style:dashed;width:100%;justify-content:center;padding:13px}
-.btnbar{display:flex;gap:9px;flex-wrap:wrap}
+.btn:hover{border-color:#94A3B8;background:#F8FAFC;color:var(--ink)}
+.btn.primary{background:#FFD100;border-color:#FFD100;color:#1E2328;font-weight:700}
+.btn.primary:hover{background:#F0C200;border-color:#F0C200;color:#1E2328}
+#btnMail{background:#059669;border-color:#059669;color:#FFFFFF;font-weight:700}
+#btnMail:hover{background:#047857;border-color:#047857;color:#FFFFFF}
+.btn.ghost{border:2px dashed #CBD5E1;background:#FFFFFF;width:100%;justify-content:center;padding:14px;border-radius:var(--r)}
+.btn.ghost:hover{border-color:#FFD100;background:#FFF9DB}
+.btnbar{display:flex;gap:10px;flex-wrap:wrap}
 
 /* ---------- barre de pied ---------- */
 .footbar{
   position:fixed;left:0;right:0;bottom:0;z-index:38;
-  background:var(--surface);border-top:1px solid var(--line-2);
-  box-shadow:0 -2px 12px rgba(17,21,26,.07);
+  background:rgba(255,255,255,.96);backdrop-filter:blur(6px);border-top:1px solid var(--line);
+  box-shadow:0 -4px 12px rgba(15,23,42,.06);
 }
-.footbar-in{max-width:1180px;margin:0 auto;padding:9px 18px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.footbar .save{font-family:var(--mono);font-size:11px;color:var(--ink-3);flex:1;min-width:120px}
-/* écrans étroits : l'indicateur de sauvegarde passe sur sa propre ligne pour
-   que Catalogue s'aligne avec Nouveau chantier, Précédent et Suivant au lieu
-   d'être repoussé seul à droite */
+.footbar-in{max-width:1240px;margin:0 auto;padding:10px 18px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.footbar .save{font-family:var(--mono);font-size:11.5px;color:var(--ink-3);flex:1;min-width:120px}
 @media (max-width:700px){
   .footbar-in{gap:8px}
   .footbar .save{flex:0 0 100%;min-width:0;order:-1;margin-bottom:2px}
@@ -321,78 +353,114 @@ input.miss::placeholder,textarea.miss::placeholder{color:var(--ink-3);opacity:1}
 
 .tbl{width:100%;border-collapse:collapse;font-size:13px}
 .tbl th{
-  text-align:left;font-family:var(--cond);font-size:11px;font-weight:700;letter-spacing:.08em;
-  text-transform:uppercase;color:var(--ink-2);padding:7px 10px;border-bottom:1px solid var(--line-2);white-space:nowrap;
+  text-align:left;font-family:var(--sans);font-size:11px;font-weight:700;letter-spacing:.04em;
+  text-transform:uppercase;color:var(--ink-2);padding:9px 12px;background:#F8FAFC;border-bottom:1px solid var(--line);white-space:nowrap;
   vertical-align:bottom;
 }
-.tbl th .u2{display:block;font-weight:500;letter-spacing:.05em;color:var(--ink-3);text-transform:none;font-family:var(--mono);font-size:10px}
+.tbl th .u2{display:block;font-weight:500;letter-spacing:0;color:var(--ink-3);text-transform:none;font-family:var(--mono);font-size:10px}
 .tbl th.n, .tbl thead th.n{text-align:right}
-/* un tableau plus large que la carte défile au lieu d'être coupé */
-.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%;border:1px solid var(--line);border-radius:var(--r-sm)}
 .tblwrap > .tbl{min-width:max-content}
-.tbl td{padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.tbl td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
 .tbl td:first-child{white-space:nowrap}
 .tbl td.n{font-family:var(--mono);text-align:right;white-space:nowrap}
+.tbl tbody tr:hover{background:#FFFBEB}
 .tbl tr:last-child td{border-bottom:none}
-.tbl tfoot td{font-weight:600;border-top:1px solid var(--line-2)}
+.tbl tfoot td{font-weight:700;border-top:1px solid var(--line-2);background:#F8FAFC}
 
 /* ---------- regroupement par type de machine ---------- */
-.group{margin-bottom:26px}
-.ghead{display:flex;align-items:center;gap:11px;margin:0 0 11px}
-.ghead h3{margin:0;font-family:var(--cond);font-weight:700;font-size:14px;letter-spacing:.11em;text-transform:uppercase;color:var(--ink)}
-.ghead .gn{font-family:var(--mono);font-size:11px;font-weight:600;background:var(--ink);color:#fff;border-radius:2px;padding:2px 8px}
+.group{margin-bottom:24px}
+.ghead{display:flex;align-items:center;gap:11px;margin:0 0 12px}
+.ghead h3{margin:0;font-family:var(--sans);font-weight:700;font-size:15px;color:var(--ink)}
+.ghead .gn{font-family:var(--mono);font-size:11px;font-weight:700;background:#1E2328;color:#FFD100;border-radius:7px;padding:3px 9px}
 .ghead .line{flex:1;height:1px;background:var(--line-2)}
-.common{border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:var(--r);background:var(--surface);margin-bottom:14px}
+.common{border:1px solid var(--line);border-left:4px solid #FFD100;border-radius:var(--r);background:var(--surface);margin-bottom:16px;box-shadow:0 1px 3px rgba(15,23,42,.05);overflow:hidden}
 .common > h4{
-  margin:0;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--accent-soft);
-  font-family:var(--cond);font-weight:700;font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:#00485A;
+  margin:0;padding:11px 16px;border-bottom:1px solid var(--line);background:#FFFBEB;
+  font-family:var(--sans);font-weight:700;font-size:13px;color:#78350F;
   display:flex;align-items:center;gap:10px;
 }
-.common > h4 .hint{margin-left:auto;font-family:var(--sans);font-weight:400;font-size:11.5px;letter-spacing:0;text-transform:none;color:#3E7E8B}
-.common-body{padding:14px}
+.common > h4 .hint{margin-left:auto;font-family:var(--sans);font-weight:500;font-size:12px;color:#92400E}
+.common-body{padding:16px}
 .common-body .tbl{margin-top:14px}
-.common-body .tbl input{border:1px solid var(--line-2);border-radius:2px;padding:5px 7px;width:110px;font-family:var(--mono);font-size:12.5px;text-align:right}
+.common-body .tbl input{border:1px solid var(--line-2);border-radius:8px;padding:5px 8px;width:110px;font-family:var(--mono);font-size:12.5px;text-align:right;background:#F8FAFC}
 
 .hidden{display:none !important}
-/* champs rendus sans objet par une réponse précédente */
 input:disabled,select:disabled{background:var(--surface-2);color:var(--ink-3);border-color:var(--line);cursor:not-allowed}
 input:disabled::placeholder{color:var(--ink-3);font-style:italic}
 .f .msg.lock{color:var(--ink-3);font-style:italic}
-.note{font-size:12px;color:var(--ink-2);background:var(--surface-2);border-left:2px solid var(--line-2);padding:8px 11px;margin-top:10px}
-.note b{font-weight:600;color:var(--ink)}
-/* ---------- impression : rapport complet, sections 01 à 10, mise en page compacte ---------- */
+.note{font-size:12.5px;color:var(--ink-2);background:#F8FAFC;border:1px solid var(--line);border-left:4px solid #FFD100;border-radius:var(--r-sm);padding:10px 14px;margin-top:12px}
+.note b{font-weight:700;color:var(--ink)}
+
+/* ---------- connexion (Firebase Authentication) ---------- */
+.authov{
+  position:fixed;inset:0;z-index:500;
+  background-color:var(--bg);
+  background-image:radial-gradient(#CBD5E1 1px, transparent 1px);
+  background-size:20px 20px;
+  display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto;
+}
+.authov.hidden{display:none !important}
+.authbox{width:min(420px,100%);background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:0 20px 40px rgba(15,23,42,.14);overflow:hidden}
+.authhead{background:#1E2328;color:#fff;padding:16px 20px;border-bottom:4px solid #FFD100}
+.authbrand{font-family:var(--sans);font-weight:800;font-size:17px;letter-spacing:-.01em}
+.authsub{font-family:var(--mono);font-size:11px;color:#FFD100;margin-top:3px}
+.authbox form{padding:18px 20px 20px;display:flex;flex-direction:column;gap:12px}
+.authbox h2{margin:0 0 2px;font-family:var(--sans);font-size:15px;font-weight:700}
+.authmsg{min-height:18px;font-size:12.5px;line-height:1.35;color:var(--ink-2)}
+.authmsg.bad{color:var(--bad)}
+.authmsg.ok{color:var(--ok)}
+.authgo{width:100%;justify-content:center;padding:10px}
+.authlinks{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.authlink{appearance:none;background:none;border:0;padding:2px 0;cursor:pointer;color:var(--ink-2);font-family:var(--sans);font-weight:600;font-size:12px;text-decoration:underline;text-align:left}
+.authlink:hover{color:var(--ink)}
+.authwho{font-family:var(--mono);font-size:11px;color:#CBD5E1;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:900px){.authwho{display:none}}
+.authtoast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:600;background:#1E2328;color:#fff;border-left:4px solid #FFD100;padding:11px 18px;border-radius:12px;font-size:13px;font-weight:500;max-width:92vw;box-shadow:0 10px 25px rgba(0,0,0,.28)}
+.authtoast.hidden{display:none !important}
+
+/* ---------- aperçu PDF (fenêtre) ---------- */
+.pdfov{position:fixed;inset:0;z-index:200;background:rgba(15,23,42,.65);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:16px}
+.pdfov.hidden{display:none !important}
+.pdfbox{background:var(--surface);border:1px solid var(--line);border-radius:16px;width:min(980px,100%);height:min(94vh,100%);display:flex;flex-direction:column;overflow:hidden;box-shadow:0 25px 50px -12px rgba(0,0,0,.35)}
+.pdfhead{display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:12px 18px;border-bottom:2px solid #FFD100;background:#1E2328;color:#fff}
+.pdfhead h3{margin:0;font-family:var(--sans);font-size:14.5px;font-weight:700;flex:1 1 auto;min-width:120px}
+.pdfbody{flex:1 1 auto;position:relative;background:#475569;min-height:0}
+.pdfbody iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff}
+.pdfstate{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;color:#fff;font-family:var(--sans);font-size:14px;font-weight:600}
+.pdfstate.bad{color:#fff;background:var(--bad)}
+
+/* ---------- impression : rapport complet, sections 01 à 11, mise en page compacte ---------- */
 @page{margin:9mm}
 @media print{
   .topbar,.tabs,.footbar,.no-print{display:none !important}
-  body{background:#fff;font-size:9.5px;line-height:1.2}
+  body{background:#fff !important;background-image:none !important;font-size:9.5px;line-height:1.2}
   main{padding:0;max-width:none}
-  /* toutes les étapes sont imprimées, pas seulement l'onglet affiché */
   section[role="tabpanel"].hidden{display:block !important}
   .print-only{display:block !important}
 
-  /* seules les petites unités sont protégées : interdire la coupure des
-     cartes entières multipliait les pages à moitié vides */
-  .card{break-inside:auto;border-color:#9AA2AA;margin-bottom:4px}
+  .card{break-inside:auto;border-color:#9AA2AA;border-radius:3px;box-shadow:none;margin-bottom:4px}
   .card > h2{break-after:avoid}
   .f,.finding,.gauge,.ghead,.mhead,.tbl tr{break-inside:avoid}
-  .card > h2{padding:3px 7px;font-size:10px;letter-spacing:.08em}
+  .card > h2{padding:3px 7px;font-size:10px;letter-spacing:.04em;background:#F4F6F7}
+  .card > h2 .idx{padding:1px 4px;border-radius:2px;font-size:8.5px}
   .card > h2 .hint{font-size:8px}
   .card-body{padding:4px 7px}
   .grid{gap:2px 9px}
 
   .f{gap:1px}
-  .f > label,.grid > .f > label{min-height:0;font-size:8px;letter-spacing:.03em}
-  .f input:not([type=checkbox]),.f select,.spec{height:15px;font-size:9px}
+  .f > label,.grid > .f > label{min-height:0;font-size:8px}
+  .f input:not([type=checkbox]),.f select,.spec{height:15px;font-size:9px;border-radius:2px}
   .f input,.f select{padding:0 4px}
   .f input[type=number],.f input.num{font-size:9px}
-  .f textarea{min-height:26px;font-size:9px;padding:2px 4px}
+  .f textarea{min-height:26px;font-size:9px;padding:2px 4px;border-radius:2px}
   .f .msg{font-size:7.5px;line-height:1.15;min-height:0}
   .spec{padding:0 5px;font-size:9px}
   .spec .tag{font-size:7.5px}
 
-  .checks{break-inside:auto}
+  .checks{break-inside:auto;border-radius:2px}
   .chk{padding:1px 6px;gap:6px}
-  .chk input{width:11px;height:11px}
+  .chk input{width:11px;height:11px;border-radius:2px}
   .chk input:checked::after{left:3px;top:1px;width:3px;height:5px;border-width:1.5px}
   .chk .state{font-size:8px}
 
@@ -400,13 +468,13 @@ input:disabled::placeholder{color:var(--ink-3);font-style:italic}
   .group{margin-bottom:6px}
   .ghead{margin-bottom:4px}
   .ghead h3{font-size:11px}
-  .mrow{margin-bottom:4px;break-inside:auto}
-  .mhead{padding:2px 6px;gap:8px}
+  .mrow{margin-bottom:4px;break-inside:auto;border-radius:3px;box-shadow:none}
+  .mhead{padding:2px 6px;gap:8px;border-bottom-width:2px}
   .mhead .t{font-size:11px}
   .mhead .cool,.mhead .st{font-size:8px;padding:1px 5px}
   .mhead button.x{display:none}
   .mbody{padding:4px}
-  .common{margin-bottom:4px;break-inside:auto}
+  .common{margin-bottom:4px;break-inside:auto;border-radius:3px;box-shadow:none}
   .common > h4{padding:3px 7px;font-size:9px}
   .common-body{padding:4px}
   .common-body .tbl{margin-top:4px}
@@ -417,82 +485,71 @@ input:disabled::placeholder{color:var(--ink-3);font-style:italic}
   .gauge-top .lbl{font-size:9px}
   .gauge-top .val{font-size:14px}
   .gauge-top .val.none{font-size:11px}
-  .scale{height:12px}
+  .scale{height:12px;border-radius:2px}
   .scale-lbl{font-size:7.5px}
 
   .tbl{font-size:8.5px}
   .tbl th,.tbl td{padding:2px 4px}
   .tbl th{white-space:normal}
   .tbl th .u2{font-size:7.5px}
-  .tblwrap{overflow:visible}
+  .tblwrap{overflow:visible;border:none}
   .finding{padding:3px 7px;gap:7px}
   .finding .sev{width:46px;font-size:8px}
   .finding .txt .where{font-size:8px}
   .empty-state{padding:8px}
   .empty-state .big{font-size:11px}
 
-  /* aides de saisie, sans objet sur le rapport */
   .note{display:none}
   #addMachine{display:none !important}
-  /* blocs vides : sources de pages blanches en fin de rapport */
   #printBlock:empty,.card-body:empty,.f .msg:empty,section[role="tabpanel"]:empty,#machineList:empty{display:none !important}
   main{padding:0;margin:0}
   body{margin:0}
 
-  /* aplats conservés à l'impression (jauges, valeurs catalogue, en-têtes) */
-  .scale,.scale .fill,.scale .zone,.scale .limit,.spec,.card > h2,.mhead,
+  .scale,.scale .fill,.scale .zone,.scale .limit,.spec,.card > h2,.card > h2 .idx,.mhead,.mhead .n,
   .common > h4,.chk input:checked,.finding .sev,.verdict{
     -webkit-print-color-adjust:exact;print-color-adjust:exact;
   }
 }
 .print-only{display:none}
 
-/* ---------- capture PDF (envoi au support technique) ----------
-   html2canvas ignore @media print (il ne capture que la mise en page écran) :
-   on ne peut donc pas se contenter de forcer la présence de la classe
-   .pdf-print et compter sur les règles @media print ci-dessus. Les mêmes
-   règles sont donc dupliquées ici, en dur, sous le sélecteur .pdf-print,
-   plutôt que reconstruites au moment de l'envoi : recopier du texte CSS
-   depuis le CSSOM (cssText) à l'exécution s'est révélé peu fiable sur
-   certains navigateurs mobiles (échec de l'envoi avec « Error parsing CSS
-   component value, unexpected EOF »). Toute modification du bloc
-   @media print ci-dessus doit être répercutée ici. */
+/* ---------- capture PDF (envoi au support technique) ---------- */
 .pdf-print .f input.miss, .pdf-print .f select.miss, .pdf-print .f textarea.miss, .pdf-print .tbl input.miss{border-color:var(--ink-3) !important;}
 .pdf-print .topbar, .pdf-print .tabs, .pdf-print .footbar, .pdf-print .no-print{display:none !important}
-.pdf-print body{background:#fff;font-size:9.5px;line-height:1.2}
+.pdf-print body{background:#fff !important;background-image:none !important;font-size:9.5px;line-height:1.2}
 .pdf-print main{padding:0;max-width:none}
 .pdf-print section[role="tabpanel"].hidden{display:block !important}
 .pdf-print .print-only{display:block !important}
-.pdf-print .card{break-inside:auto;border-color:#9AA2AA;margin-bottom:4px}
-.pdf-print .card > h2{padding:3px 7px;font-size:10px;letter-spacing:.08em}
+.pdf-print .card{break-inside:auto;border-color:#9AA2AA;border-radius:3px;box-shadow:none;margin-bottom:4px}
+.pdf-print .card > h2{padding:3px 7px;font-size:10px;letter-spacing:.04em;background:#F4F6F7}
+.pdf-print .card > h2 .idx{padding:1px 4px;border-radius:2px;font-size:8.5px}
 .pdf-print .card > h2 .hint{font-size:8px}
 .pdf-print .card-body{padding:4px 7px}
 .pdf-print .grid{gap:2px 9px}
 .pdf-print .f{gap:1px}
-.pdf-print .f > label, .pdf-print .grid > .f > label{min-height:0;font-size:8px;letter-spacing:.03em}
-.pdf-print .f input:not([type=checkbox]), .pdf-print .f select, .pdf-print .spec{height:15px;font-size:9px}
+.pdf-print .f > label, .pdf-print .grid > .f > label{min-height:0;font-size:8px}
+.pdf-print .f input:not([type=checkbox]), .pdf-print .f select, .pdf-print .spec{height:15px;font-size:9px;border-radius:2px}
 .pdf-print .f input, .pdf-print .f select{padding:0 4px}
 .pdf-print .f input[type=number], .pdf-print .f input.num{font-size:9px}
-.pdf-print .f textarea{min-height:26px;font-size:9px;padding:2px 4px}
+.pdf-print .f textarea{min-height:26px;font-size:9px;padding:2px 4px;border-radius:2px}
 .pdf-print .f .msg{font-size:7.5px;line-height:1.15;min-height:0}
 .pdf-print .spec{padding:0 5px;font-size:9px}
 .pdf-print .spec .tag{font-size:7.5px}
-.pdf-print .checks{break-inside:auto}
+.pdf-print .checks{break-inside:auto;border-radius:2px}
 .pdf-print .chk{padding:1px 6px;gap:6px}
-.pdf-print .chk input{width:11px;height:11px}
+.pdf-print .chk input{width:11px;height:11px;border-radius:2px}
 .pdf-print .chk input:checked::after{left:3px;top:1px;width:3px;height:5px;border-width:1.5px}
 .pdf-print .chk .state{font-size:8px}
 .pdf-print .sect{margin:4px 0 3px;padding-bottom:1px;font-size:8px}
 .pdf-print .group{margin-bottom:6px}
 .pdf-print .ghead{margin-bottom:4px}
 .pdf-print .ghead h3{font-size:11px}
-.pdf-print .mrow{margin-bottom:4px;break-inside:auto}
-.pdf-print .mhead{padding:2px 6px;gap:8px}
+.pdf-print .mrow{margin-bottom:4px;break-inside:auto;border-radius:3px;box-shadow:none}
+.pdf-print .mhead{padding:2px 6px;gap:8px;border-bottom-width:2px}
 .pdf-print .mhead .t{font-size:11px}
 .pdf-print .mhead .cool, .pdf-print .mhead .st{font-size:8px;padding:1px 5px}
 .pdf-print .mhead button.x{display:none}
 .pdf-print .mbody{padding:4px}
-.pdf-print .common{margin-bottom:4px;break-inside:auto}
+.pdf-print .common{margin-bottom:4px;break-inside:auto;border-radius:3px;box-shadow:none}
 .pdf-print .common > h4{padding:3px 7px;font-size:9px}
 .pdf-print .common-body{padding:4px}
 .pdf-print .common-body .tbl{margin-top:4px}
@@ -502,13 +559,13 @@ input:disabled::placeholder{color:var(--ink-3);font-style:italic}
 .pdf-print .gauge-top .lbl{font-size:9px}
 .pdf-print .gauge-top .val{font-size:14px}
 .pdf-print .gauge-top .val.none{font-size:11px}
-.pdf-print .scale{height:12px}
+.pdf-print .scale{height:12px;border-radius:2px}
 .pdf-print .scale-lbl{font-size:7.5px}
 .pdf-print .tbl{font-size:8.5px}
 .pdf-print .tbl th, .pdf-print .tbl td{padding:2px 4px}
 .pdf-print .tbl th{white-space:normal}
 .pdf-print .tbl th .u2{font-size:7.5px}
-.pdf-print .tblwrap{overflow:visible}
+.pdf-print .tblwrap{overflow:visible;border:none}
 .pdf-print .finding{padding:3px 7px;gap:7px}
 .pdf-print .finding .sev{width:46px;font-size:8px}
 .pdf-print .finding .txt .where{font-size:8px}
@@ -516,9 +573,7 @@ input:disabled::placeholder{color:var(--ink-3);font-style:italic}
 .pdf-print .empty-state .big{font-size:11px}
 .pdf-print .note{display:none}
 .pdf-print #addMachine{display:none !important}
-.pdf-print .scale, .pdf-print .scale .fill, .pdf-print .scale .zone, .pdf-print .scale .limit, .pdf-print .spec, .pdf-print .card > h2, .pdf-print .mhead, .pdf-print .common > h4, .pdf-print .chk input:checked, .pdf-print .finding .sev, .pdf-print .verdict{-webkit-print-color-adjust:exact;print-color-adjust:exact;}
-/* blocs vides : ils n'apportent rien au rapport et ajoutaient jusqu'à une
-   page blanche en fin de document */
+.pdf-print .scale, .pdf-print .scale .fill, .pdf-print .scale .zone, .pdf-print .scale .limit, .pdf-print .spec, .pdf-print .card > h2, .pdf-print .card > h2 .idx, .pdf-print .mhead, .pdf-print .mhead .n, .pdf-print .common > h4, .pdf-print .chk input:checked, .pdf-print .finding .sev, .pdf-print .verdict{-webkit-print-color-adjust:exact;print-color-adjust:exact;}
 html.pdf-print, .pdf-print body{margin:0;padding:0;height:auto}
 .pdf-print main{padding:0;margin:0}
 .pdf-print #printBlock:empty, .pdf-print .card-body:empty, .pdf-print .f .msg:empty,
@@ -527,80 +582,288 @@ html.pdf-print, .pdf-print body{margin:0;padding:0;height:auto}
 .pdf-print .card:last-child{margin-bottom:0}
 
 .mailbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.mailmsg{font-family:var(--cond);font-size:12px;letter-spacing:.03em;color:var(--ink-2)}
+.mailmsg{font-family:var(--sans);font-size:12.5px;font-weight:500;color:var(--ink-2)}
 .mailmsg.ok{color:var(--ok)}
 .mailmsg.bad{color:var(--bad)}
 .mailmsg.warn{color:var(--warn)}
+
 /* ---------- état du réseau et file d'attente ---------- */
 .net-badge{
-  font-family:var(--cond);font-weight:600;font-size:11px;letter-spacing:.07em;text-transform:uppercase;
-  padding:4px 10px;border-radius:2px;background:var(--warn-soft);color:#6B4604;white-space:nowrap;
+  font-family:var(--sans);font-weight:700;font-size:11px;letter-spacing:.02em;
+  padding:4px 10px;border-radius:999px;background:#FFFBEB;color:#92400E;border:1px solid #FDE68A;white-space:nowrap;
 }
 .filebar{border-top:1px dashed var(--line);margin-top:2px;padding-top:12px}
 .filebar .btn{padding:6px 11px}
 
 /* ---------- panneau d'administration ---------- */
-.ovl{position:fixed;inset:0;z-index:60;background:rgba(17,21,26,.55);display:flex;align-items:stretch;justify-content:center;padding:22px}
+.ovl{position:fixed;inset:0;z-index:60;background:rgba(15,23,42,.6);backdrop-filter:blur(4px);display:flex;align-items:stretch;justify-content:center;padding:20px}
 .ovl[hidden]{display:none}
-.adm{background:var(--surface);border-radius:var(--r);width:100%;max-width:1400px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.35)}
-.adm-head{background:var(--ink);color:#fff;padding:11px 16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-.adm-head h3{margin:0;font-family:var(--cond);font-weight:700;font-size:16px;letter-spacing:.07em;text-transform:uppercase}
-.adm-head .sub{font-family:var(--mono);font-size:10.5px;color:#8FB6BE;letter-spacing:.06em;text-transform:uppercase}
+.adm{background:var(--surface);border-radius:16px;width:100%;max-width:1400px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 25px 50px -12px rgba(0,0,0,.35);border:1px solid var(--line)}
+.adm-head{background:#1E2328;color:#fff;padding:12px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;border-bottom:4px solid #FFD100}
+.adm-head h3{margin:0;font-family:var(--sans);font-weight:800;font-size:16px;letter-spacing:-.01em}
+.adm-head .sub{font-family:var(--mono);font-size:11px;color:#FFD100}
 .adm-head .sp{flex:1}
-.adm-head button{appearance:none;background:none;border:1px solid #3A434D;color:#D6DDE3;border-radius:2px;padding:5px 12px;cursor:pointer;font-family:var(--cond);font-size:12px;letter-spacing:.07em;text-transform:uppercase}
-.adm-head button:hover{border-color:var(--accent-2);color:#fff}
-.adm-bar{padding:10px 16px;border-bottom:1px solid var(--line);background:var(--surface-2);display:flex;gap:9px;align-items:center;flex-wrap:wrap}
-.adm-bar input[type=search],.adm-bar select{border:1px solid var(--line-2);border-radius:2px;padding:6px 9px;background:#fff}
+.adm-head button{appearance:none;background:#2D343C;border:1px solid #475569;color:#F8FAFC;border-radius:10px;padding:6px 12px;cursor:pointer;font-family:var(--sans);font-weight:600;font-size:12px;transition:all .15s}
+.adm-head button:hover{border-color:#FFD100;color:#FFD100}
+.adm-bar{padding:11px 18px;border-bottom:1px solid var(--line);background:#F8FAFC;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.adm-bar input[type=search],.adm-bar select{border:1px solid var(--line-2);border-radius:10px;padding:7px 11px;background:#fff}
 .adm-bar input[type=search]{min-width:220px}
+.adm-bar input[type=search]:focus,.adm-bar select:focus{outline:none;border-color:#FFD100;box-shadow:0 0 0 3px rgba(255,209,0,.25)}
 .adm-bar .count{font-family:var(--mono);font-size:11.5px;color:var(--ink-2);margin-left:auto}
 .adm-body{overflow:auto;flex:1;padding:0}
 .adm-tbl{width:100%;border-collapse:separate;border-spacing:0;font-size:12.5px}
 .adm-tbl th{
-  position:sticky;top:0;z-index:2;background:var(--surface);text-align:left;
-  font-family:var(--cond);font-size:10.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;
-  color:var(--ink-2);padding:8px 7px;border-bottom:1px solid var(--line-2);white-space:nowrap;
+  position:sticky;top:0;z-index:2;background:#F8FAFC;text-align:left;
+  font-family:var(--sans);font-size:11px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;
+  color:var(--ink-2);padding:9px 8px;border-bottom:1px solid var(--line-2);white-space:nowrap;
 }
-.adm-tbl td{padding:3px 5px;border-bottom:1px solid var(--line);vertical-align:middle}
-.adm-tbl tr.edited td{background:#FFFCF2}
-.adm-tbl tr.added td{background:#F0F8F4}
-.adm-tbl input,.adm-tbl select{border:1px solid transparent;border-radius:2px;padding:5px 6px;width:100%;background:transparent}
+.adm-tbl td{padding:4px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+.adm-tbl tr.edited td{background:#FFFBEB}
+.adm-tbl tr.added td{background:#ECFDF5}
+.adm-tbl input,.adm-tbl select{border:1px solid transparent;border-radius:8px;padding:5px 7px;width:100%;background:transparent}
 .adm-tbl input:hover,.adm-tbl select:hover{border-color:var(--line-2);background:#fff}
-.adm-tbl input:focus,.adm-tbl select:focus{outline:2px solid var(--accent-2);outline-offset:-1px;background:#fff}
+.adm-tbl input:focus,.adm-tbl select:focus{outline:none;border-color:#FFD100;box-shadow:0 0 0 2px rgba(255,209,0,.3);background:#fff}
 .adm-tbl input.n{font-family:var(--mono);text-align:right}
-.adm-tbl td.mdl input{font-family:var(--mono);font-weight:600}
-/* colonnes texte : largeur suffisante pour lire la valeur en entier */
+.adm-tbl td.mdl input{font-family:var(--mono);font-weight:700}
 .adm-tbl th:nth-child(1),.adm-tbl td:nth-child(1){min-width:190px}
 .adm-tbl th:nth-child(2),.adm-tbl td:nth-child(2){min-width:180px}
 .adm-tbl th:nth-child(3),.adm-tbl td:nth-child(3){min-width:210px}
 .adm-tbl th:nth-child(5),.adm-tbl td:nth-child(5){min-width:130px}
 .adm-tbl th:nth-child(11),.adm-tbl td:nth-child(11){min-width:150px}
 .adm-tbl select{text-overflow:ellipsis}
-.adm-tbl .flag{font-family:var(--mono);font-size:9.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--warn);white-space:nowrap}
+.adm-tbl .flag{font-family:var(--mono);font-size:9.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--warn);white-space:nowrap;font-weight:600}
 .adm-tbl tr.added .flag{color:var(--ok)}
-.adm-tbl button.del{appearance:none;background:none;border:1px solid var(--line);border-radius:2px;color:var(--ink-3);cursor:pointer;padding:3px 7px;font-family:var(--cond);font-size:11px;letter-spacing:.05em;text-transform:uppercase}
-.adm-tbl button.del:hover{border-color:var(--bad);color:var(--bad)}
-.adm-foot{padding:10px 16px;border-top:1px solid var(--line);background:var(--surface-2);display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.adm-tbl button.del{appearance:none;background:none;border:1px solid var(--line);border-radius:8px;color:var(--ink-3);cursor:pointer;padding:4px 8px;font-family:var(--sans);font-size:11px;font-weight:600}
+.adm-tbl button.del:hover{border-color:var(--bad);background:#FEF2F2;color:var(--bad)}
+.adm-foot{padding:11px 18px;border-top:1px solid var(--line);background:#F8FAFC;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .adm-foot .msg{font-family:var(--mono);font-size:11.5px;color:var(--ink-2);margin-left:auto}
-.gate{background:var(--surface);border-radius:var(--r);padding:26px;max-width:380px;margin:auto;align-self:center}
-.gate h3{margin:0 0 6px;font-family:var(--cond);font-size:16px;letter-spacing:.07em;text-transform:uppercase}
+.gate{background:var(--surface);border-radius:16px;padding:28px;max-width:400px;margin:auto;align-self:center;box-shadow:0 20px 40px rgba(0,0,0,.25);border-top:4px solid #FFD100}
+.gate h3{margin:0 0 6px;font-family:var(--sans);font-size:16px;font-weight:700}
 .gate p{margin:0 0 14px;font-size:13px;color:var(--ink-2)}
-.gate input{width:100%;border:1px solid var(--line-2);border-radius:2px;padding:9px;font-family:var(--mono);font-size:17px;letter-spacing:.3em;text-align:center}
+.gate input{width:100%;border:1px solid var(--line-2);border-radius:10px;padding:9px;font-family:var(--mono);font-size:17px;letter-spacing:.3em;text-align:center;background:#F8FAFC}
+.gate input:focus{outline:none;border-color:#FFD100;box-shadow:0 0 0 3px rgba(255,209,0,.25);background:#fff}
 .gate .err{color:var(--bad);font-size:12px;min-height:17px;margin-top:6px}
-@media (max-width:700px){.ovl{padding:0}.adm-tbl{font-size:11.5px}}
+@media (max-width:700px){.ovl{padding:0}.adm{border-radius:0}.adm-tbl{font-size:11.5px}}
+
+/* ---------- affichage compact (écran uniquement) ---------- */
+@media screen{
+html:not(.pdf-print) body{font-size:13px;line-height:1.4}
+html:not(.pdf-print) .topbar{border-bottom-width:4px}
+html:not(.pdf-print) .topbar-in{padding:9px 18px;gap:12px}
+html:not(.pdf-print) .brand{gap:11px}
+html:not(.pdf-print) .brand h1{font-size:16.5px}
+html:not(.pdf-print) .brand .sub{font-size:11px}
+html:not(.pdf-print) .chip-client{font-size:11px;padding:4px 10px}
+html:not(.pdf-print) .verdict{font-size:11.5px;padding:4px 11px;gap:6px}
+html:not(.pdf-print) .verdict .dot{width:7px;height:7px}
+html:not(.pdf-print) .btn-ext{font-size:11.5px;padding:5px 11px}
+html:not(.pdf-print) .net-badge{font-size:11px;padding:4px 9px}
+html:not(.pdf-print) .tabs{top:var(--tb,58px)}
+html:not(.pdf-print) .tab{padding:9px 13px;font-size:12.5px;gap:7px}
+html:not(.pdf-print) .tab .num{font-size:10px;width:19px;height:19px}
+html:not(.pdf-print) .tab .badge{font-size:10px;min-width:16px;height:16px;padding:0 5px}
+html:not(.pdf-print) main{padding:14px 16px 68px}
+html:not(.pdf-print) .card{margin-bottom:12px}
+html:not(.pdf-print) .card > h2{padding:10px 15px;font-size:13.5px;gap:9px}
+html:not(.pdf-print) .card > h2 .idx{font-size:10.5px;padding:2px 6px}
+html:not(.pdf-print) .card > h2 .hint{font-size:11px}
+html:not(.pdf-print) .card-body{padding:12px 15px}
+html:not(.pdf-print) .grid{gap:10px 14px}
+html:not(.pdf-print) .f{gap:3px}
+html:not(.pdf-print) .f > label{font-size:11.5px;line-height:1.25}
+html:not(.pdf-print) .grid > .f > label{min-height:var(--lh,2.4em)}
+html:not(.pdf-print) .f input,html:not(.pdf-print) .f select,html:not(.pdf-print) .f textarea{padding:5px 9px;font-size:12.5px}
+html:not(.pdf-print) .f input:not([type=checkbox]),html:not(.pdf-print) .f select,html:not(.pdf-print) .spec{height:32px;line-height:1.25}
+html:not(.pdf-print) .f input[type=number],html:not(.pdf-print) .f input.num{font-size:12.5px}
+html:not(.pdf-print) .f textarea{min-height:62px}
+html:not(.pdf-print) .f .multi{gap:6px}
+html:not(.pdf-print) .f .msg{font-size:11px;line-height:1.2;min-height:0}
+html:not(.pdf-print) .f .msg:empty{display:none}
+html:not(.pdf-print) .spec{padding:0 9px;font-size:12.5px;gap:6px}
+html:not(.pdf-print) .spec .tag{font-size:9.5px}
+html:not(.pdf-print) .chk{padding:7px 11px;gap:9px}
+html:not(.pdf-print) .chk input{width:17px;height:17px}
+html:not(.pdf-print) .chk input:checked::after{left:5px;top:1.5px;width:4.5px;height:9px;border-width:2px}
+html:not(.pdf-print) .chk .state{font-size:10.5px}
+html:not(.pdf-print) .mrow{margin-bottom:12px}
+html:not(.pdf-print) .mhead{padding:8px 14px;gap:10px}
+html:not(.pdf-print) .mhead .n{font-size:10.5px}
+html:not(.pdf-print) .mhead .t{font-size:14px}
+html:not(.pdf-print) .mhead .cool{font-size:10px;padding:2px 8px}
+html:not(.pdf-print) .mhead .st{font-size:10.5px;padding:2px 9px}
+html:not(.pdf-print) .mhead button.x{font-size:11px;padding:3px 9px}
+html:not(.pdf-print) .mbody{padding:12px 14px}
+html:not(.pdf-print) .sect{font-size:11px;margin:10px 0 8px;padding-bottom:4px;gap:7px}
+html:not(.pdf-print) .sect:first-child{margin-top:2px}
+html:not(.pdf-print) .gauge{margin-bottom:14px}
+html:not(.pdf-print) .gauge-top{gap:8px;margin-bottom:5px}
+html:not(.pdf-print) .gauge-top .lbl{font-size:12px}
+html:not(.pdf-print) .gauge-top .val{font-size:22px}
+html:not(.pdf-print) .gauge-top .val.none{font-size:16px}
+html:not(.pdf-print) .gauge-top .unit{font-size:11.5px}
+html:not(.pdf-print) .gauge-top .note{font-size:11px}
+html:not(.pdf-print) .scale{height:24px}
+html:not(.pdf-print) .scale-lbl{font-size:10px;margin-top:3px}
+html:not(.pdf-print) .bars{gap:6px}
+html:not(.pdf-print) .bar{font-size:12px;gap:8px}
+html:not(.pdf-print) .bar .nm{font-size:11.5px}
+html:not(.pdf-print) .bar .track{height:10px}
+html:not(.pdf-print) .bar .qty{font-size:11.5px}
+html:not(.pdf-print) .finding{padding:8px 13px;gap:9px}
+html:not(.pdf-print) .finding .sev{width:64px;font-size:10px;padding:2px 0}
+html:not(.pdf-print) .finding .txt .where{font-size:10.5px;margin-top:2px}
+html:not(.pdf-print) .finding .goto{font-size:11px;padding:3px 9px}
+html:not(.pdf-print) .empty-state{padding:24px 16px}
+html:not(.pdf-print) .empty-state .big{font-size:15px;margin-bottom:4px}
+html:not(.pdf-print) .btn{padding:7px 13px;font-size:12px;gap:7px}
+html:not(.pdf-print) .btn.ghost{padding:11px}
+html:not(.pdf-print) .btnbar{gap:8px}
+html:not(.pdf-print) .filebar{padding-top:10px}
+html:not(.pdf-print) .filebar .btn{padding:5px 10px}
+html:not(.pdf-print) .mailbar{gap:8px}
+html:not(.pdf-print) .mailmsg{font-size:11.5px}
+html:not(.pdf-print) .footbar-in{padding:8px 16px;gap:10px}
+html:not(.pdf-print) .footbar .save{font-size:11px}
+html:not(.pdf-print) .tbl{font-size:12.5px}
+html:not(.pdf-print) .tbl th{font-size:10.5px;padding:7px 10px}
+html:not(.pdf-print) .tbl th .u2{font-size:9.5px}
+html:not(.pdf-print) .tbl td{padding:6px 10px}
+html:not(.pdf-print) .group{margin-bottom:14px}
+html:not(.pdf-print) .ghead{gap:9px;margin:0 0 8px}
+html:not(.pdf-print) .ghead h3{font-size:13.5px}
+html:not(.pdf-print) .ghead .gn{font-size:10.5px;padding:2px 7px}
+html:not(.pdf-print) .common{margin-bottom:12px}
+html:not(.pdf-print) .common > h4{padding:8px 13px;font-size:12px;gap:9px}
+html:not(.pdf-print) .common > h4 .hint{font-size:11px}
+html:not(.pdf-print) .common-body{padding:11px 14px}
+html:not(.pdf-print) .common-body .tbl{margin-top:8px}
+html:not(.pdf-print) .common-body .tbl input{padding:4px 7px;width:96px;font-size:12px}
+html:not(.pdf-print) .note{font-size:11.5px;padding:7px 11px;margin-top:8px}
+html:not(.pdf-print) .ovl{padding:14px}
+html:not(.pdf-print) .adm-head{padding:9px 15px;gap:11px}
+html:not(.pdf-print) .adm-head h3{font-size:15px}
+html:not(.pdf-print) .adm-head .sub{font-size:10px}
+html:not(.pdf-print) .adm-head button{padding:5px 11px;font-size:11.5px}
+html:not(.pdf-print) .adm-bar{padding:8px 15px;gap:8px}
+html:not(.pdf-print) .adm-bar input[type=search],html:not(.pdf-print) .adm-bar select{padding:5px 9px;font-size:12.5px}
+html:not(.pdf-print) .adm-bar input[type=search]{min-width:200px}
+html:not(.pdf-print) .adm-bar .count{font-size:11px}
+html:not(.pdf-print) .adm-tbl{font-size:12px}
+html:not(.pdf-print) .adm-tbl th{font-size:10px;padding:7px 6px}
+html:not(.pdf-print) .adm-tbl td{padding:3px 5px}
+html:not(.pdf-print) .adm-tbl input,html:not(.pdf-print) .adm-tbl select{padding:4px 6px}
+html:not(.pdf-print) .adm-tbl .flag{font-size:9.5px}
+html:not(.pdf-print) .adm-tbl button.del{padding:3px 7px;font-size:10.5px}
+html:not(.pdf-print) .adm-foot{padding:8px 15px;gap:8px}
+html:not(.pdf-print) .adm-foot .msg{font-size:11px}
+html:not(.pdf-print) .gate{padding:22px}
+html:not(.pdf-print) .gate h3{font-size:15px}
+html:not(.pdf-print) .gate p{font-size:12.5px;margin-bottom:12px}
+html:not(.pdf-print) .gate input{padding:7px;font-size:16px}
+html:not(.pdf-print) #m_ordre:empty{display:none}
+}
 @media (prefers-reduced-motion:reduce){*{transition:none !important;animation:none !important}}
+
+/* ---------- champs à renseigner : fond jaune très doux ---------- */
+:root{--saisie:#FFFDF0;--saisie-focus:#FFFFFF}
+.f input.miss:not([type=checkbox]):not(:disabled),
+.f select.miss:not(:disabled),
+.f textarea.miss:not(:disabled),
+.tbl input.miss:not([type=checkbox]):not(:disabled),
+.tbl select.miss:not(:disabled),
+.common-body .tbl input.miss:not(:disabled){
+  background-color:var(--saisie);color:var(--ink);
+  -webkit-print-color-adjust:exact;print-color-adjust:exact;
+}
+.f input.miss:not(:disabled):focus,.f select.miss:not(:disabled):focus,
+.f textarea.miss:not(:disabled):focus,.tbl input.miss:not(:disabled):focus{
+  background-color:var(--saisie-focus);
+}
+input.miss:not(:disabled)::placeholder,textarea.miss:not(:disabled)::placeholder{color:var(--ink-3)}
+.chk input:not(:checked){background:var(--saisie);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+
+/* case « Dangerosité zone accès entretien » */
+.dchk{display:flex;align-items:center;gap:10px;margin-top:12px;cursor:pointer;font-weight:600}
+.dchk input{appearance:none;width:16px;height:16px;flex:none;border:1.5px solid var(--line-2);border-radius:5px;background:#fff;cursor:pointer;position:relative;margin:0}
+.dchk input:checked{background:var(--bad);border-color:var(--bad);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.dchk input:checked::after{content:"";position:absolute;left:4.5px;top:1px;width:4px;height:8px;border:2px solid #fff;border-top:0;border-left:0;transform:rotate(42deg)}
+.dchk input:focus-visible{outline:2px solid #FFD100;outline-offset:2px}
+
+/* catalogue : barres de défilement */
+.adm-body{min-height:0;overflow-x:scroll;overflow-y:auto}
+.adm-body::-webkit-scrollbar{width:14px;height:14px}
+.adm-body::-webkit-scrollbar-track{background:var(--surface-2);border-top:1px solid var(--line)}
+.adm-body::-webkit-scrollbar-thumb{background:var(--line-2);border:3px solid var(--surface-2);border-radius:8px}
+.adm-body::-webkit-scrollbar-thumb:hover{background:var(--ink-3)}
+.adm-body::-webkit-scrollbar-corner{background:var(--surface-2)}
+@supports not selector(::-webkit-scrollbar){.adm-body{scrollbar-width:auto;scrollbar-color:var(--line-2) var(--surface-2)}}
+
+.adm-top{overflow-x:scroll;overflow-y:hidden;flex:none;height:14px;background:var(--surface-2);border-bottom:1px solid var(--line)}
+.adm-top > div{height:1px}
+.adm-top::-webkit-scrollbar{height:14px}
+.adm-top::-webkit-scrollbar-track{background:var(--surface-2)}
+.adm-top::-webkit-scrollbar-thumb{background:var(--line-2);border:3px solid var(--surface-2);border-radius:8px}
+.adm-top::-webkit-scrollbar-thumb:hover{background:var(--ink-3)}
+@supports not selector(::-webkit-scrollbar){.adm-top{scrollbar-width:auto;scrollbar-color:var(--line-2) var(--surface-2)}}
+.adm-tbl td:nth-child(1){position:sticky;left:0;z-index:1;background:var(--surface);box-shadow:1px 0 0 var(--line-2)}
+.adm-tbl th:nth-child(1){position:sticky;left:0;top:0;z-index:3;box-shadow:1px 0 0 var(--line-2)}
+
+/* catalogue > accès utilisateurs */
+.adm [hidden]{display:none !important}
+.adm-tabs{display:flex;gap:4px;margin-left:8px}
+.adm-head .adm-tab{border-radius:9px}
+.adm-head .adm-tab.on{background:#FFD100;border-color:#FFD100;color:#1E2328;font-weight:700}
+.usr-body{flex:1;min-height:0;overflow:auto}
+.usr-tbl td{padding:8px 10px}
+.usr-tbl td.mail{font-family:var(--mono);font-size:12px}
+.usr-tbl td.dt{font-family:var(--mono);font-size:11px;color:var(--ink-2);white-space:nowrap}
+.usr-tbl td.act{white-space:nowrap;text-align:right}
+.usr-tbl button.act{appearance:none;background:#fff;border:1px solid var(--line-2);border-radius:8px;color:var(--ink-2);cursor:pointer;padding:4px 10px;margin-left:5px;font-family:var(--sans);font-size:11.5px;font-weight:600}
+.usr-tbl button.act:hover:not(:disabled){border-color:#FFD100;background:#FFF9DB;color:var(--ink)}
+.usr-tbl button.act.danger:hover:not(:disabled){border-color:var(--bad);background:#FEF2F2;color:var(--bad)}
+.usr-tbl button.act:disabled{opacity:.4;cursor:not-allowed}
+.usr-tag{display:inline-block;font-family:var(--mono);font-size:9.5px;letter-spacing:.04em;text-transform:uppercase;border:1px solid var(--line-2);border-radius:6px;padding:1px 6px;margin-left:6px;color:var(--ink-3);white-space:nowrap}
+.usr-tag.warn{color:var(--warn);border-color:#FDE68A;background:#FFFBEB}
+.usr-tag.bad{color:var(--bad);border-color:#FECACA;background:#FEF2F2}
+.usr-empty{padding:26px 16px;color:var(--ink-3);font-size:13px;line-height:1.5;max-width:640px}
+.usr-empty.bad{color:var(--bad)}
+
+/* pièces jointes de l'envoi au support */
+.pjbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding-bottom:0}
+.pjhint{font-size:12px;color:var(--ink-3)}
+.pjlist{display:flex;flex-wrap:wrap;gap:6px;width:100%}
+.pjlist:empty{display:none}
+.pj{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line-2);background:var(--surface-2);border-radius:9px;padding:4px 6px 4px 10px;font-size:12px;max-width:100%}
+.pj .pjn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:260px;font-weight:500}
+.pj .pjs{font-family:var(--mono);font-size:10.5px;color:var(--ink-3)}
+.pj .pjx{appearance:none;border:none;background:none;cursor:pointer;color:var(--ink-3);font-size:14px;line-height:1;padding:3px 6px}
+.pj .pjx:hover{color:var(--bad)}
 </style>
 </head>
 <body>
 <header class="topbar">
   <div class="topbar-in">
     <div class="brand">
-      <h1>Mise en route station</h1>
-      <span class="sub">check-list de mise en service</span>
+      <div class="brand-icon" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 11l3 3L22 4"></path>
+          <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+        </svg>
+      </div>
+      <div class="brand-txt">
+        <div class="brand-row">
+          <h1>Mise en route <span class="hl">station</span></h1>
+          <span class="brand-pill">Check-list • Hors ligne</span>
+        </div>
+        <span class="sub">Contrôle électrique, bilan aéraulique, raccordements et rapport PDF</span>
+      </div>
     </div>
     <div class="spacer"></div>
     <div class="chip-client" id="chipClient">Aucun chantier ouvert</div>
     <div class="verdict ok" id="verdict"><span class="dot"></span><span id="verdictTxt">À compléter</span></div>
     <span class="net-badge no-print" id="netBadge" hidden>Hors connexion</span>
+    <span class="authwho no-print hidden" id="authWho"></span>
+    <button type="button" class="btn-ext no-print hidden" id="authOut">Déconnexion</button>
     <a class="btn-ext no-print" href="https://pole-expert-86f3c.web.app/" target="_blank" rel="noopener noreferrer">Pôle Expert</a>
   </div>
 </header>
@@ -615,6 +878,13 @@ html.pdf-print, .pdf-print body{margin:0;padding:0;height:auto}
     <div class="card">
       <h2><span class="idx">01</span> Chantier</h2>
       <div class="card-body grid g3">
+        <div class="f no-print" style="grid-column:1/-1">
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+            <button type="button" class="btn" id="btnOrdre">Remplir depuis l'ordre SAP (PDF)</button>
+            <input type="file" id="fileOrdre" accept=".pdf,application/pdf" class="hidden">
+          </div>
+          <div class="msg" id="m_ordre"></div>
+        </div>
         <div class="f"><label><span class="lt">Nom client</span></label><input id="s_client" placeholder="Nom du client"></div>
         <div class="f"><label><span class="lt">Compte SAP</span></label><input id="s_sap" class="num" placeholder="N° de compte SAP"></div>
         <div class="f"><label><span class="lt">CS n°</span></label><input id="s_cs" class="num" placeholder="N° CS"></div>
@@ -648,7 +918,9 @@ html.pdf-print, .pdf-print body{margin:0;padding:0;height:auto}
 
     <div class="card">
       <h2><span class="idx">04</span> Remarques chantier</h2>
-      <div class="card-body"><div class="f"><textarea id="s_remarques" placeholder="Contexte, particularités du local, réserves émises au client…"></textarea></div></div>
+      <div class="card-body"><div class="f"><textarea id="s_remarques" placeholder="Contexte, particularités du local, réserves émises au client…"></textarea></div>
+        <label class="dchk"><input type="checkbox" id="dangerAcces"><span>Dangerosité zone accès entretien</span></label>
+        <div class="f hidden" id="f_dangerTxt" style="margin-top:10px"><label><span class="lt">Contexte de la dangerosité</span></label><textarea id="s_dangerTxt" placeholder="Décrire le danger : nature, localisation, précautions à prendre pour l'entretien…"></textarea></div></div>
     </div>
   </section>
 
@@ -687,7 +959,18 @@ html.pdf-print, .pdf-print body{margin:0;padding:0;height:auto}
       </div>
     </div>
     <div class="card">
-      <h2><span class="idx">08</span> Évacuation des condensats</h2>
+      <h2><span class="idx">08</span> Stockage et traitement d'air comprimé</h2>
+      <div class="card-body grid g2">
+        <div class="f"><label><span class="lt">Vanne isolement réservoir d'air comprimé</span></label><select data-seg="r_vanneres"></select></div>
+        <div class="f"><label><span class="lt">Vanne by-pass réservoir d'air comprimé</span></label><select data-seg="r_bypassres"></select></div>
+        <div class="f"><label><span class="lt">Vanne isolement sécheur</span></label><select data-seg="r_vannesech"></select></div>
+        <div class="f"><label><span class="lt">Vanne by-pass sécheur</span></label><select data-seg="r_bypasssech"></select></div>
+        <div class="f"><label><span class="lt">Vanne isolement filtres</span></label><select data-seg="r_vannefilt"></select></div>
+        <div class="f"><label><span class="lt">Vanne by-pass filtres</span></label><select data-seg="r_bypassfilt"></select></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2><span class="idx">09</span> Évacuation des condensats</h2>
       <div class="card-body">
         <div class="grid g2">
           <div class="f"><label><span class="lt">Collecteur de condensat présent</span></label><select data-seg="r_collecteur"></select></div>
@@ -704,11 +987,11 @@ html.pdf-print, .pdf-print body{margin:0;padding:0;height:auto}
   <!-- ============ 5. RAPPORT ============ -->
   <section id="panel-rapport" role="tabpanel" class="hidden">
     <div class="card">
-      <h2><span class="idx">09</span> Points à lever avant mise en service</h2>
+      <h2><span class="idx">10</span> Points à lever avant mise en service</h2>
       <div id="findings"></div>
     </div>
     <div class="card">
-      <h2><span class="idx">10</span> Observations et signature</h2>
+      <h2><span class="idx">11</span> Observations et signature</h2>
       <div class="card-body">
         <div class="f" style="margin-bottom:12px"><label><span class="lt">Observations</span></label><textarea id="s_observations" placeholder="Constats, essais réalisés, réserves, actions à la charge du client…"></textarea></div>
         <div class="grid g3">
@@ -719,9 +1002,15 @@ html.pdf-print, .pdf-print body{margin:0;padding:0;height:auto}
       </div>
     </div>
     <div class="card no-print">
-      <h2><span class="idx">11</span> Sortie</h2>
+      <h2><span class="idx">12</span> Sortie</h2>
+      <div class="card-body pjbar">
+        <button type="button" class="btn" id="btnPj">+ Joindre des fichiers</button>
+        <input type="file" id="filePj" multiple accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.csv,.txt" class="hidden">
+        <span class="pjhint">Photos, PDF… joints au mail envoyé au support (15 Mo max au total)</span>
+        <div class="pjlist" id="pjList"></div>
+      </div>
       <div class="card-body btnbar">
-        <button class="btn primary" id="btnPrint">Imprimer / PDF</button>
+        <button class="btn primary" id="btnPrint">Aperçu PDF</button>
         <button class="btn" id="btnMail">Envoyer au support technique</button>
         <button class="btn" id="btnJson">Exporter le dossier (.json)</button>
         <button class="btn" id="btnImport">Rouvrir un dossier</button>
@@ -765,29 +1054,58 @@ html.pdf-print, .pdf-print body{margin:0;padding:0;height:auto}
 <div class="ovl no-print" id="admOvl" hidden>
   <div class="adm">
     <div class="adm-head">
-      <h3>Catalogue machines</h3>
-      <span class="sub">valeurs constructeur et données de ventilation</span>
+      <h3 id="admTitle">Catalogue machines</h3>
+      <span class="sub" id="admSub">valeurs constructeur et données de ventilation</span>
+      <span class="adm-tabs" role="tablist">
+        <button type="button" class="adm-tab on" id="admTabCat" role="tab">Catalogue</button>
+        <button type="button" class="adm-tab" id="admTabUsr" role="tab">Utilisateurs</button>
+      </span>
       <span class="sp"></span>
-      <button id="admCode">Changer le code</button>
+      <button class="cat-v" id="admCc" title="Adresse mise en copie quand « Dangerosité zone accès entretien » est cochée">Mail dangerosité</button>
+      <button class="cat-v" id="admCode">Changer le code</button>
       <button id="admClose">Fermer</button>
     </div>
-    <div class="adm-bar">
+    <div class="adm-bar cat-v">
       <input type="search" id="admSearch" placeholder="Rechercher un modèle ou une famille…">
       <select id="admGamme"></select>
       <button class="btn primary" id="admAdd">+ Nouveau modèle</button>
       <button class="btn" id="admAddGamme">+ Nouvelle gamme</button>
       <span class="count" id="admCount"></span>
     </div>
-    <div class="adm-body"><table class="adm-tbl" id="admTbl"></table></div>
-    <div class="adm-foot">
-      <button class="btn" id="admExport">Exporter le catalogue</button>
+    <div class="adm-top cat-v" id="admTop" aria-hidden="true"><div id="admTopIn"></div></div>
+    <div class="adm-body cat-v" id="admBody"><table class="adm-tbl" id="admTbl"></table></div>
+    <div class="adm-foot cat-v">
+      <button class="btn" id="admSheets" title="Crée un Google Sheets du catalogue dans le Drive (à défaut : copie + Sheets vierge à coller)">Exporter vers Google Sheets</button>
       <button class="btn" id="admImport">Importer un catalogue</button>
       <input type="file" id="admFile" accept=".json" class="hidden">
-      <button class="btn" id="admReset">Revenir au catalogue d'origine</button>
       <span class="msg" id="admMsg"></span>
+    </div>
+    <div class="adm-bar usr-v" hidden>
+      <input type="search" id="usrSearch" placeholder="Rechercher un nom ou une adresse e-mail…">
+      <button class="btn" id="usrRefresh">Actualiser</button>
+      <button type="button" class="btn primary" id="authInvite" title="Copier le lien d'inscription à envoyer aux nouveaux utilisateurs">Lien d'inscription</button>
+      <span class="count" id="usrCount"></span>
+    </div>
+    <div class="usr-body usr-v" id="usrBody" hidden><table class="adm-tbl usr-tbl" id="usrTbl"></table></div>
+    <div class="adm-foot usr-v" hidden>
+      <span class="msg" id="usrMsg"></span>
     </div>
   </div>
 </div>
+<div class="pdfov hidden no-print" id="pdfOv" role="dialog" aria-modal="true" aria-label="Aperçu du rapport PDF">
+  <div class="pdfbox">
+    <div class="pdfhead">
+      <h3>Aperçu du rapport PDF</h3>
+      <button type="button" class="btn primary" id="pdfSave" disabled>Enregistrer le PDF</button>
+      <button type="button" class="btn" id="pdfTab" disabled>Ouvrir dans un onglet</button>
+      <button type="button" class="btn" id="pdfClose">Fermer</button>
+    </div>
+    <div class="pdfbody" id="pdfBody">
+      <div class="pdfstate" id="pdfState">Génération du PDF…</div>
+    </div>
+  </div>
+</div>
+
 <script>
 const CATALOGUE = {"g":["Compresseur à vis","Sécheur frigorifique","Sécheur adsorption"],"f":["SXC.2","SX.2","SK.2","ASK.3","ASD.4","BSD.3 / BSD.4","CSD.5","CSD.6","CSDX.5 IE4 & CSDX.4 IE4 > 2017-10","CSDX.6","DSD.3","DSDX.3","ESD.4","FSD.3 ( LP)","HSD.3","SM.3","BSD.4","CSDX.5","DSDX.3 (PM240-2)","ESD.4 (PM240-2)","FSD.3"],"m":[["SXC 3 & CT 4",10.0,"5x1,5",0.12,0.2,450.0,850.0,1500.0,0,0,"4x1,5 + 3x1.5"],["SXC 4 & CT 4",10.0,"5x1,5",0.12,0.2,450.0,850.0,1700.0,0,0,"4x1,5 + 3x1.5"],["SXC 6 & CT 8",16.0,"5x2,5",0.12,0.2,650.0,850.0,2100.0,0,0,"4x2,5 + 3x,1,5"],["SXC 8 & CT 8",16.0,"5x2,5",0.12,0.25,650.0,950.0,2600.0,0,0,"4x2,5 + 3x1,5"],["SX 3",10.0,"4x1.5",0.125,0.2,null,1000.0,1000.0,0,1],["SX 3 T",10.0,"4x1.5",0.125,0.2,450.0,1000.0,1500.0,0,1],["SX 4",10.0,"4x1,5",0.125,0.2,null,1000.0,1200.0,0,1],["SX 4 T",10.0,"4x1,5",0.125,0.2,450.0,1000.0,1700.0,0,1],["SX 6",16.0,"4x2,5",0.125,0.2,null,1000.0,1500.0,0,1],["SX 6 T",16.0,"4x2,5",0.125,0.2,650.0,1000.0,2100.0,0,1],["SX 8",16.0,"4x2,5",0.125,0.2,null,1300.0,2000.0,0,1],["SX 8 T",16.0,"4x2,5",0.125,0.2,650.0,1300.0,2600.0,0,1],["SM10",16.0,"4x2,5",0.25,0.2,null,2100.0,2500.0,0,1],["SM10T",20.0,"4x2,5",0.25,0.25,570.0,2100.0,3200.0,0,1],["SM13",20.0,"4x2,5",0.25,0.25,null,2100.0,2500.0,0,1],["SM13T",25.0,"4x4",0.25,0.3,570.0,2100.0,3700.0,0,1],["SM16",25.0,"4x4",0.25,0.3,null,2100.0,2500.0,0,1],["SM16T",32.0,"4x6",0.25,0.35,570.0,2100.0,4400.0,0,1],["SK 22",32.0,"4x6",0.27,0.35,null,2500.0,4500.0,0,2],["SK 22 T",32.0,"4x6",0.27,0.45,570.0,2500.0,5500.0,0,2],["SK 25",40.0,"4x6",0.27,0.4,null,3000.0,5500.0,0,2],["SK 25 T",40.0,"4x6",0.27,0.5,570.0,3000.0,6500.0,0,2],["ASK 28",40.0,"4x10",0.33,0.5,null,4000.0,6000.0,0,3],["ASK 28 T",40.0,"4x10",0.33,0.6,1300.0,4000.0,8000.0,0,3],["ASK 34",50.0,"4x10",0.33,0.5,null,4000.0,7500.0,0,3],["ASK 34 T",50.0,"4x10",0.33,0.7,1300.0,5000.0,9500.0,0,3],["ASK 40",50.0,"4x10",0.33,0.6,null,5000.0,9000.0,0,3],["ASK 40 T",63.0,"4x16",0.33,0.8,1300.0,5000.0,11000.0,0,3],["ASD 35",40.0,"4x10",0.36,0.5,null,3800.0,7000.0,0,4],["ASD 35 T",50.0,"4x10",0.36,0.6,1640.0,3800.0,9000.0,0,4],["ASD 40",50.0,"4x10",0.36,0.6,null,3800.0,8000.0,0,4],["ASD 40 LP",50.0,"4x10",0.36,0.6,null,3800.0,8000.0,0,4],["ASD 40 T",50.0,"4x10",0.36,0.7,1640.0,3800.0,10000.0,0,4],["ASD 50",63.0,"4x16",0.36,0.7,null,4500.0,10000.0,0,4],["ASD 50 T",63.0,"4x16",0.36,0.8,1640.0,4500.0,12000.0,0,4],["ASD 60",80.0,"4x25",0.36,0.8,null,5400.0,12000.0,0,4],["ASD60 T",80.0,"4x25",0.36,0.9,1640.0,5400.0,14000.0,0,4],["BSD 65 A",80.0,"4x25",0.49,0.8,null,6500.0,11000.0,0,5],["BSD 65 W",80.0,"4x25",null,0.2,null,null,1700.0,0,5],["BSD 65 T A",80.0,"4x25",0.49,0.9,2000.0,6500.0,13000.0,0,5],["BSD 65 T W",80.0,"4x25",null,0.3,null,null,3700.0,0,5],["BSD 75 A",100.0,"4x35",0.49,1.0,null,8000.0,14000.0,0,5],["BSD 75 W",100.0,"4x35",null,0.2,null,null,2100.0,0,5],["BSD 75 T A",100.0,"4x35",0.49,1.1,2000.0,8000.0,16000.0,0,5],["BSD 75 T W",100.0,"4x35",null,0.3,2000.0,null,4100.0,0,5],["BSD 83 A",100.0,"4x35",0.49,1.2,null,8000.0,17000.0,0,5],["BSD 83 W",100.0,"4x35",null,0.2,null,null,2500.0,0,5],["BSD 83 T A",100.0,"4x35",0.49,1.4,2000.0,8000.0,20000.0,0,5],["BSD 83 T W",100.0,"4x35",null,0.4,2000.0,null,5500.0,0,5],["CSD 85 A",100.0,"4x35",0.6,1.2,null,9700.0,17000.0,0,6],["CSD 85 W",100.0,"4x35",null,0.2,1400.0,null,2500.0,0,6],["CSD 85 A LP",100.0,"4x35",0.6,null,null,null,null,0,6],["CSD 85 W LP",100.0,"4x35",null,null,null,null,null,0,6],["CSD 85 T A",100.0,"4x35",0.6,1.4,null,8000.0,20000.0,0,6],["CSD 85 T W",100.0,"4x35",null,0.6,3500.0,null,7000.0,0,6],["CSD 105 A",125.0,"4x50",0.6,1.4,null,9400.0,20000.0,0,6],["CSD 105 W",125.0,"4x50",null,0.2,1400.0,null,3000.0,0,6],["CSD 105 A LP",125.0,"4x50",0.6,null,null,null,null,0,6],["CSD 105 W LP",125.0,"4x50",null,null,null,null,null,0,6],["CSD 105 T A",125.0,"4x50",0.6,1.6,null,8000.0,24000.0,0,6],["CSD 105 T W",125.0,"4x50",null,0.6,3500.0,null,7000.0,0,6],["CSD 125 A",160.0,"4x70",0.6,1.8,null,10700.0,25000.0,0,6],["CSD 125 W",160.0,"4x70",null,0.3,1400.0,null,4000.0,0,6],["CSD 125 T A",160.0,"4x70",0.6,2.0,null,9300.0,29000.0,0,6],["CSD 125 T W",160.0,"4x70",null,0.6,5500.0,null,7000.0,0,6],["CSD 90 A",100.0,"4x35",0.6,1.2,null,8000.0,17000.0,0,7],["CSD 90 W",100.0,"4x35",null,0.2,1400.0,null,2500.0,0,7],["CSD 90 T A",125.0,"4x50",0.6,1.4,1800.0,8000.0,20000.0,0,7],["CSD 90 T W",125.0,"4x50",null,0.6,1800.0,3200.0,7000.0,0,7],["CSD 110 A",125.0,"4x50",0.6,1.4,null,9500.0,20000.0,0,7],["CSD 110 W",125.0,"4x50",null,0.2,1400.0,null,3000.0,0,7],["CSD 110 T A",125.0,"4x50",0.6,1.6,1800.0,9500.0,24000.0,0,7],["CSD 110 T W",125.0,"4x50",null,0.6,3200.0,null,7000.0,0,7],["CSD 130 A",160.0,"4x70",0.6,1.8,null,11000.0,25000.0,0,7],["CSD 130 W",160.0,"4x70",null,0.3,1400.0,null,4000.0,0,7],["CSD 130 T A",160.0,"4x70",0.6,2.0,1800.0,11000.0,29000.0,0,7],["CSD 130 T W",160.0,"4x70",null,0.5,3200.0,null,7000.0,0,7],["CSDX 140 A IE4 > 2017-10",160.0,"4x70",1.0,1.8,null,11000.0,25000.0,0,8],["CSDX 165 A IE4 > 2017-10",200.0,"4x95",1.0,2.2,null,13000.0,30000.0,0,8],["CSDX 140 W IE4 > 2017-10",160.0,"4x70",null,0.3,1400.0,null,4000.0,0,8],["CSDX 165 W IE4 > 2017-10",200.0,"4x95",null,0.3,1400.0,null,4700.0,0,8],["CSDX 140 T",160.0,"4x70",1.0,2.3,null,9600.0,32000.0,0,8],["CSDX 165 T A IE4 > 2017-10",200.0,"4x95",1.0,2.7,null,11600.0,37000.0,0,8],["CSDX 140 T W IE4 > 2017-10",160.0,"4x70",null,0.8,5700.0,null,11000.0,0,8],["CSDX 165 T W",200.0,"4x95",null,0.8,5700.0,null,12000.0,0,8],["CSDX 145 A",160.0,"4x70",0.7,1.8,null,11000.0,25000.0,0,9],["CSDX 145 W",160.0,"4x70",null,0.3,1400.0,null,4000.0,0,9],["CSDX 145 T A",200.0,"4x95",0.7,2.3,3600.0,11000.0,32000.0,0,9],["CSDX 145 T W",200.0,"4x95",null,0.8,5000.0,null,11000.0,0,9],["CSDX 175 A",200.0,"4x95",0.7,2.2,null,13000.0,30000.0,0,9],["CSDX 175 W",200.0,"4x95",null,0.3,1400.0,null,4700.0,0,9],["CSDX 175 T A",200.0,"4x95",0.7,2.7,5000.0,13000.0,37000.0,0,9],["CSDX 175 T W",200.0,"4x95",null,0.8,3600.0,1400.0,12000.0,0,9],["DSD 145 A DSD 145 A LP","160\n160","4x70 4x70",1.4,1.8,null,11000.0,26000.0,0,10],["DSD 175 A",200.0,"4x95",1.4,2.1,null,13000.0,30000.0,0,10],["DSD 205 A",224.0,"4x120",1.4,2.7,null,17000.0,38000.0,0,10],["DSD 240 A",315.0,"4x150",1.4,3.2,null,20000.0,45000.0,0,10],["DSD 145 W",160.0,"4x70",null,0.3,2000.0,null,5000.0,0,10],["DSD 145 W LP",160.0,"4x70",null,0.3,2000.0,null,5000.0,0,10],["DSD 175 W",200.0,"4x95",null,0.3,2000.0,null,5000.0,0,10],["DSD 205 W",224.0,"4x120",null,0.4,2000.0,null,6000.0,0,10],["DSD 240 W",315.0,"4x150",null,0.5,2000.0,null,7000.0,0,10],["DSD 145 T A",160.0,"4x70",1.4,2.3,4500.0,11000.0,30000.0,0,10],["DSD 175 T A",200.0,"4x95",1.4,2.6,4500.0,13000.0,35000.0,0,10],["DSD 205 T A",250.0,"4x120",1.4,3.2,4500.0,17000.0,44000.0,0,10],["DSD 240 T A",315.0,"4x185",1.4,3.7,4500.0,20000.0,52000.0,0,10],["DSD 145 T W",160.0,"4x70",null,0.6,4500.0,9000.0,9000.0,0,10],["DSD 175 T W",200.0,"4x95",null,0.7,4500.0,10000.0,10000.0,0,10],["DSD 205 T W",224.0,"4x120",null,0.8,4500.0,12000.0,12000.0,0,10],["DSD 240 T W",315.0,"4x150",null,1.0,4500.0,14000.0,14000.0,0,10],["DSDX 175 A LP",200.0,"4x95",1.4,2.1,null,13000.0,30000.0,0,11],["DSDX 175 W LP",200.0,"4x95",null,0.3,null,2000.0,5000.0,0,11],["DSDX 245 A",315.0,"4x70 double",1.44,3.2,null,22000.0,45000.0,0,11],["DSDX 305 A",315.0,"4x95 double",1.44,4.0,null,22000.0,55000.0,0,11],["DSDX 245 W",315.0,"4x70 double",null,0.5,null,5000.0,7000.0,0,11],["DSDX 305 W",315.0,"4x70 double",null,0.6,null,5000.0,7000.0,0,11],["ESD 375 A ESD.4",400.0,"4x120 double",1.92,4.2,null,30000.0,60000.0,0,12],["ESD 445 A ESD.4",500.0,"4x150 double",1.92,5.2,null,34000.0,750000.0,0,12],["ESD 375 W ESD.4",400.0,"4x120 double",null,0.7,null,5000.0,100000.0,0,12],["ESD 445 W ESD.4",500.0,"4x150 double",null,0.8,null,5000.0,120000.0,0,12],["ESD 245 A LP ESD.4",315.0,"4x150",1.92,3.2,null,22000.0,45000.0,0,12],["ESD 305 A LP ESD.4",400.0,"4x95 double",1.92,3.9,null,26000.0,55000.0,0,12],["ESD 375 A LP ESD.4",400.0,"4x95 double",1.92,4.2,null,30000.0,60000.0,0,12],["ESD 245 W LP",315.0,"4x150",null,0.5,5000.0,null,6500.0,0,12],["ESD 305 W LP",315.0,"4x95 double",null,0.6,5000.0,null,8500.0,0,12],["ESD 375 W LP ESD.4",400.0,"4x95 double",null,0.7,5000.0,null,10000.0,0,12],["FSD 475 A",500.0,"4x150 double",1.98,6.0,null,35000.0,null,0,13],["FSD 575 A",630.0,"4x120 triple",1.98,7.0,null,40000.0,null,0,13],["FSD 475 W",500.0,"4x150 double",null,1.0,null,5000.0,13000.0,0,13],["FSD 575 W",630.0,"4x120 triple",null,1.2,null,5000.0,16000.0,0,13],["HSD 662 W",800.0,"4x150 triple",null,1.3,null,10000.0,18000.0,0,14],["HSD 722 W",800.0,"4x185 triple",null,1.4,null,10000.0,20000.0,0,14],["HSD 782 W",1000.0,"4x150 quadruple",null,1.5,null,10000.0,22000.0,0,14],["HSD 842 W",1000.0,"4x150 quadruple",null,1.7,null,10000.0,24000.0,0,14],["SM 13 SFC",32.0,"4x10",0.25,0.25,null,2100.0,3300.0,0,15],["SM 13 T SFC",32.0,"4x10",0.25,0.3,700.0,2100.0,4000.0,0,15],["SK 22 SFC",35.0,"4x10",0.27,null,null,null,null,0,2],["SK 22 T SFC",50.0,"4x10",0.27,null,null,null,null,0,2],["SK 25 SFC",50.0,"4x10",0.27,null,null,null,null,0,2],["SK 25 T SFC",50.0,"4x10",0.27,null,null,null,null,0,2],["ASK 34 T SFC",63.0,"4x16",0.33,0.7,2000.0,4000.0,10000.0,0,3],["ASK 40 T SFC",80.0,"4x25",0.33,0.8,2000.0,5000.0,12000.0,0,3],["ASK 34 SFC",63.0,"4x16",0.33,0.6,null,4000.0,8000.0,0,3],["ASK 40 SFC",80.0,"4x25",0.33,0.4,null,5000.0,10000.0,0,3],["ASD 35 SFC",63.0,"4x16",0.36,0.6,null,4500.0,8000.0,0,4],["ASD 40 SFC",80.0,"4x16",0.36,0.7,null,4500.0,9000.0,0,4],["ASD 50 SFC",80.0,"4x16",0.36,0.8,null,4500.0,11000.0,0,4],["ASD 60 SFC",100.0,"4x25",0.36,0.9,null,5400.0,13000.0,0,4],["ASD 35 (T) SFC",63.0,"4x16",0.36,0.7,2000.0,4500.0,10000.0,0,4],["ASD 40 (T) SFC",80.0,"4x16",0.36,0.8,2000.0,4500.0,11000.0,0,4],["ASD 50 (T) SFC",80.0,"4x16",0.36,0.9,2000.0,4500.0,13000.0,0,4],["ASD 60 (T) SFC",100.0,"4x25",0.36,1.0,2000.0,5400.0,15000.0,0,4],["BSD 75 SFC",100.0,"4x35",0.49,1.2,null,7000.0,17000.0,0,16],["BSD 75 T SFC",100.0,"4x35",0.49,1.2,3000.0,7000.0,17000.0,0,16],["BSD 75 SFC W",100.0,"4x35",null,0.4,null,null,2500.0,0,16],["BSD 75 T SFC W",100.0,"4x35",null,0.4,3000.0,null,4100.0,0,16],["CSD 85 (T) SFC",125.0,"4x35",0.6,null,null,null,null,0,6],["CSD 105 (T) SFC",160.0,"4x50",0.6,null,null,null,null,0,6],["CSD 125 (T) SFC",160.0,"4x70",0.6,null,null,null,null,0,6],["CSD 90A T SFC",125.0,"4x35",0.6,1.5,3200.0,8000.0,22000.0,0,7],["CSD 110A T SFC",125.0,"4x50",0.6,1.8,3200.0,9500.0,26000.0,0,7],["CSD 130A T SFC",160.0,"4x70",0.6,2.5,3200.0,11000.0,31000.0,0,7],["CSD 90W T SFC",125.0,"4x35",null,0.6,3200.0,1400.0,7500.0,0,7],["CSD 110W T SFC",125.0,"4x50",null,0.7,3200.0,1400.0,9000.0,0,7],["CSD 130W T SFC",160.0,"4x70",null,0.7,3200.0,1400.0,10000.0,0,7],["CSD 90A SFC",100.0,"4x35",0.6,1.3,null,8000.0,19000.0,0,7],["CSD 110A SFC",125.0,"4x50",0.6,1.5,null,9500.0,22000.0,0,7],["CSD 130A SFC",160.0,"4x70",0.6,1.9,null,11000.0,27000.0,0,7],["CSD 90W SFC",100.0,"4x35",null,0.4,1400.0,null,4500.0,0,7],["CSD 110W SFC",125.0,"4x35",null,0.4,1400.0,null,5000.0,0,7],["CSD 130W SFC",160.0,"4x70",null,0.5,1400.0,null,6000.0,0,7],["CSDX 140 (T) SFC",200.0,"4x70",null,null,null,null,null,0,17],["CSDX 165 (T) SFC",250.0,"4x95",null,null,null,null,null,0,17],["CSDX 145A T SFC",200.0,"4x70",0.7,2.4,3600.0,11000.0,34000.0,0,9],["CSDX 175A T SFC",200.0,"4x95",0.7,2.8,3600.0,13000.0,39000.0,0,9],["CSDX 200A T SFC",250.0,"4x95",0.7,3.4,3600.0,15000.0,47000.0,0,9],["CSDX 145W T SFC",160.0,"4x70",null,1.0,5000.0,null,13000.0,0,9],["CSDX 175W T SFC",200.0,"4x95",null,1.2,5000.0,null,14000.0,0,9],["CSDX 200W T SFC",250.0,"4x95",null,1.4,5000.0,null,15000.0,0,9],["CSDX 145A SFC",160.0,"4x70",0.7,1.9,null,11000.0,27000.0,0,9],["CSDX 175A SFC",200.0,"4x95",0.7,2.2,null,13000.0,32000.0,0,9],["CSDX 200 A SFC",250.0,"4x95",0.7,2.7,null,15000.0,40000.0,0,9],["CSDX 145W SFC",160.0,"4x70",null,0.5,1400.0,null,6000.0,0,9],["CSDX 175W SFC",200.0,"4x95",null,0.6,1400.0,null,7000.0,0,9],["CSDX 200 W SFC",250.0,"4x95",null,0.7,1400.0,null,8000.0,0,9],["DSD145A SFC",200.0,"4x95",1.4,2.0,null,11000.0,28000.0,0,10],["DSD145A T SFC",200.0,"4x95",1.4,2.2,null,11000.0,32000.0,0,10],["DSD175A SFC",250.0,"4x95",1.4,2.2,null,13000.0,32000.0,0,10],["DSD175A T SFC",250.0,"4x95",1.4,2.6,null,13000.0,37000.0,0,10],["DSD205A SFC",250.0,"4x120",1.4,2.8,null,17000.0,40000.0,0,10],["DSD205A T SFC",315.0,"4x70 double",1.4,3.2,null,17000.0,46000.0,0,10],["DSD240A SFC",250.0,"4x120",1.4,3.2,null,20000.0,45000.0,0,10],["DSD240A T SFC",315.0,"4x70 double",1.4,3.6,null,20000.0,52000.0,0,10],["DSD145W SFC",200.0,"4x70",null,0.4,2000.0,null,7000.0,0,10],["DSD145W T SFC",200.0,"4x95",null,0.8,4500.0,null,11000.0,0,10],["DSD175W SFC",200.0,"4x95",null,0.5,2000.0,null,7000.0,0,10],["DSD175W T SFC",250.0,"4x95",null,0.8,4500.0,null,12000.0,0,10],["DSD205W SFC",250.0,"4x120",null,0.6,2000.0,null,9000.0,0,10],["DSD205W T SFC",250.0,"4x70 double",null,1.1,4500.0,null,15000.0,0,10],["DSD240W SFC",250.0,"4x120",null,0.7,2000.0,null,10000.0,0,10],["DSD240W T SFC",250.0,"4x70 double",null,1.2,4500.0,null,17000.0,0,10],["DSDX 245 A SFC",315.0,"4x70 double",1.45,3.5,null,22000.0,50000.0,0,18],["DSDX 305 A SFC",400.0,"4x95 double",1.45,4.2,null,22000.0,60000.0,0,18],["DSDX 245 W SFC",315.0,"4x70 double",null,0.8,5000.0,null,11000.0,0,18],["DSDX 305 W SFC",400.0,"4x95 double",null,0.9,5000.0,null,13000.0,0,18],["ESD 375 A SFC",500.0,"4x150 double",1.92,4.6,null,30000.0,65000.0,0,19],["ESD 445 A SFC",500.0,"4x150 double",1.92,5.6,null,34000.0,80000.0,0,19],["ESD 375 W SFC",500.0,"4x150 double",null,1.1,5000.0,null,15000.0,0,19],["ESD 445 W SFC",500.0,"4x150 double",null,1.2,5000.0,null,18000.0,0,19],["FSD 475 A SFC",630.0,"4x185 double",1.98,6.5,null,35000.0,null,0,20],["FSD 575 A SFC",800.0,"4x120 triple",1.98,7.5,null,40000.0,null,0,20],["FSD 475 W SFC",630.0,"4x150 double",null,1.5,5000.0,null,20000.0,0,20],["FSD 575 W SFC",630.0,"4x120 triple",null,1.7,5000.0,null,24000.0,0,20],["HSD 662 SFC",800.0,"4x150 triple",0.85,1.3,null,10000.0,18000.0,0,14],["HSD 782 SFC",1000.0,"4x150 quadruple",0.85,1.5,null,10000.0,22000.0,0,14],["HSD 842 SFC",1000.0,"4x150 quadruple",0.85,1.7,null,10000.0,24000.0,0,14],["TAH5",2.0,"3x1,5",null,0.1,235.0,null,null,1,null],["TAH7",4.0,"3x1,5",null,0.1,330.0,null,null,1,null],["TAH10",4.0,"3x1,5",null,0.1,450.0,null,null,1,null],["TBH14",16.0,"3x1,5",null,0.1,650.0,null,null,1,null],["TBH16",16.0,"3x1,5",null,0.1,3790.0,null,null,1,null],["TBH23",16.0,"3x1,5",null,0.1,570.0,null,null,1,null],["TCH27",16.0,"3x1,5",null,0.1,717.0,null,null,1,null],["TCH33",16.0,"3x1,5",null,0.1,717.0,null,null,1,null],["TCH36",16.0,"3x1,5",null,0.1,717.0,null,null,1,null],["TCH45",16.0,"3x1,5",null,0.2,1680.0,null,null,1,null],["TA5",6.0,"3x1,5",null,0.1,650.0,null,null,1,null],["TA8",6.0,"3x1,5",null,0.1,650.0,null,null,1,null],["TA11",6.0,"3x1,5",null,0.1,650.0,null,null,1,null],["TB19",10.0,"3x1,5",null,0.1,710.0,null,null,1,null],["TB26",10.0,"3x1,5",null,0.1,870.0,null,null,1,null],["TC31",16.0,"3x1,5",null,0.2,1980.0,null,null,1,null],["TC36",16.0,"3x1,5",null,0.2,1980.0,null,null,1,null],["TD52",10.0,"3x1,5",null,0.25,2080.0,null,null,1,null],["TD67",16.0,"3x1,5",null,0.25,2080.0,null,null,1,null],["TD73",16.0,"3x1,5",null,0.25,2080.0,null,null,1,null],["TD94",16.0,"3x1,5",null,0.25,2080.0,null,null,1,null],["TE102",6.0,"4x1,5",null,0.4,2530.0,null,null,1,null],["TE122",10.0,"4x1,5",null,0.4,2530.0,null,null,1,null],["TE142",10.0,"4x1,5",null,0.4,2530.0,null,null,1,null],["TF174",16.0,"4x2,5",null,0.6,5000.0,null,null,1,null],["TF230",16.0,"4x2,5",null,0.6,5000.0,null,null,1,null],["TF280",20.0,"4x2,5",null,0.8,6500.0,null,null,1,null],["TF340",20.0,"4x2,5",null,0.8,6500.0,null,null,1,null],["TG450",20.0,"4x2,5",null,0.6,5000.0,5000.0,null,1,null],["TG520",20.0,"4x2,5",null,0.8,6600.0,6600.0,null,1,null],["TG650",20.0,"4x2,5",null,0.9,7100.0,7100.0,null,1,null],["TG780",25.0,"4x4",null,0.9,8500.0,8500.0,null,1,null],["TG980",40.0,"4x6",null,1.3,12500.0,12500.0,null,1,null],["TF174 W",16.0,"4x2,5",null,null,null,null,null,1,null],["TF230 W",16.0,"4x2,5",null,null,null,null,null,1,null],["TF280 W",20.0,"4x2,5",null,null,null,null,null,1,null],["TF340 W",20.0,"4x2,5",null,null,null,null,null,1,null],["TG450 W",20.0,"4x2,5",null,null,null,null,null,1,null],["TG520 W",20.0,"4x2,5",null,null,null,null,null,1,null],["TG650 W",20.0,"4x2,5",null,null,null,null,null,1,null],["TG780 W",25.0,"4x4",null,null,null,null,null,1,null],["TG980 W",40.0,"4x6",null,null,null,null,null,1,null],["DC2.0",16.0,"3x1,5",null,null,null,null,null,2,null],["DC3.7",16.0,"3x1,5",null,null,null,null,null,2,null],["DC5.0",16.0,"3x1,5",null,null,null,null,null,2,null],["DC5.9",16.0,"3x1,5",null,null,null,null,null,2,null],["DC7.6",16.0,"3x1,5",null,null,null,null,null,2,null],["DC11.3",16.0,"3x1,5",null,null,null,null,null,2,null],["i.DC 16",16.0,"3x1,5",null,null,null,null,null,2,null],["i.DC 23",16.0,"3x1,5",null,null,null,null,null,2,null],["i.DC 34",16.0,"3x1,5",null,null,null,null,null,2,null],["i.DC 52",16.0,"3x1,5",null,null,null,null,null,2,null],["i.DC 67",16.0,"3x1,5",null,null,null,null,null,2,null],["i.DC 84",16.0,"3x1,5",null,null,null,null,null,2,null],["i.DC 115",16.0,"3x1,5",null,null,null,null,null,2,null],["i.DC 140",16.0,"3x1,5",null,null,null,null,null,2,null],["i.DC 175",16.0,"3x1,5",null,null,null,null,null,2,null],["i.DC 225",16.0,"3x1,5",null,null,null,null,null,2,null],["i.DC 275",16.0,"3x1,5",null,null,null,null,null,2,null],["i.DC 330",16.0,"3x1,5",null,null,null,null,null,2,null],["i.DC 395",16.0,"3x1,5",null,null,null,null,null,2,null],["i.DC 450",16.0,"3x1,5",null,null,null,null,null,2,null],["i.DC 610",16.0,"3x1,5",null,null,null,null,null,2,null],["i.DC 870",16.0,"3x1,5",null,null,null,null,null,2,null],["i.DC 1190",16.0,"3x1,5",null,null,null,null,null,2,null],["i.DC 1555",16.0,"3x1,5",null,null,null,null,null,2,null]],"t":["Sami AZZABI","Eliott Baligan","Steven BERANGER","Fabrice BILLIARD","Patrick BOISGROLLIER","Jeremy Bret","Didier CARROCCI","Michel Dussourd","Nicolas ERNST","Anthony Fraleu","Raphael FRANCOIS","Antony GERARD","Alexandre Goulette","Sullivan Henrick","Virgile LEVAIRE","Allan LINGIBE","Joaquim LOPES","Willy MAGAUD","Patrick MARITANO","Guillaume MEYER","Abbes NASREDDINE","Benjamin Roux","Frédéric Schaller","David SOULE","Manser Stéphane","Mihretab TESFAMARIAM","Mickael THELIER","Yannick VIGNON"]};</script>
 <script>
@@ -822,7 +1140,7 @@ const Store = (() => {
      dossier      — id d'un dossier Drive si vous voulez archiver les PDF
                     envoyés (laisser vide pour un simple envoi par mail) */
 const MAIL_CONFIG = {
-  url: 'https://script.google.com/macros/s/AKfycbzZP2RyV_BK4utCHDDcpTTJk3WlHahMLS6WR7TFkzzwCssRhRRhnb1MYSOeq4tPt7r5/exec',
+  url: 'https://script.google.com/macros/s/AKfycbxicmeSzVDXkwehDfPafIb1uUMRt_pdl7u_MiNNnDB0TeOhF433_-umCQC4ERyPqRIA/exec',
   jeton: '1:722912603647:web:4bb3ac1a6fa30338a7cbcb',
   destinataire: 'supporttechnique.france@kaeser.com',
   cc: '',
@@ -959,7 +1277,7 @@ async function viderFileEnvoi(){
       } catch(e){
         if (e && e.reseau){ souci = 'r\u00e9seau'; break; }        // on retentera plus tard
         await FileEnvoi.retirer(it.id);                            // refus définitif : on évacue
-        souci = 'Dossier refus\u00e9 par le serveur (' + (e.message || 'erreur') + ') \u2014 utilisez « Imprimer / PDF » et transmettez-le manuellement.';
+        souci = 'Dossier refus\u00e9 par le serveur (' + (e.message || 'erreur') + ') \u2014 utilisez « Aperçu PDF » et transmettez-le manuellement.';
         break;
       }
     }
@@ -1165,6 +1483,60 @@ function blobToBase64(blob){
   });
 }
 
+/* ---------- pièces jointes de l'envoi au support ----------
+   Les photos sont réduites (1600 px, JPEG) avant l'envoi : sur mobile, une photo
+   fait souvent 4 à 8 Mo. Les pièces ne sont pas stockées dans le dossier. */
+const PJ = [];
+const PJ_MAX = 15 * 1024 * 1024;
+const pjTotal = () => PJ.reduce((a, p) => a + p.taille, 0);
+function pjRender(){
+  const l = $('#pjList'); if (!l) return;
+  l.innerHTML = PJ.map((p, i) => `<span class="pj"><span class="pjn">${esc(p.nom)}</span><span class="pjs">${Math.max(1, Math.round(p.taille / 1024))} Ko</span><button type="button" class="pjx" data-i="${i}" aria-label="Retirer ${esc(p.nom)}">✕</button></span>`).join('');
+  l.querySelectorAll('.pjx').forEach(b => b.onclick = () => { PJ.splice(+b.dataset.i, 1); pjRender(); });
+}
+async function pjReduireImage(file){
+  const url = URL.createObjectURL(file);
+  try{
+    const img = new Image();
+    await new Promise((ok, ko) => { img.onload = ok; img.onerror = ko; img.src = url; });
+    const k = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
+    const c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(img.naturalWidth * k));
+    c.height = Math.max(1, Math.round(img.naturalHeight * k));
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.82));
+    return blob && blob.size < file.size ? blob : file;
+  } catch(e){ return file; }
+  finally { URL.revokeObjectURL(url); }
+}
+function pjVider(){ PJ.length = 0; pjRender(); }
+function pjWire(){
+  const bt = $('#btnPj'), fi = $('#filePj');
+  if (!bt || !fi) return;
+  bt.onclick = () => fi.click();
+  fi.onchange = async () => {
+    const msg = $('#mailMsg');
+    const refus = [];
+    for (const f of Array.from(fi.files)){
+      try{
+        let blob = f, nom = f.name;
+        if (/^image\//.test(f.type)){
+          blob = await pjReduireImage(f);
+          if (blob !== f) nom = nom.replace(/\.[^.]+$/, '') + '.jpg';
+        }
+        if (pjTotal() + blob.size > PJ_MAX){ refus.push(f.name); continue; }
+        PJ.push({ nom, type: blob.type || f.type || 'application/octet-stream', taille: blob.size, data: await blobToBase64(blob) });
+      } catch(e){ refus.push(f.name); }
+    }
+    fi.value = '';
+    pjRender();
+    if (refus.length){
+      msg.className = 'mailmsg warn';
+      msg.textContent = 'Non ajouté (trop volumineux ou illisible) : ' + refus.join(', ');
+    }
+  };
+}
+
 async function envoyerSupport(){
   const msg = $('#mailMsg'), btn = $('#btnMail');
   msg.className = 'mailmsg';
@@ -1197,7 +1569,7 @@ async function envoyerSupport(){
       `CS n° : ${S.s_cs || '—'}`,
       `Date d'intervention : ${S.s_date || '—'}`,
       `Technicien : ${S.s_tech || '—'}`
-    ].join('\n');
+    ].concat(S.s_danger ? ['', 'ATTENTION : dangerosité signalée sur la zone d\'accès à l\'entretien.'].concat((S.s_dangerTxt || '').trim() ? ['Contexte : ' + S.s_dangerTxt.trim()] : []) : []).join('\n');
 
     const payload = {
       jeton: MAIL_CONFIG.jeton,
@@ -1207,12 +1579,16 @@ async function envoyerSupport(){
       fichier: nomFichier('pdf'),
       expediteur: 'KAESER — Mise en route station'
     };
-    if (MAIL_CONFIG.cc) payload.cc = MAIL_CONFIG.cc;
+    /* copie : adresse fixe éventuelle + responsable sécurité si la dangerosité est cochée */
+    const copies = [MAIL_CONFIG.cc, S.s_danger ? ADM.ccDanger : ''].filter(Boolean).join(',');
+    if (copies) payload.cc = copies;
+    const nbPj = PJ.length;
+    if (nbPj) payload.pieces = PJ.map(p => ({ nom: p.nom, type: p.type, data: p.data }));
     if (MAIL_CONFIG.dossier) payload.dossier = MAIL_CONFIG.dossier;
 
     /* hors connexion : on range le dossier dans la file, il partira seul */
     if (navigator.onLine === false){
-      await FileEnvoi.ajouter(payload, client);
+      await FileEnvoi.ajouter(payload, client); pjVider();
       msg.textContent = "Hors connexion : le dossier est enregistré et sera envoyé automatiquement dès le retour du réseau.";
       msg.classList.add('warn');
       await majFileUI();
@@ -1224,7 +1600,7 @@ async function envoyerSupport(){
       d = await postSupport(payload);
     } catch(eNet){
       if (eNet && eNet.reseau){
-        await FileEnvoi.ajouter(payload, client);
+        await FileEnvoi.ajouter(payload, client); pjVider();
         msg.textContent = "Connexion indisponible : le dossier est enregistré et sera envoyé automatiquement dès que le réseau reviendra.";
         msg.classList.add('warn');
         await majFileUI();
@@ -1233,15 +1609,16 @@ async function envoyerSupport(){
       throw eNet;
     }
 
-    msg.textContent = 'Envoyé au service support technique' + (d.lien ? ' (archivé sur le Drive).' : '.');
-    msg.classList.add('ok');
+    msg.textContent = 'Envoyé au service support technique' + (d.lien ? ' (archivé sur le Drive).' : '.') + (nbPj ? (d.pieces === nbPj ? ' ' + nbPj + ' pièce(s) jointe(s) envoyée(s).' : ' ATTENTION : le serveur n\'a pas confirmé les pièces jointes (Apps Script à mettre à jour) — elles ne sont pas parties.') : '');
+    pjVider();
+    msg.classList.add(nbPj && d.pieces !== nbPj ? 'warn' : 'ok');
   } catch(err){
     const brut = err && err.message ? err.message : String(err);
     let txt = "Échec de l'envoi : " + brut;
     if (/component value|unexpected EOF|canvas|memory|allocation/i.test(brut)){
       txt = "Échec de l'envoi : le PDF n'a pas pu être fabriqué sur cet appareil"
           + (PROP_VIDE ? ' (propriété CSS « ' + PROP_VIDE + ' »)' : '')
-          + ". Utilisez « Imprimer / PDF » puis joignez le fichier au mail.";
+          + ". Utilisez « Aperçu PDF » puis joignez le fichier au mail.";
     }
     msg.textContent = txt;
     msg.classList.add('bad');
@@ -1300,10 +1677,11 @@ const blank = () => ({
   s_tamb:'', s_horsgel:'', s_utri:'', s_umono:'', s_neutre:'',
   c_gainee:'', c_gaineMes:'', c_collectrice:'', c_clapet:'', c_vitmoteur:'', c_recyclage:'', c_recyclagedest:'',
   c_ckBornes:false, c_ckPhases:false, c_ckVent:false, c_ckT11:false,
-  s_surfmes:'', s_grille:'', s_coef:'', s_remarques:'', s_observations:'', s_prononcee:'',
+  s_surfmes:'', s_grille:'', s_coef:'', s_remarques:'', s_observations:'', s_prononcee:'', s_danger:false, s_dangerTxt:'',
   r_liaison:'', r_liaisonok:'', r_compensateur:'', r_vanne:'', r_huile:'', r_niveau:'',
   r_collecteur:'', r_diamcoll:'', r_pente:'',
   r_diampurg:'', r_colcygne:'', r_hauteur:'',
+  r_vanneres:'', r_bypassres:'', r_vannesech:'', r_bypasssech:'', r_vannefilt:'', r_bypassfilt:'',
   machines: []
 });
 let S = blank();
@@ -1854,10 +2232,10 @@ function blocCommun(a, liste){
   /* rangée 1 : gainage et collecteur — rangée 2 : recyclage et refoulement */
   const rang1 = champ('Gainée', seg('gainee'))
     + (gaine
-      ? champ('Section de gaine collectrice <span class="u">m²</span>',
+      ? champ('Gaine collectrice', seg('collectrice'))
+        + champ('Section de gaine collectrice <span class="u">m²</span>',
           `<input type="number" step="0.01" data-c="c_gaineMes" value="${esc(S.c_gaineMes)}"${collect?'':' disabled placeholder="sans objet"'}>`,
           collect ? '' : '<div class="msg lock">Sans gaine collectrice, il n\'y a pas de section commune.</div>')
-        + champ('Gaine collectrice', seg('collectrice'))
       : '');
   const rang2 = gaine
     ? champ('Gaine recyclage air chaud', seg('recyclage'))
@@ -2148,7 +2526,7 @@ function renderFindings(a){
   box.querySelectorAll('[data-goto]').forEach(b => b.onclick = () => go(b.dataset.goto));
 }
 
-/* le rapport imprimé reprend les sections 01 à 10 telles quelles :
+/* le rapport imprimé reprend les sections 01 à 11 telles quelles :
    aucun bloc de synthèse supplémentaire n'est ajouté, pour ne pas doubler les pages */
 function renderPrint(){
   $('#printBlock').innerHTML = '';
@@ -2168,6 +2546,58 @@ function imprimer(){
   window.addEventListener('afterprint', remise);
   setTimeout(remise, 60000);
   window.print();
+}
+
+
+/* ---------- aperçu PDF : génère le rapport, l'affiche et permet de l'enregistrer ---------- */
+let PDF_URL = null, PDF_BLOB = null, PDF_BUSY = false;
+function pdfFermer(){
+  $('#pdfOv').classList.add('hidden');
+  document.body.style.overflow = '';
+  const f = $('#pdfBody iframe'); if (f) f.remove();
+  if (PDF_URL){ URL.revokeObjectURL(PDF_URL); PDF_URL = null; }
+  PDF_BLOB = null;
+}
+function pdfEtat(txt, erreur){
+  let st = $('#pdfState');
+  if (!st){ st = document.createElement('div'); st.id = 'pdfState'; $('#pdfBody').appendChild(st); }
+  st.className = 'pdfstate' + (erreur ? ' bad' : '');
+  st.textContent = txt;
+}
+function pdfEnregistrer(){
+  if (!PDF_BLOB) return;
+  const nom = nomFichier('pdf');
+  try {
+    const a = document.createElement('a');
+    a.href = PDF_URL; a.download = nom;
+    document.body.appendChild(a); a.click(); a.remove();
+  } catch(e){ window.open(PDF_URL, '_blank'); }
+}
+async function apercuPdf(){
+  if (PDF_BUSY) return;
+  PDF_BUSY = true;
+  pdfFermer();
+  $('#pdfOv').classList.remove('hidden');
+  $('#pdfSave').disabled = true; $('#pdfTab').disabled = true;
+  pdfEtat('Génération du PDF…');
+  try {
+    let blob;
+    try { blob = await genererPdfBlob(2); }
+    catch(e1){ pdfEtat('Génération du PDF (qualité réduite)…'); blob = await genererPdfBlob(1.4); }
+    PDF_BLOB = new Blob([blob], {type:'application/pdf'});
+    PDF_URL = URL.createObjectURL(PDF_BLOB);
+    document.body.style.overflow = 'hidden';
+    const st = $('#pdfState'); if (st) st.remove();
+    const f = document.createElement('iframe');
+    f.title = 'Aperçu du rapport PDF';
+    f.src = PDF_URL;
+    $('#pdfBody').appendChild(f);
+    $('#pdfSave').disabled = false; $('#pdfTab').disabled = false;
+  } catch(e){
+    pdfEtat('Impossible de générer le PDF : ' + (e && e.message ? e.message : 'erreur inconnue'), true);
+  } finally {
+    PDF_BUSY = false;
+  }
 }
 
 /* ===================== champs non renseignés ===================== */
@@ -2194,13 +2624,22 @@ function marqueVides(){
 document.addEventListener('input', marqueVides);
 document.addEventListener('change', marqueVides);
 
+/* libellés : la hauteur réservée au libellé d'une grille = celle de son libellé le plus long
+   (une ou deux lignes), au lieu de deux lignes systématiques. Variable CSS --lh : l'impression
+   et la capture PDF ne l'utilisent pas. */
+function alignerLibelles(){
+  const grilles = $$('.grid').filter(g => g.offsetParent !== null && g.querySelector(':scope > .f > label'));
+  grilles.forEach(g => g.style.setProperty('--lh', '0px'));
+  const h = grilles.map(g => Math.max(0, ...Array.from(g.querySelectorAll(':scope > .f > label')).map(l => l.offsetHeight)));
+  grilles.forEach((g, i) => g.style.setProperty('--lh', h[i] + 'px'));
+}
 function render(){
   verrous();
   const a = analyse();
   renderTabs(a); renderVerdict(a); renderStation();
   if (TAB === 'machines') renderMachines(a);
   renderAir(a); renderFindings(a); renderPrint();
-  marqueVides();
+  marqueVides(); alignerLibelles();
 }
 function refreshLight(){ verrous(); const a = analyse(); renderTabs(a); renderVerdict(a); renderAir(a); renderFindings(a); marqueVides(); }
 function touch(){ save(); render(); }
@@ -2261,6 +2700,9 @@ function paint(){
   syncRacc();
   $('#dl_tech').innerHTML = CAT.t.map(t => `<option value="${esc(t)}">`).join('');
   bind(); segments();
+  const dg = $('#dangerAcces');
+  const majDg = () => { const f = $('#f_dangerTxt'); if (f) f.classList.toggle('hidden', !S.s_danger); };
+  if (dg){ dg.checked = !!S.s_danger; majDg(); dg.onchange = () => { S.s_danger = dg.checked; majDg(); save(); }; }
 }
 
 /* ===================== navigation ===================== */
@@ -2271,7 +2713,7 @@ function go(tab){
   const i = TABS.findIndex(t => t[0] === TAB);
   $('#btnPrev').disabled = i === 0;
   /* sur la dernière étape, le bouton de navigation disparaît : l'impression se lance
-     depuis le bouton « Imprimer / PDF » de la section 11 */
+     depuis le bouton « Aperçu PDF » de la section 12 */
   $('#btnNext').classList.toggle('hidden', i === TABS.length-1);
 }
 
@@ -2325,11 +2767,193 @@ function migrer(d){
   return d;
 }
 
+
+/* ===================== import d'un ordre SAP (PDF formulaire XFA) =====================
+   Les ordres CS10 sont des formulaires Adobe XFA : le texte visible n'est pas dans la
+   page, il est dans un paquet XML « datasets » stocké dans le PDF (compressé Flate).
+   On le retrouve, on le décompresse (DecompressionStream, natif, sans réseau) et on lit :
+     Nom client   <- BUSINESSPARTNER/GD_BPZS/NAME1   (client du chantier)
+     Compte SAP   <- INBOUND_DATA/IB_ADMIN/KUNDENNR  (n° de client SAP)
+     CS n°        <- SI_CAUFVD/AUFNR                 (n° de l'ordre)
+     Technicien   <- INBOUND_DATA/ARBEITSZEIT/TECHNIKER (SAP : « NOM PRÉNOM ») */
+async function inflater(bytes){
+  const ds = new DecompressionStream('deflate');
+  const w = ds.writable.getWriter();
+  w.write(bytes).catch(() => {}); w.close().catch(() => {});
+  const rd = ds.readable.getReader(); const parts = []; let n = 0;
+  try { for(;;){ const r = await rd.read(); if (r.done) break; parts.push(r.value); n += r.value.length; } } catch(e){}
+  const out = new Uint8Array(n); let o = 0;
+  parts.forEach(p => { out.set(p, o); o += p.length; });
+  return out;
+}
+async function xfaDatasets(buf){
+  /* le PDF peut contenir plusieurs révisions (mises à jour incrémentales) : la première
+     est l'état SAP d'origine, sans technicien. On garde la dernière du fichier. */
+  const txt = new TextDecoder('latin1').decode(buf);           /* 1 octet = 1 caractère */
+  const re = /(?<!end)stream\r?\n/g; let m, dernier = null;
+  while ((m = re.exec(txt))){
+    const debut = m.index + m[0].length;
+    const fin = txt.indexOf('endstream', debut);
+    if (fin < 0) break;
+    const dict = txt.slice(Math.max(0, txt.lastIndexOf(' obj', m.index)), m.index);
+    re.lastIndex = fin + 9;
+    if (!dict.includes('FlateDecode') || dict.includes('/Image')) continue;
+    let e = fin;
+    if (buf[e-1] === 10) e--;
+    if (buf[e-1] === 13) e--;
+    const cmf = buf[debut], flg = buf[debut+1];
+    if ((cmf & 15) !== 8 || ((cmf << 8) | flg) % 31 !== 0) continue;   /* en-tête zlib valide */
+    const xml = new TextDecoder('utf-8').decode(await inflater(buf.subarray(debut, e)));
+    if (xml.includes('<BUSINESSPARTNER') && xml.includes('AUFNR')) dernier = xml;
+  }
+  return dernier;
+}
+function nomTechnicien(brut){
+  const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().split(/\s+/).filter(Boolean).sort().join(' ');
+  const connu = CAT.t.find(t => norm(t) === norm(brut));       /* orthographe du catalogue si présent */
+  if (connu) return connu;
+  const p = brut.trim().split(/\s+/);
+  if (p.length < 2) return brut.trim();
+  const cap = w => w.split('-').map(x => x.charAt(0).toUpperCase() + x.slice(1).toLowerCase()).join('-');
+  return p.slice(1).map(cap).join(' ') + ' ' + p[0].toUpperCase();   /* « NOM PRÉNOM » -> « Prénom NOM » */
+}
+/* machines de l'ordre : GD_FACILITIES (parc) ou, à défaut, GD_EQUI des opérations.
+     Désignation <- EQKTX   Référence <- MATNR   N° de série <- SERGE
+     EMR (n° d'équipement SAP, « N° Eqt » du formulaire) <- EQUNR
+   Si des opérations visent un équipement précis, seuls ceux-là sont retenus. */
+function machinesOrdre(doc){
+  const v = (el, sel) => { const n = el.querySelector(sel); const t = n ? n.textContent.trim() : ''; return t === 'null' ? '' : t; };
+  const sans0 = x => String(x || '').replace(/^0+(?=\d)/, '');
+  const eq = {}, enOp = new Set();
+  doc.querySelectorAll('GD_FACILITIES > DATA').forEach(d => {
+    if (v(d, ':scope > INACT') === 'X') return;
+    const id = sans0(v(d, ':scope > EQUNR'));
+    if (!id || id === '0') return;
+    eq[id] = { emr:id, desc:v(d, ':scope > EQKTX'), ref:v(d, ':scope > MATNR'), serie:v(d, ':scope > SERGE') || v(d, ':scope > SERNR') };
+  });
+  doc.querySelectorAll('TI_AFVGD > DATA').forEach(d => {
+    const id = sans0(v(d, ':scope > GD_EQUI > EQUNR') || v(d, ':scope > EQUNR'));
+    if (!id || id === '0') return;
+    enOp.add(id);
+    if (!eq[id]) eq[id] = { emr:id, desc:v(d, ':scope > GD_EQKT > EQKTX'), ref:v(d, ':scope > GD_EQUI > MATNR'), serie:v(d, ':scope > GD_EQUI > SERGE') };
+  });
+  let liste = Object.values(eq);
+  if (enOp.size) liste = liste.filter(x => enOp.has(x.emr));
+  return liste;
+}
+/* Reconnaissance du modèle. Le catalogue écrit « ESD 375 A ESD.4 » (A = air, W = eau, famille
+   en fin de nom) alors que SAP écrit « ESD 375   8,5 bar   400 V » : on compare donc le « cœur »
+   des deux côtés = mots en majuscules, lettres/chiffres séparés (BSD75 = BSD 75), famille finale
+   retirée du nom catalogue, et « A » seul retiré (l'air est le refroidissement par défaut ;
+   « W » est conservé). Le cœur catalogue doit former le début de la désignation SAP, le plus long
+   l'emporte. Aucun cœur reconnu -> null (machine ignorée). */
+const motsModele = t => String(t || '').toUpperCase().replace(/([A-Z])(\d)/g, '$1 $2')
+  .replace(/\s+/g, ' ').trim().split(' ').filter(w => w && w !== 'A');
+function coeurCatalogue(r){
+  let n = String(r[0]).toUpperCase();
+  const f = String(CAT.f[r[9]] ?? '').toUpperCase();
+  for (const x of [f, f.replace(/\s*\(.*\)\s*$/, '')]){
+    if (x && n.endsWith(' ' + x)){ n = n.slice(0, -x.length - 1); break; }
+  }
+  return motsModele(n);
+}
+function trouverModele(desc){
+  const d = motsModele(desc);
+  let best = null, n = 0;
+  CAT.m.forEach(r => {
+    const t = coeurCatalogue(r);
+    if (t.length > n && t.length <= d.length && t.every((w, i) => w === d[i])){ best = r; n = t.length; }
+  });
+  if (!best) return null;
+  /* refroidissement non précisé par SAP alors qu'une variante eau (W) existe : air supposé */
+  const c = coeurCatalogue(best).join(' ');
+  const aDit = String(desc || '').toUpperCase().split(/\s+/).includes('A');
+  const airSuppose = !aDit && !d.includes('W') && !coeurCatalogue(best).includes('W') &&
+    CAT.m.some(r => { const t = coeurCatalogue(r); return t.includes('W') && t.filter(w => w !== 'W').join(' ') === c; });
+  return { nom:best[0], airSuppose };
+}
+/* crée ou met à jour les machines ; ignore celles dont le modèle n'est pas au catalogue */
+function appliquerMachines(liste){
+  const ok = [], ignorees = [], suppose = [];
+  liste.forEach(x => {
+    const tm = trouverModele(x.desc);
+    if (!tm){ ignorees.push((x.desc || ('équipement ' + x.emr)).replace(/\s+/g, ' ')); return; }
+    const nom = tm.nom;
+    if (tm.airSuppose) suppose.push(nom);
+    let m = S.machines.find(y => x.emr && y.emr === x.emr)
+         || S.machines.find(y => x.serie && y.serie === x.serie && y.modele === nom);
+    if (!m){ m = newMachine(); S.machines.push(m); }
+    m.gamme = specOf(nom).gamme; m.modele = nom;               /* câble, protection, gainage… en découlent */
+    if (x.ref)   m.reference = x.ref;
+    if (x.serie) m.serie = x.serie;
+    if (x.emr)   m.emr = x.emr;
+    ok.push(nom);
+  });
+  return { ok, ignorees, suppose };
+}
+async function lireOrdre(file){
+  const buf = new Uint8Array(await file.arrayBuffer());
+  const res = { client:'', sap:'', cs:'', tech:'', machines:[] };
+  try {
+    const xml = await xfaDatasets(buf);
+    if (xml){
+      const doc = new DOMParser().parseFromString(xml, 'application/xml');
+      const q = (...sels) => { for (const s of sels){ const v = Array.from(doc.querySelectorAll(s)).map(n => n.textContent.trim()).find(v => v && v !== 'null'); if (v) return v; } return ''; };
+      /* le client du chantier est le partenaire GD_BPZS (= KUNDENNR de la saisie) ; le donneur
+         d'ordre GD_BPAG / KUNUM peut être une filiale Kaeser (ex. Kaeser Autriche, 410003) */
+      res.client = q('BUSINESSPARTNER > GD_BPZS > NAME1', 'BUSINESSPARTNER > GD_BPAG > NAME1');
+      res.sap    = q('IB_ADMIN > KUNDENNR', 'BUSINESSPARTNER > GD_BPZS > PARNR', 'SI_CAUFVD > KUNUM');
+      res.cs     = q('SI_CAUFVD > AUFNR', 'IB_ADMIN > AUFTRAGSNR');
+      const t    = q('ARBEITSZEIT > DATA > TECHNIKER', 'GD_BPMN > DATA > NAME1');
+      res.tech   = t ? nomTechnicien(t) : '';
+      res.machines = machinesOrdre(doc);
+    }
+  } catch(e){}
+  if (!res.cs || !res.client){                                   /* secours : nom du fichier AAAAMMJJ_CLIENT_N°ORDRE_CS10.pdf */
+    const f = file.name.match(/^\d{8}_(.+?)_(\d{6,})_CS\d+\.pdf$/i);
+    if (f){ res.client = res.client || f[1].replace(/_/g, ' '); res.cs = res.cs || f[2]; }
+  }
+  return res;
+}
+async function importerOrdre(file){
+  const m = $('#m_ordre');
+  m.className = 'msg'; m.textContent = 'Lecture de l\'ordre…';
+  const o = await lireOrdre(file);
+  const trouves = ['client','sap','cs','tech'].filter(k => o[k]);
+  if (!trouves.length && !o.machines.length){
+    m.className = 'msg bad';
+    m.textContent = 'Aucune donnée reconnue dans ce PDF : ce n\'est pas un ordre CS10 SAP lisible.';
+    return;
+  }
+  const deja = [['s_client','client'],['s_sap','sap'],['s_cs','cs'],['s_tech','tech']].some(([k,v]) => S[k] && o[v] && S[k] !== o[v]);
+  if (deja && !confirm('Des champs du chantier sont déjà remplis. Les remplacer par les données de l\'ordre ?')){ m.textContent = ''; return; }
+  if (o.client) S.s_client = o.client;
+  if (o.sap)    S.s_sap = o.sap;
+  if (o.cs)     S.s_cs = o.cs;
+  if (o.tech)   S.s_tech = o.tech;
+  const mach = appliquerMachines(o.machines);
+  paint(); touch();
+  const manque = [['client','Nom client'],['sap','Compte SAP'],['cs','CS n°'],['tech','Technicien']].filter(([k]) => !o[k]).map(x => x[1]);
+  const parts = [manque.length ? 'Champs remplis, sauf : ' + manque.join(', ') + '.' : 'Champs remplis depuis l\'ordre ' + o.cs + '.'];
+  if (mach.ok.length) parts.push(mach.ok.length + ' machine' + (mach.ok.length > 1 ? 's' : '') + ' importée' + (mach.ok.length > 1 ? 's' : '') + ' (' + mach.ok.join(', ') + ') : onglet Machines.');
+  if (mach.ignorees.length) parts.push(mach.ignorees.length + ' ignorée' + (mach.ignorees.length > 1 ? 's' : '') + ', modèle absent du catalogue : ' + mach.ignorees.join(' ; ') + '.');
+  if (mach.suppose.length) parts.push('Refroidissement non précisé par SAP, air supposé : ' + mach.suppose.join(' ; ') + ' (à corriger si refroidi par eau).');
+  if (!o.machines.length) parts.push('Aucune machine trouvée dans l\'ordre.');
+  m.className = 'msg ' + ((manque.length || mach.ignorees.length || mach.suppose.length || !mach.ok.length) ? 'warn' : 'ok');
+  m.textContent = parts.join(' ');
+}
+
 /* ===================== actions ===================== */
 function wire(){
   $('#addMachine').onclick = () => { S.machines.push(newMachine()); TAB='machines'; touch(); };
-  $('#btnPrint').onclick = imprimer;
+  $('#btnPrint').onclick = apercuPdf;
+  $('#pdfClose').onclick = pdfFermer;
+  $('#pdfSave').onclick = pdfEnregistrer;
+  $('#pdfTab').onclick = () => { if (PDF_URL) window.open(PDF_URL, '_blank'); };
+  $('#pdfOv').addEventListener('click', e => { if (e.target.id === 'pdfOv') pdfFermer(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#pdfOv').classList.contains('hidden')) pdfFermer(); });
   $('#btnMail').onclick = envoyerSupport;
+  pjWire();
   $('#btnNew').onclick = () => { if (confirm('Fermer ce dossier et repartir d\'une fiche vierge ?')) { S = blank(); seq = 1; paint(); go('station'); save(); } };
   $('#btnPrev').onclick = () => { const i = TABS.findIndex(t=>t[0]===TAB); if (i>0) go(TABS[i-1][0]); };
   $('#btnNext').onclick = () => { const i = TABS.findIndex(t=>t[0]===TAB); if (i<TABS.length-1) go(TABS[i+1][0]); };
@@ -2349,10 +2973,15 @@ function wire(){
     r.readAsText(f);
     e.target.value = '';
   };
+  $('#btnOrdre').onclick = () => $('#fileOrdre').click();
+  $('#fileOrdre').onchange = async e => {
+    const f = e.target.files[0]; e.target.value = '';
+    if (f) await importerOrdre(f);
+  };
 }
 
 /* ===================== administration du catalogue ===================== */
-const ADM = { filtre:'', gamme:'', code:'1234' };
+const ADM = { filtre:'', gamme:'', code:'1234', ccDanger:'ludyvine.berthon@kaeser.com' };
 
 const rowKey = r => String(r[0]).trim().toLowerCase();
 function baseRow(nom){ return BASE.m.find(r => rowKey(r) === String(nom).trim().toLowerCase()); }
@@ -2441,13 +3070,204 @@ function admRender(){
   });
 }
 
+/* ===================== export vers Google Sheets =====================
+   Sans compte ni authentification : le catalogue est copié au format tableur
+   (colonnes séparées par des tabulations), puis un Google Sheets vierge
+   s'ouvre dans un nouvel onglet ; il suffit de coller (Ctrl+V / ⌘V) en A1.
+   Les décimales sont écrites avec une virgule, comme le attend un Sheets
+   réglé sur la France. Si la copie est refusée par le navigateur, un fichier
+   CSV est téléchargé à la place (Sheets : Fichier > Importer). */
+function catTable(){
+  const tete = COLS.map(c => c[1]);
+  const lignes = CAT.m.map(r => COLS.map(c => {
+    const k = c[3];
+    let v = c[2] === 'gam' ? CAT.g[r[8]] : c[2] === 'fam' ? CAT.f[r[9]] : r[k];
+    if (v === null || v === undefined) return '';
+    if (c[2] === 'num' && typeof v === 'number') return String(v).replace('.', ',');
+    return String(v);
+  }));
+  return [tete, ...lignes];
+}
+/* même tableau, mais avec les nombres en tant que nombres (pour l'envoi au Drive) */
+function catTableBrut(){
+  const tete = COLS.map(c => c[1]);
+  const lignes = CAT.m.map(r => COLS.map(c => {
+    const v = c[2] === 'gam' ? CAT.g[r[8]] : c[2] === 'fam' ? CAT.f[r[9]] : r[c[3]];
+    return (v === null || v === undefined) ? '' : v;
+  }));
+  return [tete, ...lignes];
+}
+function copierTexte(t){
+  const ta = document.createElement('textarea');
+  ta.value = t; ta.setAttribute('readonly', '');
+  ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+  document.body.appendChild(ta); ta.select();
+  let ok = false;
+  try { ok = document.execCommand('copy'); } catch(e){}
+  ta.remove();
+  return ok;
+}
+async function exportSheets(){
+  const btn = $('#admSheets');
+  /* 1) création directe du Google Sheets dans le Drive via la Apps Script */
+  if (navigator.onLine !== false && MAIL_CONFIG.url){
+    const txt = btn.textContent;
+    btn.disabled = true; btn.textContent = 'Création du Sheets…';
+    try {
+      const r = await postSupport({ jeton: MAIL_CONFIG.jeton, action: 'catalogue',
+                                    nom: 'Catalogue machines', lignes: catTableBrut() }, 90000);
+      btn.disabled = false; btn.textContent = txt;
+      if (r.lien){
+        window.open(r.lien, '_blank', 'noopener');
+        catStatus(`Google Sheets créé dans le Drive (${r.modeles} modèles) : ${r.fichier}`);
+        return;
+      }
+    } catch(e){
+      btn.disabled = false; btn.textContent = txt;
+      catStatus('Création dans le Drive impossible (' + e.message + ') : copie dans le presse-papiers');
+    }
+    btn.disabled = false; btn.textContent = txt;
+  }
+  /* 2) repli : copie + Sheets vierge */
+  const tab = catTable();
+  const tsv = tab.map(l => l.map(v => {
+    v = v.replace(/[\t\r\n]+/g, ' ');
+    return /"/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
+  }).join('\t')).join('\n');
+  if (copierTexte(tsv)){
+    window.open('https://sheets.new', '_blank', 'noopener');
+    catStatus(`${CAT.m.length} modèles copiés : collez dans le Google Sheets qui vient de s'ouvrir (Ctrl+V)`);
+  } else {
+    const csv = '\ufeff' + tab.map(l => l.map(v => '"' + v.replace(/"/g, '""') + '"').join(',')).join('\r\n');
+    download('catalogue_machines.csv', csv, 'text/csv;charset=utf-8');
+    window.open('https://sheets.new', '_blank', 'noopener');
+    catStatus('Copie impossible : fichier CSV téléchargé, à importer dans Google Sheets (Fichier > Importer)');
+  }
+}
+
 function admOpen(){
   fill('#admGamme', CAT.g, ADM.gamme, 'Toutes gammes');
   $('#admOvl').hidden = false;
-  admRender(); catStatus('');
+  admView('cat');
+  admRender(); catStatus(''); admSyncTop();
+}
+
+/* barre de défilement horizontale du haut, synchronisée avec celle du tableau */
+function admSyncTop(){
+  const b = $('#admBody'), t = $('#admTop'), i = $('#admTopIn');
+  if (!b || !t || !i) return;
+  i.style.width = (b.scrollWidth + (b.offsetWidth - b.clientWidth)) + 'px';
+  t.scrollLeft = b.scrollLeft;
+}
+function admWireTop(){
+  const b = $('#admBody'), t = $('#admTop');
+  if (!b || !t) return;
+  t.onscroll = () => { if (b.scrollLeft !== t.scrollLeft) b.scrollLeft = t.scrollLeft; };
+  b.addEventListener('scroll', () => { if (t.scrollLeft !== b.scrollLeft) t.scrollLeft = b.scrollLeft; });
+  if (window.ResizeObserver){ const ro = new ResizeObserver(admSyncTop); ro.observe($('#admTbl')); ro.observe(b); }
+  window.addEventListener('resize', admSyncTop);
+}
+
+/* ===================== administration : accès utilisateurs =====================
+   Réinitialisation du mot de passe : e-mail Firebase envoyé directement depuis le
+   navigateur (aucun droit particulier requis).
+   Liste et suppression des comptes : réservées à l'API d'administration Firebase,
+   elles passent donc par la Apps Script (actions users_list / users_delete, voir
+   Code_Utilisateurs.gs) qui vérifie que l'appelant figure dans la liste des
+   administrateurs avant d'agir. */
+const USR = { list:null, filtre:'' };
+const usrDate = ms => ms ? new Date(+ms).toLocaleDateString('fr-FR') : '—';
+const usrMsg = t => { $('#usrMsg').textContent = t || ''; };
+
+function admView(v){
+  const u = v === 'usr';
+  document.querySelectorAll('#admOvl .cat-v').forEach(e => { e.hidden = u; });
+  document.querySelectorAll('#admOvl .usr-v').forEach(e => { e.hidden = !u; });
+  $('#admTabCat').classList.toggle('on', !u);
+  $('#admTabUsr').classList.toggle('on', u);
+  $('#admTitle').textContent = u ? 'Accès utilisateurs' : 'Catalogue machines';
+  $('#admSub').textContent = u ? 'comptes autorisés à se connecter' : 'valeurs constructeur et données de ventilation';
+  if (u) usrLoad(); else admSyncTop();
+}
+
+function usrErr(err){
+  return err && err.reseau ? 'Serveur injoignable : vérifiez la connexion, puis actualisez.' : (err && err.message) || 'Erreur inconnue.';
+}
+
+async function usrLoad(){
+  const A = window.MER_AUTH;
+  if (!A){ USR.list = null; usrRender('Connexion Firebase non configurée : la liste des comptes est indisponible.', true); return; }
+  usrMsg('Chargement des comptes…');
+  try{
+    const idToken = await A.token();
+    if (!idToken) throw new Error('Session expirée : reconnectez-vous.');
+    const d = await postSupport({ jeton: MAIL_CONFIG.jeton, action:'users_list', idToken }, 30000);
+    USR.list = (d.users || []).slice().sort((a,b) => String(a.name || a.email).localeCompare(String(b.name || b.email), 'fr', {sensitivity:'base'}));
+    usrMsg(''); usrRender();
+  } catch(err){
+    USR.list = null; usrMsg('');
+    usrRender(usrErr(err), true);
+  }
+}
+
+function usrRender(erreur, bad){
+  const tbl = $('#usrTbl');
+  if (!USR.list){
+    $('#usrCount').textContent = '';
+    tbl.innerHTML = `<tbody><tr><td><div class="usr-empty${bad ? ' bad' : ''}">${esc(erreur || '')}</div></td></tr></tbody>`;
+    return;
+  }
+  const A = window.MER_AUTH, moi = ((A && A.current() || {}).email || '').toLowerCase();
+  const f = USR.filtre.trim().toLowerCase();
+  const rows = USR.list.filter(u => !f || String(u.email || '').toLowerCase().includes(f) || String(u.name || '').toLowerCase().includes(f));
+  $('#usrCount').textContent = `${rows.length} compte${rows.length > 1 ? 's' : ''} sur ${USR.list.length}`;
+  const head = '<thead><tr><th>Nom</th><th>Adresse e-mail</th><th>Créé le</th><th>Dernière connexion</th><th></th></tr></thead>';
+  const body = rows.map(u => {
+    const soi = String(u.email || '').toLowerCase() === moi;
+    const tags = (soi ? '<span class="usr-tag">vous</span>' : '')
+      + (u.verified === false ? '<span class="usr-tag warn">e-mail non confirmé</span>' : '')
+      + (u.disabled ? '<span class="usr-tag bad">désactivé</span>' : '');
+    return `<tr><td>${esc(u.name || '—')}${tags}</td><td class="mail">${esc(u.email || '—')}</td>
+      <td class="dt">${usrDate(u.created)}</td><td class="dt">${usrDate(u.lastLogin)}</td>
+      <td class="act"><button class="act" data-usr="reset" data-uid="${esc(u.uid)}"${u.email ? '' : ' disabled'}>Réinitialiser le mot de passe</button><button class="act danger" data-usr="del" data-uid="${esc(u.uid)}"${soi ? ' disabled title="Vous ne pouvez pas supprimer votre propre compte"' : ''}>Supprimer</button></td></tr>`;
+  }).join('');
+  tbl.innerHTML = head + `<tbody>${body || '<tr><td colspan="5"><div class="usr-empty">Aucun compte ne correspond.</div></td></tr>'}</tbody>`;
+}
+
+async function usrReset(u){
+  if (!confirm(`Envoyer un e-mail de réinitialisation du mot de passe à ${u.email} ?\n\nL'utilisateur reçoit un lien pour choisir un nouveau mot de passe. L'ancien reste valable tant qu'il n'a pas suivi ce lien.`)) return;
+  try{
+    await window.MER_AUTH.reset(u.email);
+    usrMsg('E-mail de réinitialisation envoyé à ' + u.email + '.');
+  } catch(err){ alert(usrErr(err)); }
+}
+
+async function usrDelete(u){
+  if (!confirm(`Supprimer définitivement le compte de ${u.name || u.email} (${u.email}) ?\n\nL'utilisateur ne pourra plus se connecter. Cette action est irréversible : il devra se réinscrire pour retrouver un accès.`)) return;
+  try{
+    const idToken = await window.MER_AUTH.token();
+    if (!idToken) throw new Error('Session expirée : reconnectez-vous.');
+    await postSupport({ jeton: MAIL_CONFIG.jeton, action:'users_delete', idToken, uid:u.uid }, 30000);
+    USR.list = USR.list.filter(x => x.uid !== u.uid);
+    usrRender(); usrMsg('Compte supprimé : ' + u.email + '.');
+  } catch(err){ alert(usrErr(err)); }
+}
+
+function usrWire(){
+  $('#admTabCat').onclick = () => admView('cat');
+  $('#admTabUsr').onclick = () => admView('usr');
+  $('#usrSearch').oninput = e => { USR.filtre = e.target.value; usrRender(); };
+  $('#usrRefresh').onclick = () => usrLoad();
+  $('#usrTbl').addEventListener('click', e => {
+    const b = e.target.closest('button[data-usr]'); if (!b || b.disabled) return;
+    const u = (USR.list || []).find(x => x.uid === b.dataset.uid); if (!u) return;
+    if (b.dataset.usr === 'reset') usrReset(u); else usrDelete(u);
+  });
 }
 
 function admWire(){
+  admWireTop();
+  usrWire();
   $('#btnAdmin').onclick = () => { $('#gateOvl').hidden = false; $('#gateCode').value = ''; $('#gateErr').textContent = ''; setTimeout(()=>$('#gateCode').focus(), 60); };
   $('#gateCancel').onclick = () => { $('#gateOvl').hidden = true; };
   const tryGate = () => {
@@ -2477,13 +3297,22 @@ function admWire(){
     fill('#admGamme', CAT.g, ADM.gamme, 'Toutes gammes');
     catRefresh();
   };
+  $('#admCc').onclick = async () => {
+    const v = prompt('Adresse mise en copie de l\'envoi au support quand « Dangerosité zone accès entretien » est cochée\n(plusieurs adresses possibles, séparées par une virgule) :', ADM.ccDanger);
+    if (v === null) return;
+    const liste = v.split(/[;,]/).map(x => x.trim()).filter(Boolean);
+    if (!liste.length || !liste.every(x => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x))) return alert('Adresse e-mail invalide.');
+    ADM.ccDanger = liste.join(',');
+    await Store.set('mer:ccDanger', ADM.ccDanger);
+    $('#admMsg').textContent = 'Mail dangerosité enregistré : ' + ADM.ccDanger;
+  };
   $('#admCode').onclick = async () => {
     const a = prompt('Code actuel :'); if (a !== ADM.code) return alert('Code incorrect.');
     const b = prompt('Nouveau code :'); if (!b || !b.trim()) return;
     ADM.code = b.trim(); await Store.set('mer:code', ADM.code);
     alert('Code modifié.');
   };
-  $('#admExport').onclick = () => download('catalogue_machines.json', JSON.stringify(CAT, null, 2), 'application/json');
+  $('#admSheets').onclick = () => exportSheets();
   $('#admImport').onclick = () => $('#admFile').click();
   $('#admFile').onchange = e => {
     const f = e.target.files[0]; if (!f) return;
@@ -2501,13 +3330,6 @@ function admWire(){
     };
     rd.readAsText(f); e.target.value = '';
   };
-  $('#admReset').onclick = async () => {
-    if (!confirm('Effacer toutes les modifications et revenir au catalogue d\'origine ?')) return;
-    CAT = JSON.parse(JSON.stringify(BASE));
-    await catSave('Catalogue réinitialisé');
-    fill('#admGamme', CAT.g, '', 'Toutes gammes'); ADM.gamme = '';
-    catRefresh();
-  };
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape'){ $('#admOvl').hidden = true; $('#gateOvl').hidden = true; }
   });
@@ -2519,10 +3341,15 @@ function admWire(){
   if (cat){ try { const d = JSON.parse(cat); if (Array.isArray(d.m) && d.m.length) CAT = { g:d.g, f:d.f, m:d.m, t:d.t || CAT.t }; } catch(e){} }
   const code = await Store.get('mer:code');
   if (code) ADM.code = code;
+  const ccd = await Store.get('mer:ccDanger');
+  if (ccd) ADM.ccDanger = ccd;
   const raw = await Store.get('mer:dossier');
   if (raw){ try { const d = migrer(JSON.parse(raw)); S = Object.assign(blank(), d); S.machines = (d.machines||[]).map(m => Object.assign(newMachine(), m)); } catch(e){} }
   if (!S.s_date) S.s_date = new Date().toISOString().slice(0,10);
-  paint(); wire(); admWire(); go('station');
+  const ajusteBandeau = () => { const t = $('.topbar'); if (t) document.documentElement.style.setProperty('--tb', t.offsetHeight + 'px'); };
+  ajusteBandeau(); window.addEventListener('resize', () => { ajusteBandeau(); alignerLibelles(); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(ajusteBandeau);
+  paint(); wire(); admWire(); go('station'); ajusteBandeau();
   $('#saveState').textContent = raw ? 'Dossier restauré' : 'Nouveau dossier';
   /* état du réseau + reprise des envois différés */
   surveillerReseau();
@@ -2537,6 +3364,272 @@ function admWire(){
     document.head.appendChild(lien);
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
   }
+})();
+</script>
+<div class="authov no-print" id="authOv" role="dialog" aria-modal="true" aria-label="Connexion">
+  <div class="authbox">
+    <div class="authhead"><div class="authbrand">Mise en route station</div><div class="authsub">Accès réservé</div></div>
+    <form id="auForm" novalidate>
+      <h2 id="auTitre">Connexion</h2>
+      <div class="f hidden" id="auNomW"><label><span class="lt">Nom et prénom</span></label><input id="au_nom" type="text" autocomplete="name"></div>
+      <div class="f"><label><span class="lt">Adresse e-mail</span></label><input id="au_email" type="email" autocomplete="username" inputmode="email" autocapitalize="off" spellcheck="false"></div>
+      <div class="f" id="auPwW"><label><span class="lt">Mot de passe</span></label><input id="au_pw" type="password" autocomplete="current-password"></div>
+      <div class="f hidden" id="auPw2W"><label><span class="lt">Confirmer le mot de passe</span></label><input id="au_pw2" type="password" autocomplete="new-password"></div>
+      <div class="f hidden" id="auCodeW"><label><span class="lt">Code d'invitation</span></label><input id="au_code" type="text" autocomplete="off" autocapitalize="off"></div>
+      <div class="authmsg" id="auMsg" role="alert"></div>
+      <button type="button" class="authlink hidden" id="auResend">Renvoyer l'e-mail de confirmation</button>
+      <button type="submit" class="btn primary authgo" id="auGo">Se connecter</button>
+      <div class="authlinks">
+        <button type="button" class="authlink" id="auL1">Mot de passe oublié</button>
+        <button type="button" class="authlink" id="auL2">Créer un compte</button>
+      </div>
+    </form>
+  </div>
+</div>
+<div class="authtoast no-print hidden" id="authToast" role="status"></div>
+<script>
+/* ===================== Connexion — Firebase Authentication =====================
+   Utilise l'API REST de Firebase (aucune bibliothèque à embarquer).
+   À renseigner dans AUTH_CONFIG :
+     apiKey         — Console Firebase > Paramètres du projet > Général >
+                      « Clé API Web ». Tant qu'elle est vide, la page s'ouvre
+                      SANS connexion.
+     codeInvitation — facultatif : code ajouté au lien d'inscription ;
+                      l'inscription est refusée sans lui.
+     domaines       — facultatif : liste de domaines e-mail autorisés
+                      (ex. ['kaeser.com']). Vide = tous.
+     verifierEmail  — true : l'e-mail doit être confirmé (lien reçu par mail)
+                      avant la première connexion.
+   Côté Firebase : Authentication > Méthode de connexion > activer
+   « E-mail/Mot de passe », puis ajouter le domaine d'hébergement dans
+   Authentication > Paramètres > Domaines autorisés.
+   Hors connexion, une session déjà ouverte reste utilisable. */
+(function(){
+  'use strict';
+  const AUTH_CONFIG = {
+    apiKey: 'AIzaSyBvgjz4FAVpKpSdfIw46JOEHe1Os3kKHSY',
+    codeInvitation: '',
+    domaines: [],
+    verifierEmail: true
+  };
+  const KEY = 'mer:auth';
+  const q = s => document.querySelector(s);
+  const ov = q('#authOv');
+  if (!AUTH_CONFIG.apiKey){
+    ov.classList.add('hidden');
+    console.warn('Connexion désactivée : renseigner AUTH_CONFIG.apiKey.');
+    return;
+  }
+
+  /* ---------- appels Firebase ---------- */
+  const ERR = {
+    EMAIL_NOT_FOUND:'Adresse e-mail ou mot de passe incorrect.',
+    INVALID_PASSWORD:'Adresse e-mail ou mot de passe incorrect.',
+    INVALID_LOGIN_CREDENTIALS:'Adresse e-mail ou mot de passe incorrect.',
+    USER_DISABLED:'Ce compte a été désactivé. Contactez votre administrateur.',
+    EMAIL_EXISTS:'Un compte existe déjà avec cette adresse e-mail.',
+    WEAK_PASSWORD:'Mot de passe trop faible (8 caractères minimum).',
+    INVALID_EMAIL:'Adresse e-mail invalide.',
+    TOO_MANY_ATTEMPTS_TRY_LATER:'Trop de tentatives. Réessayez dans quelques minutes.',
+    OPERATION_NOT_ALLOWED:"La connexion par e-mail et mot de passe n'est pas activée dans Firebase.",
+    TOKEN_EXPIRED:'Session expirée, reconnectez-vous.',
+    USER_NOT_FOUND:'Compte introuvable, reconnectez-vous.',
+    INVALID_REFRESH_TOKEN:'Session expirée, reconnectez-vous.'
+  };
+  async function api(url, body, form){
+    let r;
+    try {
+      r = await fetch(url, { method:'POST',
+        headers:{'Content-Type': form ? 'application/x-www-form-urlencoded' : 'application/json'},
+        body: form ? body : JSON.stringify(body) });
+    } catch(e){
+      const err = new Error('Pas de connexion réseau.'); err.reseau = true; throw err;
+    }
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok){
+      const raw = (j.error && j.error.message) || 'ERREUR';
+      const code = raw.split(/[\s:]/)[0];
+      const err = new Error(/API key/i.test(raw) ? 'Clé API Firebase invalide.' : (ERR[code] || 'Erreur de connexion (' + code + ').'));
+      err.code = code; throw err;
+    }
+    return j;
+  }
+  const K = encodeURIComponent(AUTH_CONFIG.apiKey);
+  const call = (m, b) => api('https://identitytoolkit.googleapis.com/v1/accounts:' + m + '?key=' + K, b);
+
+  /* ---------- session locale ---------- */
+  const lire = () => { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch(e){ return null; } };
+  const ecrire = v => { try { v ? localStorage.setItem(KEY, JSON.stringify(v)) : localStorage.removeItem(KEY); } catch(e){} };
+  const session = (j, prev) => ({
+    uid: j.localId || j.user_id || (prev && prev.uid) || '',
+    email: j.email || (prev && prev.email) || '',
+    name: j.displayName || (prev && prev.name) || '',
+    id: j.idToken || j.id_token,
+    refresh: j.refreshToken || j.refresh_token,
+    exp: Date.now() + (parseInt(j.expiresIn || j.expires_in, 10) || 3600) * 1000
+  });
+
+  /* ---------- affichage ---------- */
+  let vue = 'login', enAttente = null, codeLien = '';
+  const show = (sel, on) => q(sel).classList.toggle('hidden', !on);
+  function msg(t, cls){ const m = q('#auMsg'); m.textContent = t || ''; m.className = 'authmsg' + (cls ? ' ' + cls : ''); show('#auResend', false); }
+  function toast(t){
+    const el = q('#authToast'); el.textContent = t; el.classList.remove('hidden');
+    clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.add('hidden'), 4500);
+  }
+  function setVue(v){
+    vue = v; msg('');
+    const login = v === 'login', insc = v === 'inscription', oubli = v === 'oubli';
+    q('#auTitre').textContent = login ? 'Connexion' : insc ? 'Créer un compte' : 'Mot de passe oublié';
+    show('#auNomW', insc); show('#auPwW', !oubli); show('#auPw2W', insc);
+    show('#auCodeW', insc && !!AUTH_CONFIG.codeInvitation && !codeLien);
+    q('#au_pw').autocomplete = insc ? 'new-password' : 'current-password';
+    q('#auGo').textContent = login ? 'Se connecter' : insc ? 'Créer mon compte' : 'Envoyer le lien';
+    show('#auL1', login);
+    q('#auL2').textContent = login ? 'Créer un compte' : (insc ? "J'ai déjà un compte" : 'Retour à la connexion');
+    setTimeout(() => { const f = q(insc ? '#au_nom' : '#au_email'); if (f) f.focus(); }, 30);
+  }
+  function majBarre(s){
+    show('#authWho', !!s); show('#authOut', !!s);
+    q('#authWho').textContent = s ? (s.name || s.email) : '';
+    q('#authWho').title = s ? s.email : '';
+  }
+  function entrer(s){
+    ecrire(s); enAttente = null; majBarre(s);
+    ov.classList.add('hidden');
+    q('#au_pw').value = ''; q('#au_pw2').value = '';
+    if (/^#inscription/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
+  }
+  function verrouiller(texte, v){
+    ecrire(null); majBarre(null);
+    ov.classList.remove('hidden'); setVue(v || 'login'); if (texte) msg(texte, 'bad');
+  }
+
+  /* ---------- actions ---------- */
+  const emailOk = e => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
+  async function seConnecter(email, pw){
+    const j = await call('signInWithPassword', { email, password: pw, returnSecureToken: true });
+    const s = session(j);
+    if (AUTH_CONFIG.verifierEmail){
+      const l = await call('lookup', { idToken: s.id });
+      const u = (l.users || [])[0] || {};
+      if (!u.emailVerified){
+        enAttente = s;
+        const err = new Error("Adresse e-mail non confirmée. Ouvrez le lien reçu par e-mail, puis reconnectez-vous.");
+        err.nonVerifie = true; throw err;
+      }
+    }
+    return s;
+  }
+  async function sInscrire(nom, email, pw){
+    const dom = (email.split('@')[1] || '').toLowerCase();
+    if (AUTH_CONFIG.domaines.length && !AUTH_CONFIG.domaines.map(d => d.toLowerCase()).includes(dom))
+      throw new Error("Cette adresse e-mail n'est pas autorisée à s'inscrire.");
+    const j = await call('signUp', { email, password: pw, returnSecureToken: true });
+    const s = session(j);
+    try { await call('update', { idToken: s.id, displayName: nom, returnSecureToken: false }); } catch(e){}
+    if (AUTH_CONFIG.verifierEmail){
+      await call('sendOobCode', { requestType: 'VERIFY_EMAIL', idToken: s.id });
+      return null;
+    }
+    s.name = nom; return s;
+  }
+
+  q('#auForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const nom = q('#au_nom').value.trim(), email = q('#au_email').value.trim(), pw = q('#au_pw').value;
+    if (!emailOk(email)) return msg('Saisissez une adresse e-mail valide.', 'bad');
+    const go = q('#auGo'); go.disabled = true;
+    try {
+      if (vue === 'login'){
+        if (!pw) return msg('Saisissez votre mot de passe.', 'bad');
+        msg('Connexion…'); entrer(await seConnecter(email, pw));
+      } else if (vue === 'inscription'){
+        if (nom.length < 2) return msg('Saisissez votre nom et prénom.', 'bad');
+        if (pw.length < 8) return msg('Mot de passe : 8 caractères minimum.', 'bad');
+        if (pw !== q('#au_pw2').value) return msg('Les deux mots de passe sont différents.', 'bad');
+        const code = codeLien || q('#au_code').value.trim();
+        if (AUTH_CONFIG.codeInvitation && code !== AUTH_CONFIG.codeInvitation)
+          return msg("Code d'invitation incorrect.", 'bad');
+        msg('Création du compte…');
+        const s = await sInscrire(nom, email, pw);
+        if (s) entrer(s);
+        else { setVue('login'); q('#au_email').value = email;
+          msg("Compte créé. Un e-mail de confirmation vous a été envoyé : ouvrez le lien qu'il contient, puis connectez-vous.", 'ok'); }
+      } else {
+        msg('Envoi…');
+        try { await call('sendOobCode', { requestType: 'PASSWORD_RESET', email }); }
+        catch(err){ if (err.code !== 'EMAIL_NOT_FOUND') throw err; }
+        msg("Si un compte existe pour cette adresse, un e-mail de réinitialisation vient d'être envoyé.", 'ok');
+      }
+    } catch(err){
+      msg(err.message, 'bad');
+      if (err.nonVerifie) show('#auResend', true);
+    } finally { go.disabled = false; }
+  });
+  q('#auResend').addEventListener('click', async () => {
+    if (!enAttente) return;
+    try { await call('sendOobCode', { requestType: 'VERIFY_EMAIL', idToken: enAttente.id });
+      msg("E-mail de confirmation renvoyé. Pensez à vérifier les courriers indésirables.", 'ok');
+    } catch(err){ msg(err.message, 'bad'); }
+  });
+  q('#auL1').addEventListener('click', () => setVue('oubli'));
+  q('#auL2').addEventListener('click', () => setVue(vue === 'login' ? 'inscription' : 'login'));
+  q('#authOut').addEventListener('click', () => verrouiller('', 'login'));
+
+  /* ---------- lien d'inscription à envoyer ---------- */
+  function lienInscription(){
+    const base = location.href.split('#')[0].split('?')[0];
+    return base + '#inscription' + (AUTH_CONFIG.codeInvitation ? '=' + encodeURIComponent(AUTH_CONFIG.codeInvitation) : '');
+  }
+  q('#authInvite').addEventListener('click', async () => {
+    const lien = lienInscription();
+    let ok = false;
+    try { await navigator.clipboard.writeText(lien); ok = true; } catch(e){
+      const t = document.createElement('textarea'); t.value = lien; t.style.position = 'fixed'; t.style.opacity = '0';
+      document.body.appendChild(t); t.select(); try { ok = document.execCommand('copy'); } catch(_){} t.remove();
+    }
+    if (location.protocol === 'file:') toast("Lien copié, mais il ne fonctionnera que depuis l'adresse hébergée (https://…).");
+    else toast(ok ? "Lien d'inscription copié : collez-le dans votre e-mail." : lien);
+  });
+
+  /* ---------- session : renouvellement et démarrage ---------- */
+  async function renouveler(){
+    const s = lire(); if (!s || !s.refresh || !navigator.onLine) return;
+    try {
+      const j = await api('https://securetoken.googleapis.com/v1/token?key=' + K,
+        'grant_type=refresh_token&refresh_token=' + encodeURIComponent(s.refresh), true);
+      ecrire(session(j, s));
+    } catch(err){
+      if (!err.reseau) verrouiller(err.message, 'login');   /* compte désactivé ou supprimé */
+    }
+  }
+  function lireLien(){
+    const m = location.hash.match(/^#inscription(?:=(.*))?$/);
+    if (!m) return false;
+    try { codeLien = AUTH_CONFIG.codeInvitation && decodeURIComponent(m[1] || '') === AUTH_CONFIG.codeInvitation ? AUTH_CONFIG.codeInvitation : ''; } catch(e){ codeLien = ''; }
+    return true;
+  }
+  window.addEventListener('hashchange', () => { if (lireLien()){ ov.classList.remove('hidden'); setVue('inscription'); } });
+  window.addEventListener('online', renouveler);
+  setInterval(renouveler, 30 * 60 * 1000);
+
+  /* utilisé par Catalogue > Utilisateurs */
+  async function jetonValide(){
+    let s = lire(); if (!s) return '';
+    if (Date.now() > (s.exp || 0) - 60000){ await renouveler(); s = lire(); }
+    return s ? s.id : '';
+  }
+  window.MER_AUTH = {
+    current: lire,
+    token: jetonValide,
+    reset: email => call('sendOobCode', { requestType: 'PASSWORD_RESET', email })
+  };
+
+  const memo = lire();
+  if (lireLien()){ ov.classList.remove('hidden'); majBarre(memo); setVue('inscription'); }
+  else if (memo && memo.refresh){ majBarre(memo); ov.classList.add('hidden'); renouveler(); }
+  else setVue('login');
 })();
 </script>
 </body>
