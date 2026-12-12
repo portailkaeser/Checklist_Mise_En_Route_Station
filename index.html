@@ -1076,7 +1076,8 @@ input.miss:not(:disabled)::placeholder,textarea.miss:not(:disabled)::placeholder
     <div class="adm-top cat-v" id="admTop" aria-hidden="true"><div id="admTopIn"></div></div>
     <div class="adm-body cat-v" id="admBody"><table class="adm-tbl" id="admTbl"></table></div>
     <div class="adm-foot cat-v">
-      <button class="btn" id="admSheets" title="Crée un Google Sheets du catalogue dans le Drive (à défaut : copie + Sheets vierge à coller)">Exporter vers Google Sheets</button>
+      <button class="btn" id="admSheets" title="Met à jour le Google Sheets du catalogue avec le catalogue actuel (à défaut : copie + ouverture du Sheets pour coller)">Exporter vers Google Sheets</button>
+      <button class="btn" id="admImportSheets" title="Remplace le catalogue actuel par le contenu du Google Sheets du catalogue">Importer depuis Google Sheets</button>
       <button class="btn" id="admImport">Importer un catalogue</button>
       <input type="file" id="admFile" accept=".json" class="hidden">
       <span class="msg" id="admMsg"></span>
@@ -1108,7 +1109,7 @@ input.miss:not(:disabled)::placeholder,textarea.miss:not(:disabled)::placeholder
 </div>
 
 <script>
-const CATALOGUE = {"g":["Compresseur à vis","Sécheur frigorifique","Sécheur adsorption"],"f":["SXC.2","SX.2","SK.2","ASK.3","ASD.4","BSD.3 / BSD.4","CSD.5","CSD.6","CSDX.5 IE4 & CSDX.4 IE4 > 2017-10","CSDX.6","DSD.3","DSDX.3","ESD.4","FSD.3 ( LP)","HSD.3","SM.3","BSD.4","CSDX.5","DSDX.3 (PM240-2)","ESD.4 (PM240-2)","FSD.3"],"m":[["SXC 3 & CT 4",10.0,"5x1,5",0.12,0.2,450.0,850.0,1500.0,0,0,"4x1,5 + 3x1.5"],["SXC 4 & CT 4",10.0,"5x1,5",0.12,0.2,450.0,850.0,1700.0,0,0,"4x1,5 + 3x1.5"],["SXC 6 & CT 8",16.0,"5x2,5",0.12,0.2,650.0,850.0,2100.0,0,0,"4x2,5 + 3x,1,5"],["SXC 8 & CT 8",16.0,"5x2,5",0.12,0.25,650.0,950.0,2600.0,0,0,"4x2,5 + 3x1,5"],["SX 3",10.0,"4x1.5",0.125,0.2,null,1000.0,1000.0,0,1],["SX 3 T",10.0,"4x1.5",0.125,0.2,450.0,1000.0,1500.0,0,1],["SX 4",10.0,"4x1,5",0.125,0.2,null,1000.0,1200.0,0,1],["SX 4 T",10.0,"4x1,5",0.125,0.2,450.0,1000.0,1700.0,0,1],["SX 6",16.0,"4x2,5",0.125,0.2,null,1000.0,1500.0,0,1],["SX 6 T",16.0,"4x2,5",0.125,0.2,650.0,1000.0,2100.0,0,1],["SX 8",16.0,"4x2,5",0.125,0.2,null,1300.0,2000.0,0,1],["SX 8 T",16.0,"4x2,5",0.125,0.2,650.0,1300.0,2600.0,0,1],["SM10",16.0,"4x2,5",0.25,0.2,null,2100.0,2500.0,0,1],["SM10T",20.0,"4x2,5",0.25,0.25,570.0,2100.0,3200.0,0,1],["SM13",20.0,"4x2,5",0.25,0.25,null,2100.0,2500.0,0,1],["SM13T",25.0,"4x4",0.25,0.3,570.0,2100.0,3700.0,0,1],["SM16",25.0,"4x4",0.25,0.3,null,2100.0,2500.0,0,1],["SM16T",32.0,"4x6",0.25,0.35,570.0,2100.0,4400.0,0,1],["SK 22",32.0,"4x6",0.27,0.35,null,2500.0,4500.0,0,2],["SK 22 T",32.0,"4x6",0.27,0.45,570.0,2500.0,5500.0,0,2],["SK 25",40.0,"4x6",0.27,0.4,null,3000.0,5500.0,0,2],["SK 25 T",40.0,"4x6",0.27,0.5,570.0,3000.0,6500.0,0,2],["ASK 28",40.0,"4x10",0.33,0.5,null,4000.0,6000.0,0,3],["ASK 28 T",40.0,"4x10",0.33,0.6,1300.0,4000.0,8000.0,0,3],["ASK 34",50.0,"4x10",0.33,0.5,null,4000.0,7500.0,0,3],["ASK 34 T",50.0,"4x10",0.33,0.7,1300.0,5000.0,9500.0,0,3],["ASK 40",50.0,"4x10",0.33,0.6,null,5000.0,9000.0,0,3],["ASK 40 T",63.0,"4x16",0.33,0.8,1300.0,5000.0,11000.0,0,3],["ASD 35",40.0,"4x10",0.36,0.5,null,3800.0,7000.0,0,4],["ASD 35 T",50.0,"4x10",0.36,0.6,1640.0,3800.0,9000.0,0,4],["ASD 40",50.0,"4x10",0.36,0.6,null,3800.0,8000.0,0,4],["ASD 40 LP",50.0,"4x10",0.36,0.6,null,3800.0,8000.0,0,4],["ASD 40 T",50.0,"4x10",0.36,0.7,1640.0,3800.0,10000.0,0,4],["ASD 50",63.0,"4x16",0.36,0.7,null,4500.0,10000.0,0,4],["ASD 50 T",63.0,"4x16",0.36,0.8,1640.0,4500.0,12000.0,0,4],["ASD 60",80.0,"4x25",0.36,0.8,null,5400.0,12000.0,0,4],["ASD60 T",80.0,"4x25",0.36,0.9,1640.0,5400.0,14000.0,0,4],["BSD 65 A",80.0,"4x25",0.49,0.8,null,6500.0,11000.0,0,5],["BSD 65 W",80.0,"4x25",null,0.2,null,null,1700.0,0,5],["BSD 65 T A",80.0,"4x25",0.49,0.9,2000.0,6500.0,13000.0,0,5],["BSD 65 T W",80.0,"4x25",null,0.3,null,null,3700.0,0,5],["BSD 75 A",100.0,"4x35",0.49,1.0,null,8000.0,14000.0,0,5],["BSD 75 W",100.0,"4x35",null,0.2,null,null,2100.0,0,5],["BSD 75 T A",100.0,"4x35",0.49,1.1,2000.0,8000.0,16000.0,0,5],["BSD 75 T W",100.0,"4x35",null,0.3,2000.0,null,4100.0,0,5],["BSD 83 A",100.0,"4x35",0.49,1.2,null,8000.0,17000.0,0,5],["BSD 83 W",100.0,"4x35",null,0.2,null,null,2500.0,0,5],["BSD 83 T A",100.0,"4x35",0.49,1.4,2000.0,8000.0,20000.0,0,5],["BSD 83 T W",100.0,"4x35",null,0.4,2000.0,null,5500.0,0,5],["CSD 85 A",100.0,"4x35",0.6,1.2,null,9700.0,17000.0,0,6],["CSD 85 W",100.0,"4x35",null,0.2,1400.0,null,2500.0,0,6],["CSD 85 A LP",100.0,"4x35",0.6,null,null,null,null,0,6],["CSD 85 W LP",100.0,"4x35",null,null,null,null,null,0,6],["CSD 85 T A",100.0,"4x35",0.6,1.4,null,8000.0,20000.0,0,6],["CSD 85 T W",100.0,"4x35",null,0.6,3500.0,null,7000.0,0,6],["CSD 105 A",125.0,"4x50",0.6,1.4,null,9400.0,20000.0,0,6],["CSD 105 W",125.0,"4x50",null,0.2,1400.0,null,3000.0,0,6],["CSD 105 A LP",125.0,"4x50",0.6,null,null,null,null,0,6],["CSD 105 W LP",125.0,"4x50",null,null,null,null,null,0,6],["CSD 105 T A",125.0,"4x50",0.6,1.6,null,8000.0,24000.0,0,6],["CSD 105 T W",125.0,"4x50",null,0.6,3500.0,null,7000.0,0,6],["CSD 125 A",160.0,"4x70",0.6,1.8,null,10700.0,25000.0,0,6],["CSD 125 W",160.0,"4x70",null,0.3,1400.0,null,4000.0,0,6],["CSD 125 T A",160.0,"4x70",0.6,2.0,null,9300.0,29000.0,0,6],["CSD 125 T W",160.0,"4x70",null,0.6,5500.0,null,7000.0,0,6],["CSD 90 A",100.0,"4x35",0.6,1.2,null,8000.0,17000.0,0,7],["CSD 90 W",100.0,"4x35",null,0.2,1400.0,null,2500.0,0,7],["CSD 90 T A",125.0,"4x50",0.6,1.4,1800.0,8000.0,20000.0,0,7],["CSD 90 T W",125.0,"4x50",null,0.6,1800.0,3200.0,7000.0,0,7],["CSD 110 A",125.0,"4x50",0.6,1.4,null,9500.0,20000.0,0,7],["CSD 110 W",125.0,"4x50",null,0.2,1400.0,null,3000.0,0,7],["CSD 110 T A",125.0,"4x50",0.6,1.6,1800.0,9500.0,24000.0,0,7],["CSD 110 T W",125.0,"4x50",null,0.6,3200.0,null,7000.0,0,7],["CSD 130 A",160.0,"4x70",0.6,1.8,null,11000.0,25000.0,0,7],["CSD 130 W",160.0,"4x70",null,0.3,1400.0,null,4000.0,0,7],["CSD 130 T A",160.0,"4x70",0.6,2.0,1800.0,11000.0,29000.0,0,7],["CSD 130 T W",160.0,"4x70",null,0.5,3200.0,null,7000.0,0,7],["CSDX 140 A IE4 > 2017-10",160.0,"4x70",1.0,1.8,null,11000.0,25000.0,0,8],["CSDX 165 A IE4 > 2017-10",200.0,"4x95",1.0,2.2,null,13000.0,30000.0,0,8],["CSDX 140 W IE4 > 2017-10",160.0,"4x70",null,0.3,1400.0,null,4000.0,0,8],["CSDX 165 W IE4 > 2017-10",200.0,"4x95",null,0.3,1400.0,null,4700.0,0,8],["CSDX 140 T",160.0,"4x70",1.0,2.3,null,9600.0,32000.0,0,8],["CSDX 165 T A IE4 > 2017-10",200.0,"4x95",1.0,2.7,null,11600.0,37000.0,0,8],["CSDX 140 T W IE4 > 2017-10",160.0,"4x70",null,0.8,5700.0,null,11000.0,0,8],["CSDX 165 T W",200.0,"4x95",null,0.8,5700.0,null,12000.0,0,8],["CSDX 145 A",160.0,"4x70",0.7,1.8,null,11000.0,25000.0,0,9],["CSDX 145 W",160.0,"4x70",null,0.3,1400.0,null,4000.0,0,9],["CSDX 145 T A",200.0,"4x95",0.7,2.3,3600.0,11000.0,32000.0,0,9],["CSDX 145 T W",200.0,"4x95",null,0.8,5000.0,null,11000.0,0,9],["CSDX 175 A",200.0,"4x95",0.7,2.2,null,13000.0,30000.0,0,9],["CSDX 175 W",200.0,"4x95",null,0.3,1400.0,null,4700.0,0,9],["CSDX 175 T A",200.0,"4x95",0.7,2.7,5000.0,13000.0,37000.0,0,9],["CSDX 175 T W",200.0,"4x95",null,0.8,3600.0,1400.0,12000.0,0,9],["DSD 145 A DSD 145 A LP","160\n160","4x70 4x70",1.4,1.8,null,11000.0,26000.0,0,10],["DSD 175 A",200.0,"4x95",1.4,2.1,null,13000.0,30000.0,0,10],["DSD 205 A",224.0,"4x120",1.4,2.7,null,17000.0,38000.0,0,10],["DSD 240 A",315.0,"4x150",1.4,3.2,null,20000.0,45000.0,0,10],["DSD 145 W",160.0,"4x70",null,0.3,2000.0,null,5000.0,0,10],["DSD 145 W LP",160.0,"4x70",null,0.3,2000.0,null,5000.0,0,10],["DSD 175 W",200.0,"4x95",null,0.3,2000.0,null,5000.0,0,10],["DSD 205 W",224.0,"4x120",null,0.4,2000.0,null,6000.0,0,10],["DSD 240 W",315.0,"4x150",null,0.5,2000.0,null,7000.0,0,10],["DSD 145 T A",160.0,"4x70",1.4,2.3,4500.0,11000.0,30000.0,0,10],["DSD 175 T A",200.0,"4x95",1.4,2.6,4500.0,13000.0,35000.0,0,10],["DSD 205 T A",250.0,"4x120",1.4,3.2,4500.0,17000.0,44000.0,0,10],["DSD 240 T A",315.0,"4x185",1.4,3.7,4500.0,20000.0,52000.0,0,10],["DSD 145 T W",160.0,"4x70",null,0.6,4500.0,9000.0,9000.0,0,10],["DSD 175 T W",200.0,"4x95",null,0.7,4500.0,10000.0,10000.0,0,10],["DSD 205 T W",224.0,"4x120",null,0.8,4500.0,12000.0,12000.0,0,10],["DSD 240 T W",315.0,"4x150",null,1.0,4500.0,14000.0,14000.0,0,10],["DSDX 175 A LP",200.0,"4x95",1.4,2.1,null,13000.0,30000.0,0,11],["DSDX 175 W LP",200.0,"4x95",null,0.3,null,2000.0,5000.0,0,11],["DSDX 245 A",315.0,"4x70 double",1.44,3.2,null,22000.0,45000.0,0,11],["DSDX 305 A",315.0,"4x95 double",1.44,4.0,null,22000.0,55000.0,0,11],["DSDX 245 W",315.0,"4x70 double",null,0.5,null,5000.0,7000.0,0,11],["DSDX 305 W",315.0,"4x70 double",null,0.6,null,5000.0,7000.0,0,11],["ESD 375 A ESD.4",400.0,"4x120 double",1.92,4.2,null,30000.0,60000.0,0,12],["ESD 445 A ESD.4",500.0,"4x150 double",1.92,5.2,null,34000.0,750000.0,0,12],["ESD 375 W ESD.4",400.0,"4x120 double",null,0.7,null,5000.0,100000.0,0,12],["ESD 445 W ESD.4",500.0,"4x150 double",null,0.8,null,5000.0,120000.0,0,12],["ESD 245 A LP ESD.4",315.0,"4x150",1.92,3.2,null,22000.0,45000.0,0,12],["ESD 305 A LP ESD.4",400.0,"4x95 double",1.92,3.9,null,26000.0,55000.0,0,12],["ESD 375 A LP ESD.4",400.0,"4x95 double",1.92,4.2,null,30000.0,60000.0,0,12],["ESD 245 W LP",315.0,"4x150",null,0.5,5000.0,null,6500.0,0,12],["ESD 305 W LP",315.0,"4x95 double",null,0.6,5000.0,null,8500.0,0,12],["ESD 375 W LP ESD.4",400.0,"4x95 double",null,0.7,5000.0,null,10000.0,0,12],["FSD 475 A",500.0,"4x150 double",1.98,6.0,null,35000.0,null,0,13],["FSD 575 A",630.0,"4x120 triple",1.98,7.0,null,40000.0,null,0,13],["FSD 475 W",500.0,"4x150 double",null,1.0,null,5000.0,13000.0,0,13],["FSD 575 W",630.0,"4x120 triple",null,1.2,null,5000.0,16000.0,0,13],["HSD 662 W",800.0,"4x150 triple",null,1.3,null,10000.0,18000.0,0,14],["HSD 722 W",800.0,"4x185 triple",null,1.4,null,10000.0,20000.0,0,14],["HSD 782 W",1000.0,"4x150 quadruple",null,1.5,null,10000.0,22000.0,0,14],["HSD 842 W",1000.0,"4x150 quadruple",null,1.7,null,10000.0,24000.0,0,14],["SM 13 SFC",32.0,"4x10",0.25,0.25,null,2100.0,3300.0,0,15],["SM 13 T SFC",32.0,"4x10",0.25,0.3,700.0,2100.0,4000.0,0,15],["SK 22 SFC",35.0,"4x10",0.27,null,null,null,null,0,2],["SK 22 T SFC",50.0,"4x10",0.27,null,null,null,null,0,2],["SK 25 SFC",50.0,"4x10",0.27,null,null,null,null,0,2],["SK 25 T SFC",50.0,"4x10",0.27,null,null,null,null,0,2],["ASK 34 T SFC",63.0,"4x16",0.33,0.7,2000.0,4000.0,10000.0,0,3],["ASK 40 T SFC",80.0,"4x25",0.33,0.8,2000.0,5000.0,12000.0,0,3],["ASK 34 SFC",63.0,"4x16",0.33,0.6,null,4000.0,8000.0,0,3],["ASK 40 SFC",80.0,"4x25",0.33,0.4,null,5000.0,10000.0,0,3],["ASD 35 SFC",63.0,"4x16",0.36,0.6,null,4500.0,8000.0,0,4],["ASD 40 SFC",80.0,"4x16",0.36,0.7,null,4500.0,9000.0,0,4],["ASD 50 SFC",80.0,"4x16",0.36,0.8,null,4500.0,11000.0,0,4],["ASD 60 SFC",100.0,"4x25",0.36,0.9,null,5400.0,13000.0,0,4],["ASD 35 (T) SFC",63.0,"4x16",0.36,0.7,2000.0,4500.0,10000.0,0,4],["ASD 40 (T) SFC",80.0,"4x16",0.36,0.8,2000.0,4500.0,11000.0,0,4],["ASD 50 (T) SFC",80.0,"4x16",0.36,0.9,2000.0,4500.0,13000.0,0,4],["ASD 60 (T) SFC",100.0,"4x25",0.36,1.0,2000.0,5400.0,15000.0,0,4],["BSD 75 SFC",100.0,"4x35",0.49,1.2,null,7000.0,17000.0,0,16],["BSD 75 T SFC",100.0,"4x35",0.49,1.2,3000.0,7000.0,17000.0,0,16],["BSD 75 SFC W",100.0,"4x35",null,0.4,null,null,2500.0,0,16],["BSD 75 T SFC W",100.0,"4x35",null,0.4,3000.0,null,4100.0,0,16],["CSD 85 (T) SFC",125.0,"4x35",0.6,null,null,null,null,0,6],["CSD 105 (T) SFC",160.0,"4x50",0.6,null,null,null,null,0,6],["CSD 125 (T) SFC",160.0,"4x70",0.6,null,null,null,null,0,6],["CSD 90A T SFC",125.0,"4x35",0.6,1.5,3200.0,8000.0,22000.0,0,7],["CSD 110A T SFC",125.0,"4x50",0.6,1.8,3200.0,9500.0,26000.0,0,7],["CSD 130A T SFC",160.0,"4x70",0.6,2.5,3200.0,11000.0,31000.0,0,7],["CSD 90W T SFC",125.0,"4x35",null,0.6,3200.0,1400.0,7500.0,0,7],["CSD 110W T SFC",125.0,"4x50",null,0.7,3200.0,1400.0,9000.0,0,7],["CSD 130W T SFC",160.0,"4x70",null,0.7,3200.0,1400.0,10000.0,0,7],["CSD 90A SFC",100.0,"4x35",0.6,1.3,null,8000.0,19000.0,0,7],["CSD 110A SFC",125.0,"4x50",0.6,1.5,null,9500.0,22000.0,0,7],["CSD 130A SFC",160.0,"4x70",0.6,1.9,null,11000.0,27000.0,0,7],["CSD 90W SFC",100.0,"4x35",null,0.4,1400.0,null,4500.0,0,7],["CSD 110W SFC",125.0,"4x35",null,0.4,1400.0,null,5000.0,0,7],["CSD 130W SFC",160.0,"4x70",null,0.5,1400.0,null,6000.0,0,7],["CSDX 140 (T) SFC",200.0,"4x70",null,null,null,null,null,0,17],["CSDX 165 (T) SFC",250.0,"4x95",null,null,null,null,null,0,17],["CSDX 145A T SFC",200.0,"4x70",0.7,2.4,3600.0,11000.0,34000.0,0,9],["CSDX 175A T SFC",200.0,"4x95",0.7,2.8,3600.0,13000.0,39000.0,0,9],["CSDX 200A T SFC",250.0,"4x95",0.7,3.4,3600.0,15000.0,47000.0,0,9],["CSDX 145W T SFC",160.0,"4x70",null,1.0,5000.0,null,13000.0,0,9],["CSDX 175W T SFC",200.0,"4x95",null,1.2,5000.0,null,14000.0,0,9],["CSDX 200W T SFC",250.0,"4x95",null,1.4,5000.0,null,15000.0,0,9],["CSDX 145A SFC",160.0,"4x70",0.7,1.9,null,11000.0,27000.0,0,9],["CSDX 175A SFC",200.0,"4x95",0.7,2.2,null,13000.0,32000.0,0,9],["CSDX 200 A SFC",250.0,"4x95",0.7,2.7,null,15000.0,40000.0,0,9],["CSDX 145W SFC",160.0,"4x70",null,0.5,1400.0,null,6000.0,0,9],["CSDX 175W SFC",200.0,"4x95",null,0.6,1400.0,null,7000.0,0,9],["CSDX 200 W SFC",250.0,"4x95",null,0.7,1400.0,null,8000.0,0,9],["DSD145A SFC",200.0,"4x95",1.4,2.0,null,11000.0,28000.0,0,10],["DSD145A T SFC",200.0,"4x95",1.4,2.2,null,11000.0,32000.0,0,10],["DSD175A SFC",250.0,"4x95",1.4,2.2,null,13000.0,32000.0,0,10],["DSD175A T SFC",250.0,"4x95",1.4,2.6,null,13000.0,37000.0,0,10],["DSD205A SFC",250.0,"4x120",1.4,2.8,null,17000.0,40000.0,0,10],["DSD205A T SFC",315.0,"4x70 double",1.4,3.2,null,17000.0,46000.0,0,10],["DSD240A SFC",250.0,"4x120",1.4,3.2,null,20000.0,45000.0,0,10],["DSD240A T SFC",315.0,"4x70 double",1.4,3.6,null,20000.0,52000.0,0,10],["DSD145W SFC",200.0,"4x70",null,0.4,2000.0,null,7000.0,0,10],["DSD145W T SFC",200.0,"4x95",null,0.8,4500.0,null,11000.0,0,10],["DSD175W SFC",200.0,"4x95",null,0.5,2000.0,null,7000.0,0,10],["DSD175W T SFC",250.0,"4x95",null,0.8,4500.0,null,12000.0,0,10],["DSD205W SFC",250.0,"4x120",null,0.6,2000.0,null,9000.0,0,10],["DSD205W T SFC",250.0,"4x70 double",null,1.1,4500.0,null,15000.0,0,10],["DSD240W SFC",250.0,"4x120",null,0.7,2000.0,null,10000.0,0,10],["DSD240W T SFC",250.0,"4x70 double",null,1.2,4500.0,null,17000.0,0,10],["DSDX 245 A SFC",315.0,"4x70 double",1.45,3.5,null,22000.0,50000.0,0,18],["DSDX 305 A SFC",400.0,"4x95 double",1.45,4.2,null,22000.0,60000.0,0,18],["DSDX 245 W SFC",315.0,"4x70 double",null,0.8,5000.0,null,11000.0,0,18],["DSDX 305 W SFC",400.0,"4x95 double",null,0.9,5000.0,null,13000.0,0,18],["ESD 375 A SFC",500.0,"4x150 double",1.92,4.6,null,30000.0,65000.0,0,19],["ESD 445 A SFC",500.0,"4x150 double",1.92,5.6,null,34000.0,80000.0,0,19],["ESD 375 W SFC",500.0,"4x150 double",null,1.1,5000.0,null,15000.0,0,19],["ESD 445 W SFC",500.0,"4x150 double",null,1.2,5000.0,null,18000.0,0,19],["FSD 475 A SFC",630.0,"4x185 double",1.98,6.5,null,35000.0,null,0,20],["FSD 575 A SFC",800.0,"4x120 triple",1.98,7.5,null,40000.0,null,0,20],["FSD 475 W SFC",630.0,"4x150 double",null,1.5,5000.0,null,20000.0,0,20],["FSD 575 W SFC",630.0,"4x120 triple",null,1.7,5000.0,null,24000.0,0,20],["HSD 662 SFC",800.0,"4x150 triple",0.85,1.3,null,10000.0,18000.0,0,14],["HSD 782 SFC",1000.0,"4x150 quadruple",0.85,1.5,null,10000.0,22000.0,0,14],["HSD 842 SFC",1000.0,"4x150 quadruple",0.85,1.7,null,10000.0,24000.0,0,14],["TAH5",2.0,"3x1,5",null,0.1,235.0,null,null,1,null],["TAH7",4.0,"3x1,5",null,0.1,330.0,null,null,1,null],["TAH10",4.0,"3x1,5",null,0.1,450.0,null,null,1,null],["TBH14",16.0,"3x1,5",null,0.1,650.0,null,null,1,null],["TBH16",16.0,"3x1,5",null,0.1,3790.0,null,null,1,null],["TBH23",16.0,"3x1,5",null,0.1,570.0,null,null,1,null],["TCH27",16.0,"3x1,5",null,0.1,717.0,null,null,1,null],["TCH33",16.0,"3x1,5",null,0.1,717.0,null,null,1,null],["TCH36",16.0,"3x1,5",null,0.1,717.0,null,null,1,null],["TCH45",16.0,"3x1,5",null,0.2,1680.0,null,null,1,null],["TA5",6.0,"3x1,5",null,0.1,650.0,null,null,1,null],["TA8",6.0,"3x1,5",null,0.1,650.0,null,null,1,null],["TA11",6.0,"3x1,5",null,0.1,650.0,null,null,1,null],["TB19",10.0,"3x1,5",null,0.1,710.0,null,null,1,null],["TB26",10.0,"3x1,5",null,0.1,870.0,null,null,1,null],["TC31",16.0,"3x1,5",null,0.2,1980.0,null,null,1,null],["TC36",16.0,"3x1,5",null,0.2,1980.0,null,null,1,null],["TD52",10.0,"3x1,5",null,0.25,2080.0,null,null,1,null],["TD67",16.0,"3x1,5",null,0.25,2080.0,null,null,1,null],["TD73",16.0,"3x1,5",null,0.25,2080.0,null,null,1,null],["TD94",16.0,"3x1,5",null,0.25,2080.0,null,null,1,null],["TE102",6.0,"4x1,5",null,0.4,2530.0,null,null,1,null],["TE122",10.0,"4x1,5",null,0.4,2530.0,null,null,1,null],["TE142",10.0,"4x1,5",null,0.4,2530.0,null,null,1,null],["TF174",16.0,"4x2,5",null,0.6,5000.0,null,null,1,null],["TF230",16.0,"4x2,5",null,0.6,5000.0,null,null,1,null],["TF280",20.0,"4x2,5",null,0.8,6500.0,null,null,1,null],["TF340",20.0,"4x2,5",null,0.8,6500.0,null,null,1,null],["TG450",20.0,"4x2,5",null,0.6,5000.0,5000.0,null,1,null],["TG520",20.0,"4x2,5",null,0.8,6600.0,6600.0,null,1,null],["TG650",20.0,"4x2,5",null,0.9,7100.0,7100.0,null,1,null],["TG780",25.0,"4x4",null,0.9,8500.0,8500.0,null,1,null],["TG980",40.0,"4x6",null,1.3,12500.0,12500.0,null,1,null],["TF174 W",16.0,"4x2,5",null,null,null,null,null,1,null],["TF230 W",16.0,"4x2,5",null,null,null,null,null,1,null],["TF280 W",20.0,"4x2,5",null,null,null,null,null,1,null],["TF340 W",20.0,"4x2,5",null,null,null,null,null,1,null],["TG450 W",20.0,"4x2,5",null,null,null,null,null,1,null],["TG520 W",20.0,"4x2,5",null,null,null,null,null,1,null],["TG650 W",20.0,"4x2,5",null,null,null,null,null,1,null],["TG780 W",25.0,"4x4",null,null,null,null,null,1,null],["TG980 W",40.0,"4x6",null,null,null,null,null,1,null],["DC2.0",16.0,"3x1,5",null,null,null,null,null,2,null],["DC3.7",16.0,"3x1,5",null,null,null,null,null,2,null],["DC5.0",16.0,"3x1,5",null,null,null,null,null,2,null],["DC5.9",16.0,"3x1,5",null,null,null,null,null,2,null],["DC7.6",16.0,"3x1,5",null,null,null,null,null,2,null],["DC11.3",16.0,"3x1,5",null,null,null,null,null,2,null],["i.DC 16",16.0,"3x1,5",null,null,null,null,null,2,null],["i.DC 23",16.0,"3x1,5",null,null,null,null,null,2,null],["i.DC 34",16.0,"3x1,5",null,null,null,null,null,2,null],["i.DC 52",16.0,"3x1,5",null,null,null,null,null,2,null],["i.DC 67",16.0,"3x1,5",null,null,null,null,null,2,null],["i.DC 84",16.0,"3x1,5",null,null,null,null,null,2,null],["i.DC 115",16.0,"3x1,5",null,null,null,null,null,2,null],["i.DC 140",16.0,"3x1,5",null,null,null,null,null,2,null],["i.DC 175",16.0,"3x1,5",null,null,null,null,null,2,null],["i.DC 225",16.0,"3x1,5",null,null,null,null,null,2,null],["i.DC 275",16.0,"3x1,5",null,null,null,null,null,2,null],["i.DC 330",16.0,"3x1,5",null,null,null,null,null,2,null],["i.DC 395",16.0,"3x1,5",null,null,null,null,null,2,null],["i.DC 450",16.0,"3x1,5",null,null,null,null,null,2,null],["i.DC 610",16.0,"3x1,5",null,null,null,null,null,2,null],["i.DC 870",16.0,"3x1,5",null,null,null,null,null,2,null],["i.DC 1190",16.0,"3x1,5",null,null,null,null,null,2,null],["i.DC 1555",16.0,"3x1,5",null,null,null,null,null,2,null]],"t":["Sami AZZABI","Eliott Baligan","Steven BERANGER","Fabrice BILLIARD","Patrick BOISGROLLIER","Jeremy Bret","Didier CARROCCI","Michel Dussourd","Nicolas ERNST","Anthony Fraleu","Raphael FRANCOIS","Antony GERARD","Alexandre Goulette","Sullivan Henrick","Virgile LEVAIRE","Allan LINGIBE","Joaquim LOPES","Willy MAGAUD","Patrick MARITANO","Guillaume MEYER","Abbes NASREDDINE","Benjamin Roux","Frédéric Schaller","David SOULE","Manser Stéphane","Mihretab TESFAMARIAM","Mickael THELIER","Yannick VIGNON"]};</script>
+const CATALOGUE = {"g":["Compresseur à vis","Sécheur frigorifique","Sécheur adsorption"],"f":["SXC.2","SX.2","SK.2","ASK.3","ASD.4","BSD.3 / BSD.4","CSD.5","CSD.6","CSDX.5 IE4 & CSDX.4 IE4 > 2017-10","CSDX.6","DSD.3","DSDX.3","ESD.4","FSD.3 ( LP)","HSD.3","SM.3","BSD.4","CSDX.5","DSDX.3 (PM240-2)","ESD.4 (PM240-2)","FSD.3"],"m":[["SXC 3 & CT 4",10.0,"5x1,5",0.12,0.2,450.0,850.0,1500.0,0,0,"4x1,5 + 3x1.5",2.9,null,0.7,null,2.8],["SXC 4 & CT 4",10.0,"5x1,5",0.12,0.2,450.0,850.0,1700.0,0,0,"4x1,5 + 3x1.5",3.8,null,0.7,null,2.8],["SXC 6 & CT 8",16.0,"5x2,5",0.12,0.2,650.0,850.0,2100.0,0,0,"4x2,5 + 3x,1,5",5.2,null,0.7,null,2.8],["SXC 8 & CT 8",16.0,"5x2,5",0.12,0.25,650.0,950.0,2600.0,0,0,"4x2,5 + 3x1,5",6.5,null,0.7,null,2.8],["SX 3",10.0,"4x1.5",0.125,0.2,null,1000.0,1000.0,0,1,null,3.4,null,0.7,null,null],["SX 3 T",10.0,"4x1.5",0.125,0.2,450.0,1000.0,1500.0,0,1,null,3.4,null,0.7,null,2.6],["SX 4",10.0,"4x1,5",0.125,0.2,null,1000.0,1200.0,0,1,null,4.4,null,0.7,null,null],["SX 4 T",10.0,"4x1,5",0.125,0.2,450.0,1000.0,1700.0,0,1,null,4.4,null,0.7,null,2.6],["SX 6",16.0,"4x2,5",0.125,0.2,null,1000.0,1500.0,0,1,null,6.0,null,0.7,null,null],["SX 6 T",16.0,"4x2,5",0.125,0.2,650.0,1000.0,2100.0,0,1,null,6.0,null,0.7,null,2.6],["SX 8",16.0,"4x2,5",0.125,0.2,null,1300.0,2000.0,0,1,null,7.4,null,0.7,null,null],["SX 8 T",16.0,"4x2,5",0.125,0.2,650.0,1300.0,2600.0,0,1,null,7.4,null,0.7,null,2.6],["SM10",16.0,"4x2,5",0.25,0.2,null,2100.0,2500.0,0,1,null,8.0,null,0.7,null,null],["SM10T",20.0,"4x2,5",0.25,0.25,570.0,2100.0,3200.0,0,1,null,8.0,null,0.7,null,4.3],["SM13",20.0,"4x2,5",0.25,0.25,null,2100.0,2500.0,0,1,null,11.0,null,0.7,null,null],["SM13T",25.0,"4x4",0.25,0.3,570.0,2100.0,3700.0,0,1,null,11.0,null,0.7,null,4.3],["SM16",25.0,"4x4",0.25,0.3,null,2100.0,2500.0,0,1,null,14.0,null,0.7,null,null],["SM16T",32.0,"4x6",0.25,0.35,570.0,2100.0,4400.0,0,1,null,14.0,null,0.7,null,4.3],["SK 22",32.0,"4x6",0.27,0.35,null,2500.0,4500.0,0,2,null,16.0,null,0.7,null,null],["SK 22 T",32.0,"4x6",0.27,0.45,570.0,2500.0,5500.0,0,2,null,16.0,null,0.7,null,5.2],["SK 25",40.0,"4x6",0.27,0.4,null,3000.0,5500.0,0,2,null,21.0,null,0.7,null,null],["SK 25 T",40.0,"4x6",0.27,0.5,570.0,3000.0,6500.0,0,2,null,21.0,null,0.7,null,5.2],["ASK 28",40.0,"4x10",0.33,0.5,null,4000.0,6000.0,0,3,null,20.0,1.6,1.1,null,null],["ASK 28 T",40.0,"4x10",0.33,0.6,1300.0,4000.0,8000.0,0,3,null,20.0,1.6,1.1,null,6.3],["ASK 34",50.0,"4x10",0.33,0.5,null,4000.0,7500.0,0,3,null,24.0,1.6,1.1,null,null],["ASK 34 T",50.0,"4x10",0.33,0.7,1300.0,5000.0,9500.0,0,3,null,24.0,1.6,1.1,null,6.3],["ASK 40",50.0,"4x10",0.33,0.6,null,5000.0,9000.0,0,3,null,28.0,1.5,1.1,null,null],["ASK 40 T",63.0,"4x16",0.33,0.8,1300.0,5000.0,11000.0,0,3,null,28.0,1.5,1.1,null,6.3],["ASD 35",40.0,"4x10",0.36,0.5,null,3800.0,7000.0,0,4,null,21.0,1.6,1.1,null,null],["ASD 35 T",50.0,"4x10",0.36,0.6,1640.0,3800.0,9000.0,0,4,null,21.0,1.6,1.1,null,3.7],["ASD 40",50.0,"4x10",0.36,0.6,null,3800.0,8000.0,0,4,null,26.0,1.6,1.1,null,null],["ASD 40 LP",50.0,"4x10",0.36,0.6,null,3800.0,8000.0,0,4,null,25.0,1.6,1.1,null,null],["ASD 40 T",50.0,"4x10",0.36,0.7,1640.0,3800.0,10000.0,0,4,null,26.0,1.6,1.1,null,3.7],["ASD 50",63.0,"4x16",0.36,0.7,null,4500.0,10000.0,0,4,null,30.0,1.6,1.1,null,null],["ASD 50 T",63.0,"4x16",0.36,0.8,1640.0,4500.0,12000.0,0,4,null,30.0,1.6,1.1,null,3.7],["ASD 60",80.0,"4x25",0.36,0.8,null,5400.0,12000.0,0,4,null,38.0,1.8,1.1,null,null],["ASD60 T",80.0,"4x25",0.36,0.9,1640.0,5400.0,14000.0,0,4,null,38.0,1.8,1.1,null,3.7],["BSD 65 A",80.0,"4x25",0.49,0.8,null,6500.0,11000.0,0,5,null,40.0,2.2,1.1,null,null],["BSD 65 W",80.0,"4x25",null,0.2,null,null,1700.0,0,5,null,40.0,null,1.8,null,null],["BSD 65 T A",80.0,"4x25",0.49,0.9,2000.0,6500.0,13000.0,0,5,null,40.0,2.2,1.1,null,5.5],["BSD 65 T W",80.0,"4x25",null,0.3,null,null,3700.0,0,5,null,40.0,null,1.8,null,5.5],["BSD 75 A",100.0,"4x35",0.49,1.0,null,8000.0,14000.0,0,5,null,48.0,2.3,1.1,null,null],["BSD 75 W",100.0,"4x35",null,0.2,null,null,2100.0,0,5,null,48.0,null,1.8,null,null],["BSD 75 T A",100.0,"4x35",0.49,1.1,2000.0,8000.0,16000.0,0,5,null,48.0,2.3,1.1,null,5.5],["BSD 75 T W",100.0,"4x35",null,0.3,2000.0,null,4100.0,0,5,null,48.0,null,1.8,null,5.5],["BSD 83 A",100.0,"4x35",0.49,1.2,null,8000.0,17000.0,0,5,null,56.0,2.3,1.1,null,null],["BSD 83 W",100.0,"4x35",null,0.2,null,null,2500.0,0,5,null,56.0,null,1.8,null,null],["BSD 83 T A",100.0,"4x35",0.49,1.4,2000.0,8000.0,20000.0,0,5,null,56.0,2.3,1.1,null,5.5],["BSD 83 T W",100.0,"4x35",null,0.4,2000.0,null,5500.0,0,5,null,56.0,null,1.8,null,5.5],["CSD 85 A",100.0,"4x35",0.6,1.2,null,9700.0,17000.0,0,6,null,null,null,null,null,null],["CSD 85 W",100.0,"4x35",null,0.2,1400.0,null,2500.0,0,6,null,null,null,null,null,null],["CSD 85 A LP",100.0,"4x35",0.6,null,null,null,null,0,6,null,null,null,null,null,null],["CSD 85 W LP",100.0,"4x35",null,null,null,null,null,0,6,null,null,null,null,null,null],["CSD 85 T A",100.0,"4x35",0.6,1.4,null,8000.0,20000.0,0,6,null,null,null,null,null,null],["CSD 85 T W",100.0,"4x35",null,0.6,3500.0,null,7000.0,0,6,null,null,null,null,null,null],["CSD 105 A",125.0,"4x50",0.6,1.4,null,9400.0,20000.0,0,6,null,null,null,null,null,null],["CSD 105 W",125.0,"4x50",null,0.2,1400.0,null,3000.0,0,6,null,null,null,null,null,null],["CSD 105 A LP",125.0,"4x50",0.6,null,null,null,null,0,6,null,null,null,null,null,null],["CSD 105 W LP",125.0,"4x50",null,null,null,null,null,0,6,null,null,null,null,null,null],["CSD 105 T A",125.0,"4x50",0.6,1.6,null,8000.0,24000.0,0,6,null,null,null,null,null,null],["CSD 105 T W",125.0,"4x50",null,0.6,3500.0,null,7000.0,0,6,null,null,null,null,null,null],["CSD 125 A",160.0,"4x70",0.6,1.8,null,10700.0,25000.0,0,6,null,null,null,null,null,null],["CSD 125 W",160.0,"4x70",null,0.3,1400.0,null,4000.0,0,6,null,null,null,null,null,null],["CSD 125 T A",160.0,"4x70",0.6,2.0,null,9300.0,29000.0,0,6,null,null,null,null,null,null],["CSD 125 T W",160.0,"4x70",null,0.6,5500.0,null,7000.0,0,6,null,null,null,null,null,null],["CSD 90 A",100.0,"4x35",0.6,1.2,null,8000.0,17000.0,0,7,null,57.0,4.0,1.1,null,null],["CSD 90 W",100.0,"4x35",null,0.2,1400.0,null,2500.0,0,7,null,57.0,null,1.8,null,null],["CSD 90 T A",125.0,"4x50",0.6,1.4,1800.0,8000.0,20000.0,0,7,null,57.0,4.0,1.1,null,6.3],["CSD 90 T W",125.0,"4x50",null,0.6,1800.0,3200.0,7000.0,0,7,null,57.0,null,1.8,null,6.3],["CSD 110 A",125.0,"4x50",0.6,1.4,null,9500.0,20000.0,0,7,null,67.0,4.0,1.1,null,null],["CSD 110 W",125.0,"4x50",null,0.2,1400.0,null,3000.0,0,7,null,67.0,null,1.8,null,null],["CSD 110 T A",125.0,"4x50",0.6,1.6,1800.0,9500.0,24000.0,0,7,null,67.0,4.0,1.1,null,6.3],["CSD 110 T W",125.0,"4x50",null,0.6,3200.0,null,7000.0,0,7,null,67.0,null,1.8,null,6.3],["CSD 130 A",160.0,"4x70",0.6,1.8,null,11000.0,25000.0,0,7,null,81.0,4.0,1.1,null,null],["CSD 130 W",160.0,"4x70",null,0.3,1400.0,null,4000.0,0,7,null,81.0,null,1.8,null,null],["CSD 130 T A",160.0,"4x70",0.6,2.0,1800.0,11000.0,29000.0,0,7,null,81.0,4.0,1.1,null,6.3],["CSD 130 T W",160.0,"4x70",null,0.5,3200.0,null,7000.0,0,7,null,81.0,null,1.8,null,6.3],["CSDX 140 A IE4 > 2017-10",160.0,"4x70",1.0,1.8,null,11000.0,25000.0,0,8,null,null,null,null,null,null],["CSDX 165 A IE4 > 2017-10",200.0,"4x95",1.0,2.2,null,13000.0,30000.0,0,8,null,null,null,null,null,null],["CSDX 140 W IE4 > 2017-10",160.0,"4x70",null,0.3,1400.0,null,4000.0,0,8,null,null,null,null,null,null],["CSDX 165 W IE4 > 2017-10",200.0,"4x95",null,0.3,1400.0,null,4700.0,0,8,null,null,null,null,null,null],["CSDX 140 T",160.0,"4x70",1.0,2.3,null,9600.0,32000.0,0,8,null,null,null,null,null,null],["CSDX 165 T A IE4 > 2017-10",200.0,"4x95",1.0,2.7,null,11600.0,37000.0,0,8,null,null,null,null,null,null],["CSDX 140 T W IE4 > 2017-10",160.0,"4x70",null,0.8,5700.0,null,11000.0,0,8,null,null,null,null,null,null],["CSDX 165 T W",200.0,"4x95",null,0.8,5700.0,null,12000.0,0,8,null,null,null,null,null,null],["CSDX 145 A",160.0,"4x70",0.7,1.8,null,11000.0,25000.0,0,9,null,93.0,6.0,1.1,null,null],["CSDX 145 W",160.0,"4x70",null,0.3,1400.0,null,4000.0,0,9,null,93.0,null,1.8,null,null],["CSDX 145 T A",200.0,"4x95",0.7,2.3,3600.0,11000.0,32000.0,0,9,null,93.0,6.0,1.1,null,7.0],["CSDX 145 T W",200.0,"4x95",null,0.8,5000.0,null,11000.0,0,9,null,93.0,null,1.8,null,7.0],["CSDX 175 A",200.0,"4x95",0.7,2.2,null,13000.0,30000.0,0,9,null,111.0,6.0,1.1,null,null],["CSDX 175 W",200.0,"4x95",null,0.3,1400.0,null,4700.0,0,9,null,111.0,null,1.8,null,null],["CSDX 175 T A",200.0,"4x95",0.7,2.7,5000.0,13000.0,37000.0,0,9,null,111.0,6.0,1.1,null,7.0],["CSDX 175 T W",200.0,"4x95",null,0.8,3600.0,1400.0,12000.0,0,9,null,111.0,null,1.8,null,7.0],["DSD 145 A DSD 145 A LP","160\n160","4x70 4x70",1.4,1.8,null,11000.0,26000.0,0,10,null,null,null,null,null,null],["DSD 175 A",200.0,"4x95",1.4,2.1,null,13000.0,30000.0,0,10,null,109.0,null,1.7,2.0,null],["DSD 205 A",224.0,"4x120",1.4,2.7,null,17000.0,38000.0,0,10,null,137.0,null,1.7,3.3,null],["DSD 240 A",315.0,"4x150",1.4,3.2,null,20000.0,45000.0,0,10,null,162.0,null,2.7,3.3,null],["DSD 145 W",160.0,"4x70",null,0.3,2000.0,null,5000.0,0,10,null,93.0,null,1.7,1.1,null],["DSD 145 W LP",160.0,"4x70",null,0.3,2000.0,null,5000.0,0,10,null,74.0,null,1.7,1.1,null],["DSD 175 W",200.0,"4x95",null,0.3,2000.0,null,5000.0,0,10,null,109.0,null,1.7,1.1,null],["DSD 205 W",224.0,"4x120",null,0.4,2000.0,null,6000.0,0,10,null,137.0,null,1.7,1.1,null],["DSD 240 W",315.0,"4x150",null,0.5,2000.0,null,7000.0,0,10,null,162.0,null,2.7,1.1,null],["DSD 145 T A",160.0,"4x70",1.4,2.3,4500.0,11000.0,30000.0,0,10,null,93.0,null,1.7,2.0,null],["DSD 175 T A",200.0,"4x95",1.4,2.6,4500.0,13000.0,35000.0,0,10,null,109.0,null,1.7,2.0,null],["DSD 205 T A",250.0,"4x120",1.4,3.2,4500.0,17000.0,44000.0,0,10,null,137.0,null,1.7,3.3,null],["DSD 240 T A",315.0,"4x185",1.4,3.7,4500.0,20000.0,52000.0,0,10,null,162.0,null,2.7,3.3,null],["DSD 145 T W",160.0,"4x70",null,0.6,4500.0,9000.0,9000.0,0,10,null,93.0,null,1.7,1.1,null],["DSD 175 T W",200.0,"4x95",null,0.7,4500.0,10000.0,10000.0,0,10,null,109.0,null,1.7,1.1,null],["DSD 205 T W",224.0,"4x120",null,0.8,4500.0,12000.0,12000.0,0,10,null,137.0,null,1.7,1.1,null],["DSD 240 T W",315.0,"4x150",null,1.0,4500.0,14000.0,14000.0,0,10,null,162.0,null,2.7,1.1,null],["DSDX 175 A LP",200.0,"4x95",1.4,2.1,null,13000.0,30000.0,0,11,null,null,null,null,null,null],["DSDX 175 W LP",200.0,"4x95",null,0.3,null,2000.0,5000.0,0,11,null,null,null,null,null,null],["DSDX 245 A",315.0,"4x70 double",1.44,3.2,null,22000.0,45000.0,0,11,null,172.0,null,2.7,2.2,null],["DSDX 305 A",315.0,"4x95 double",1.44,4.0,null,22000.0,55000.0,0,11,null,205.0,null,2.7,2.2,null],["DSDX 245 W",315.0,"4x70 double",null,0.5,null,5000.0,7000.0,0,11,null,172.0,null,2.7,1.3,null],["DSDX 305 W",315.0,"4x70 double",null,0.6,null,5000.0,7000.0,0,11,null,205.0,null,2.7,1.3,null],["ESD 375 A ESD.4",400.0,"4x120 double",1.92,4.2,null,30000.0,60000.0,0,12,null,255.0,null,2.7,5.0,null],["ESD 445 A ESD.4",500.0,"4x150 double",1.92,5.2,null,34000.0,750000.0,0,12,null,325.0,null,2.7,5.0,null],["ESD 375 W ESD.4",400.0,"4x120 double",null,0.7,null,5000.0,100000.0,0,12,null,255.0,null,2.7,1.3,null],["ESD 445 W ESD.4",500.0,"4x150 double",null,0.8,null,5000.0,120000.0,0,12,null,325.0,null,2.7,1.3,null],["ESD 245 A LP ESD.4",315.0,"4x150",1.92,3.2,null,22000.0,45000.0,0,12,null,null,null,null,null,null],["ESD 305 A LP ESD.4",400.0,"4x95 double",1.92,3.9,null,26000.0,55000.0,0,12,null,null,null,null,null,null],["ESD 375 A LP ESD.4",400.0,"4x95 double",1.92,4.2,null,30000.0,60000.0,0,12,null,223.0,null,2.7,5.0,null],["ESD 245 W LP",315.0,"4x150",null,0.5,5000.0,null,6500.0,0,12,null,null,null,null,null,null],["ESD 305 W LP",315.0,"4x95 double",null,0.6,5000.0,null,8500.0,0,12,null,null,null,null,null,null],["ESD 375 W LP ESD.4",400.0,"4x95 double",null,0.7,5000.0,null,10000.0,0,12,null,223.0,null,2.7,1.1,null],["FSD 475 A",500.0,"4x150 double",1.98,6.0,null,35000.0,null,0,13,null,305.0,null,2.7,7.7,null],["FSD 575 A",630.0,"4x120 triple",1.98,7.0,null,40000.0,null,0,13,null,395.0,null,2.7,7.7,null],["FSD 475 W",500.0,"4x150 double",null,1.0,null,5000.0,13000.0,0,13,null,305.0,null,2.7,1.3,null],["FSD 575 W",630.0,"4x120 triple",null,1.2,null,5000.0,16000.0,0,13,null,395.0,null,2.7,1.3,null],["HSD 662 W",800.0,"4x150 triple",null,1.3,null,10000.0,18000.0,0,14,null,null,null,null,null,null],["HSD 722 W",800.0,"4x185 triple",null,1.4,null,10000.0,20000.0,0,14,null,null,null,null,null,null],["HSD 782 W",1000.0,"4x150 quadruple",null,1.5,null,10000.0,22000.0,0,14,null,null,null,null,null,null],["HSD 842 W",1000.0,"4x150 quadruple",null,1.7,null,10000.0,24000.0,0,14,null,null,null,null,null,null],["SM 13 SFC",32.0,"4x10",0.25,0.25,null,2100.0,3300.0,0,15,null,null,null,null,null,null],["SM 13 T SFC",32.0,"4x10",0.25,0.3,700.0,2100.0,4000.0,0,15,null,null,null,null,null,4.3],["SK 22 SFC",35.0,"4x10",0.27,null,null,null,null,0,2,null,null,null,1.1,null,null],["SK 22 T SFC",50.0,"4x10",0.27,null,null,null,null,0,2,null,null,null,1.1,null,5.2],["SK 25 SFC",50.0,"4x10",0.27,null,null,null,null,0,2,null,null,null,1.1,null,null],["SK 25 T SFC",50.0,"4x10",0.27,null,null,null,null,0,2,null,null,null,1.1,null,5.2],["ASK 34 T SFC",63.0,"4x16",0.33,0.7,2000.0,4000.0,10000.0,0,3,null,null,1.6,1.4,null,6.3],["ASK 40 T SFC",80.0,"4x25",0.33,0.8,2000.0,5000.0,12000.0,0,3,null,null,1.5,1.4,null,6.3],["ASK 34 SFC",63.0,"4x16",0.33,0.6,null,4000.0,8000.0,0,3,null,null,1.6,1.4,null,null],["ASK 40 SFC",80.0,"4x25",0.33,0.4,null,5000.0,10000.0,0,3,null,null,1.5,1.4,null,null],["ASD 35 SFC",63.0,"4x16",0.36,0.6,null,4500.0,8000.0,0,4,null,null,1.6,2.5,null,null],["ASD 40 SFC",80.0,"4x16",0.36,0.7,null,4500.0,9000.0,0,4,null,null,1.6,2.5,null,null],["ASD 50 SFC",80.0,"4x16",0.36,0.8,null,4500.0,11000.0,0,4,null,null,1.6,2.5,null,null],["ASD 60 SFC",100.0,"4x25",0.36,0.9,null,5400.0,13000.0,0,4,null,null,1.8,2.5,null,null],["ASD 35 (T) SFC",63.0,"4x16",0.36,0.7,2000.0,4500.0,10000.0,0,4,null,null,1.6,2.5,null,3.7],["ASD 40 (T) SFC",80.0,"4x16",0.36,0.8,2000.0,4500.0,11000.0,0,4,null,null,1.6,2.5,null,3.7],["ASD 50 (T) SFC",80.0,"4x16",0.36,0.9,2000.0,4500.0,13000.0,0,4,null,null,1.6,2.5,null,3.7],["ASD 60 (T) SFC",100.0,"4x25",0.36,1.0,2000.0,5400.0,15000.0,0,4,null,null,1.8,2.5,null,3.7],["BSD 75 SFC",100.0,"4x35",0.49,1.2,null,7000.0,17000.0,0,16,null,null,2.3,2.5,null,null],["BSD 75 T SFC",100.0,"4x35",0.49,1.2,3000.0,7000.0,17000.0,0,16,null,null,2.3,2.5,null,5.5],["BSD 75 SFC W",100.0,"4x35",null,0.4,null,null,2500.0,0,16,null,null,null,2.5,null,null],["BSD 75 T SFC W",100.0,"4x35",null,0.4,3000.0,null,4100.0,0,16,null,null,null,2.5,null,5.5],["CSD 85 (T) SFC",125.0,"4x35",0.6,null,null,null,null,0,6,null,null,null,null,null,null],["CSD 105 (T) SFC",160.0,"4x50",0.6,null,null,null,null,0,6,null,null,null,null,null,null],["CSD 125 (T) SFC",160.0,"4x70",0.6,null,null,null,null,0,6,null,null,null,null,null,null],["CSD 90A T SFC",125.0,"4x35",0.6,1.5,3200.0,8000.0,22000.0,0,7,null,null,6.0,2.6,null,6.0],["CSD 110A T SFC",125.0,"4x50",0.6,1.8,3200.0,9500.0,26000.0,0,7,null,null,6.0,2.6,null,6.0],["CSD 130A T SFC",160.0,"4x70",0.6,2.5,3200.0,11000.0,31000.0,0,7,null,null,6.0,2.6,null,6.0],["CSD 90W T SFC",125.0,"4x35",null,0.6,3200.0,1400.0,7500.0,0,7,null,null,null,2.6,null,6.0],["CSD 110W T SFC",125.0,"4x50",null,0.7,3200.0,1400.0,9000.0,0,7,null,null,null,2.6,null,6.0],["CSD 130W T SFC",160.0,"4x70",null,0.7,3200.0,1400.0,10000.0,0,7,null,null,null,2.6,null,6.0],["CSD 90A SFC",100.0,"4x35",0.6,1.3,null,8000.0,19000.0,0,7,null,null,6.0,2.6,null,null],["CSD 110A SFC",125.0,"4x50",0.6,1.5,null,9500.0,22000.0,0,7,null,null,6.0,2.6,null,null],["CSD 130A SFC",160.0,"4x70",0.6,1.9,null,11000.0,27000.0,0,7,null,null,6.0,2.6,null,null],["CSD 90W SFC",100.0,"4x35",null,0.4,1400.0,null,4500.0,0,7,null,null,null,2.6,null,null],["CSD 110W SFC",125.0,"4x35",null,0.4,1400.0,null,5000.0,0,7,null,null,null,2.6,null,null],["CSD 130W SFC",160.0,"4x70",null,0.5,1400.0,null,6000.0,0,7,null,null,null,2.6,null,null],["CSDX 140 (T) SFC",200.0,"4x70",null,null,null,null,null,0,17,null,null,null,null,null,null],["CSDX 165 (T) SFC",250.0,"4x95",null,null,null,null,null,0,17,null,null,null,null,null,null],["CSDX 145A T SFC",200.0,"4x70",0.7,2.4,3600.0,11000.0,34000.0,0,9,null,null,6.0,3.2,null,7.0],["CSDX 175A T SFC",200.0,"4x95",0.7,2.8,3600.0,13000.0,39000.0,0,9,null,null,6.0,3.2,null,7.0],["CSDX 200A T SFC",250.0,"4x95",0.7,3.4,3600.0,15000.0,47000.0,0,9,null,null,null,null,null,null],["CSDX 145W T SFC",160.0,"4x70",null,1.0,5000.0,null,13000.0,0,9,null,null,null,3.2,null,7.0],["CSDX 175W T SFC",200.0,"4x95",null,1.2,5000.0,null,14000.0,0,9,null,null,null,3.2,null,7.0],["CSDX 200W T SFC",250.0,"4x95",null,1.4,5000.0,null,15000.0,0,9,null,null,null,null,null,null],["CSDX 145A SFC",160.0,"4x70",0.7,1.9,null,11000.0,27000.0,0,9,null,null,6.0,3.2,null,null],["CSDX 175A SFC",200.0,"4x95",0.7,2.2,null,13000.0,32000.0,0,9,null,null,6.0,3.2,null,null],["CSDX 200 A SFC",250.0,"4x95",0.7,2.7,null,15000.0,40000.0,0,9,null,null,6.0,3.2,null,null],["CSDX 145W SFC",160.0,"4x70",null,0.5,1400.0,null,6000.0,0,9,null,null,null,3.2,null,null],["CSDX 175W SFC",200.0,"4x95",null,0.6,1400.0,null,7000.0,0,9,null,null,null,3.2,null,null],["CSDX 200 W SFC",250.0,"4x95",null,0.7,1400.0,null,8000.0,0,9,null,null,null,3.2,null,null],["DSD145A SFC",200.0,"4x95",1.4,2.0,null,11000.0,28000.0,0,10,null,null,11.0,4.7,null,null],["DSD145A T SFC",200.0,"4x95",1.4,2.2,null,11000.0,32000.0,0,10,null,null,11.0,4.7,2.0,null],["DSD175A SFC",250.0,"4x95",1.4,2.2,null,13000.0,32000.0,0,10,null,null,11.0,null,null,null],["DSD175A T SFC",250.0,"4x95",1.4,2.6,null,13000.0,37000.0,0,10,null,null,11.0,null,2.0,null],["DSD205A SFC",250.0,"4x120",1.4,2.8,null,17000.0,40000.0,0,10,null,null,11.0,null,null,null],["DSD205A T SFC",315.0,"4x70 double",1.4,3.2,null,17000.0,46000.0,0,10,null,null,11.0,null,3.3,null],["DSD240A SFC",250.0,"4x120",1.4,3.2,null,20000.0,45000.0,0,10,null,null,11.0,null,null,null],["DSD240A T SFC",315.0,"4x70 double",1.4,3.6,null,20000.0,52000.0,0,10,null,null,11.0,null,3.3,null],["DSD145W SFC",200.0,"4x70",null,0.4,2000.0,null,7000.0,0,10,null,null,null,4.7,null,null],["DSD145W T SFC",200.0,"4x95",null,0.8,4500.0,null,11000.0,0,10,null,null,null,4.7,1.1,null],["DSD175W SFC",200.0,"4x95",null,0.5,2000.0,null,7000.0,0,10,null,null,null,null,null,null],["DSD175W T SFC",250.0,"4x95",null,0.8,4500.0,null,12000.0,0,10,null,null,null,null,1.1,null],["DSD205W SFC",250.0,"4x120",null,0.6,2000.0,null,9000.0,0,10,null,null,null,null,null,null],["DSD205W T SFC",250.0,"4x70 double",null,1.1,4500.0,null,15000.0,0,10,null,null,null,null,1.1,null],["DSD240W SFC",250.0,"4x120",null,0.7,2000.0,null,10000.0,0,10,null,null,null,null,null,null],["DSD240W T SFC",250.0,"4x70 double",null,1.2,4500.0,null,17000.0,0,10,null,null,null,null,1.1,null],["DSDX 245 A SFC",315.0,"4x70 double",1.45,3.5,null,22000.0,50000.0,0,18,null,null,null,4.7,2.2,null],["DSDX 305 A SFC",400.0,"4x95 double",1.45,4.2,null,22000.0,60000.0,0,18,null,null,null,null,2.2,null],["DSDX 245 W SFC",315.0,"4x70 double",null,0.8,5000.0,null,11000.0,0,18,null,null,null,4.7,1.3,null],["DSDX 305 W SFC",400.0,"4x95 double",null,0.9,5000.0,null,13000.0,0,18,null,null,null,null,1.3,null],["ESD 375 A SFC",500.0,"4x150 double",1.92,4.6,null,30000.0,65000.0,0,19,null,null,27.0,4.7,5.0,null],["ESD 445 A SFC",500.0,"4x150 double",1.92,5.6,null,34000.0,80000.0,0,19,null,null,27.0,null,5.0,null],["ESD 375 W SFC",500.0,"4x150 double",null,1.1,5000.0,null,15000.0,0,19,null,null,null,4.7,1.1,null],["ESD 445 W SFC",500.0,"4x150 double",null,1.2,5000.0,null,18000.0,0,19,null,null,null,null,1.1,null],["FSD 475 A SFC",630.0,"4x185 double",1.98,6.5,null,35000.0,null,0,20,null,null,38.0,5.7,5.3,null],["FSD 575 A SFC",800.0,"4x120 triple",1.98,7.5,null,40000.0,null,0,20,null,null,38.0,null,5.3,null],["FSD 475 W SFC",630.0,"4x150 double",null,1.5,5000.0,null,20000.0,0,20,null,null,null,5.7,1.1,null],["FSD 575 W SFC",630.0,"4x120 triple",null,1.7,5000.0,null,24000.0,0,20,null,null,null,null,1.1,null],["HSD 662 SFC",800.0,"4x150 triple",0.85,1.3,null,10000.0,18000.0,0,14,null,null,null,null,null,null],["HSD 782 SFC",1000.0,"4x150 quadruple",0.85,1.5,null,10000.0,22000.0,0,14,null,null,null,null,null,null],["HSD 842 SFC",1000.0,"4x150 quadruple",0.85,1.7,null,10000.0,24000.0,0,14,null,null,null,null,null,null],["TAH5",2.0,"3x1,5",null,0.1,235.0,null,null,1,null,null,null,null,null,null,null],["TAH7",4.0,"3x1,5",null,0.1,330.0,null,null,1,null,null,null,null,null,null,null],["TAH10",4.0,"3x1,5",null,0.1,450.0,null,null,1,null,null,null,null,null,null,null],["TBH14",16.0,"3x1,5",null,0.1,650.0,null,null,1,null,null,null,null,null,null,null],["TBH16",16.0,"3x1,5",null,0.1,3790.0,null,null,1,null,null,null,null,null,null,null],["TBH23",16.0,"3x1,5",null,0.1,570.0,null,null,1,null,null,null,null,null,null,null],["TCH27",16.0,"3x1,5",null,0.1,717.0,null,null,1,null,null,null,null,null,null,null],["TCH33",16.0,"3x1,5",null,0.1,717.0,null,null,1,null,null,null,null,null,null,null],["TCH36",16.0,"3x1,5",null,0.1,717.0,null,null,1,null,null,null,null,null,null,null],["TCH45",16.0,"3x1,5",null,0.2,1680.0,null,null,1,null,null,null,null,null,null,null],["TA5",6.0,"3x1,5",null,0.1,650.0,null,null,1,null,null,null,null,null,null,null],["TA8",6.0,"3x1,5",null,0.1,650.0,null,null,1,null,null,null,null,null,null,null],["TA11",6.0,"3x1,5",null,0.1,650.0,null,null,1,null,null,null,null,null,null,null],["TB19",10.0,"3x1,5",null,0.1,710.0,null,null,1,null,null,null,null,null,null,null],["TB26",10.0,"3x1,5",null,0.1,870.0,null,null,1,null,null,null,null,null,null,null],["TC31",16.0,"3x1,5",null,0.2,1980.0,null,null,1,null,null,null,null,null,null,null],["TC36",16.0,"3x1,5",null,0.2,1980.0,null,null,1,null,null,null,null,null,null,null],["TD52",10.0,"3x1,5",null,0.25,2080.0,null,null,1,null,null,null,null,null,null,null],["TD67",16.0,"3x1,5",null,0.25,2080.0,null,null,1,null,null,null,null,null,null,null],["TD73",16.0,"3x1,5",null,0.25,2080.0,null,null,1,null,null,null,null,null,null,null],["TD94",16.0,"3x1,5",null,0.25,2080.0,null,null,1,null,null,null,null,null,null,null],["TE102",6.0,"4x1,5",null,0.4,2530.0,null,null,1,null,null,null,null,null,null,null],["TE122",10.0,"4x1,5",null,0.4,2530.0,null,null,1,null,null,null,null,null,null,null],["TE142",10.0,"4x1,5",null,0.4,2530.0,null,null,1,null,null,null,null,null,null,null],["TF174",16.0,"4x2,5",null,0.6,5000.0,null,null,1,null,null,null,null,null,null,null],["TF230",16.0,"4x2,5",null,0.6,5000.0,null,null,1,null,null,null,null,null,null,null],["TF280",20.0,"4x2,5",null,0.8,6500.0,null,null,1,null,null,null,null,null,null,null],["TF340",20.0,"4x2,5",null,0.8,6500.0,null,null,1,null,null,null,null,null,null,null],["TG450",20.0,"4x2,5",null,0.6,5000.0,5000.0,null,1,null,null,null,null,null,null,null],["TG520",20.0,"4x2,5",null,0.8,6600.0,6600.0,null,1,null,null,null,null,null,null,null],["TG650",20.0,"4x2,5",null,0.9,7100.0,7100.0,null,1,null,null,null,null,null,null,null],["TG780",25.0,"4x4",null,0.9,8500.0,8500.0,null,1,null,null,null,null,null,null,null],["TG980",40.0,"4x6",null,1.3,12500.0,12500.0,null,1,null,null,null,null,null,null,null],["TF174 W",16.0,"4x2,5",null,null,null,null,null,1,null,null,null,null,null,null,null],["TF230 W",16.0,"4x2,5",null,null,null,null,null,1,null,null,null,null,null,null,null],["TF280 W",20.0,"4x2,5",null,null,null,null,null,1,null,null,null,null,null,null,null],["TF340 W",20.0,"4x2,5",null,null,null,null,null,1,null,null,null,null,null,null,null],["TG450 W",20.0,"4x2,5",null,null,null,null,null,1,null,null,null,null,null,null,null],["TG520 W",20.0,"4x2,5",null,null,null,null,null,1,null,null,null,null,null,null,null],["TG650 W",20.0,"4x2,5",null,null,null,null,null,1,null,null,null,null,null,null,null],["TG780 W",25.0,"4x4",null,null,null,null,null,1,null,null,null,null,null,null,null],["TG980 W",40.0,"4x6",null,null,null,null,null,1,null,null,null,null,null,null,null],["DC2.0",16.0,"3x1,5",null,null,null,null,null,2,null,null,null,null,null,null,null],["DC3.7",16.0,"3x1,5",null,null,null,null,null,2,null,null,null,null,null,null,null],["DC5.0",16.0,"3x1,5",null,null,null,null,null,2,null,null,null,null,null,null,null],["DC5.9",16.0,"3x1,5",null,null,null,null,null,2,null,null,null,null,null,null,null],["DC7.6",16.0,"3x1,5",null,null,null,null,null,2,null,null,null,null,null,null,null],["DC11.3",16.0,"3x1,5",null,null,null,null,null,2,null,null,null,null,null,null,null],["i.DC 16",16.0,"3x1,5",null,null,null,null,null,2,null,null,null,null,null,null,null],["i.DC 23",16.0,"3x1,5",null,null,null,null,null,2,null,null,null,null,null,null,null],["i.DC 34",16.0,"3x1,5",null,null,null,null,null,2,null,null,null,null,null,null,null],["i.DC 52",16.0,"3x1,5",null,null,null,null,null,2,null,null,null,null,null,null,null],["i.DC 67",16.0,"3x1,5",null,null,null,null,null,2,null,null,null,null,null,null,null],["i.DC 84",16.0,"3x1,5",null,null,null,null,null,2,null,null,null,null,null,null,null],["i.DC 115",16.0,"3x1,5",null,null,null,null,null,2,null,null,null,null,null,null,null],["i.DC 140",16.0,"3x1,5",null,null,null,null,null,2,null,null,null,null,null,null,null],["i.DC 175",16.0,"3x1,5",null,null,null,null,null,2,null,null,null,null,null,null,null],["i.DC 225",16.0,"3x1,5",null,null,null,null,null,2,null,null,null,null,null,null,null],["i.DC 275",16.0,"3x1,5",null,null,null,null,null,2,null,null,null,null,null,null,null],["i.DC 330",16.0,"3x1,5",null,null,null,null,null,2,null,null,null,null,null,null,null],["i.DC 395",16.0,"3x1,5",null,null,null,null,null,2,null,null,null,null,null,null,null],["i.DC 450",16.0,"3x1,5",null,null,null,null,null,2,null,null,null,null,null,null,null],["i.DC 610",16.0,"3x1,5",null,null,null,null,null,2,null,null,null,null,null,null,null],["i.DC 870",16.0,"3x1,5",null,null,null,null,null,2,null,null,null,null,null,null,null],["i.DC 1190",16.0,"3x1,5",null,null,null,null,null,2,null,null,null,null,null,null,null],["i.DC 1555",16.0,"3x1,5",null,null,null,null,null,2,null,null,null,null,null,null,null]],"t":["Sami AZZABI","Eliott Baligan","Steven BERANGER","Fabrice BILLIARD","Patrick BOISGROLLIER","Jeremy Bret","Didier CARROCCI","Michel Dussourd","Nicolas ERNST","Anthony Fraleu","Raphael FRANCOIS","Antony GERARD","Alexandre Goulette","Sullivan Henrick","Virgile LEVAIRE","Allan LINGIBE","Joaquim LOPES","Willy MAGAUD","Patrick MARITANO","Guillaume MEYER","Abbes NASREDDINE","Benjamin Roux","Frédéric Schaller","David SOULE","Manser Stéphane","Mihretab TESFAMARIAM","Mickael THELIER","Yannick VIGNON"]};</script>
 <script>
 /* ===================== stockage ===================== */
 const Store = (() => {
@@ -1147,6 +1148,19 @@ const MAIL_CONFIG = {
   cc: '',
   dossier: ''
 };
+
+/* ===================== Google Sheets du catalogue (import / export) =====================
+   Un seul classeur sert à l'import et à l'export : celui dont l'identifiant est ci-dessous.
+   Export  : la Apps Script (action « catalogue ») réécrit l'onglet du classeur.
+   Import  : la Apps Script (action « catalogue_lire ») renvoie les cellules ; si elle ne
+             répond pas, lecture directe du classeur (il doit alors être partagé en lecture
+             « Toute personne disposant du lien »).
+   Voir Code_Catalogue.gs (à ajouter à la Apps Script, puis à redéployer). */
+const CAT_SHEET = {
+  id: '1dPX7sKtTuCSMoMhwZjGxbNaW6C_TS7NxdkE5qh9IKZY',
+  onglet: ''                       /* nom de l'onglet ; vide = premier onglet */
+};
+const catSheetUrl = () => 'https://docs.google.com/spreadsheets/d/' + CAT_SHEET.id + '/edit';
 
 /* ===================== envoi différé (mode hors connexion) =====================
    Le PDF est fabriqué entièrement dans le navigateur : il est donc disponible
@@ -1648,7 +1662,12 @@ const COLS = [
   ['debitExtracteur','Extracteur (m³/h)','num',5],
   ['debitGainage','Gainage (m³/h)','num',6],
   ['debitSansGainage','Extraction forcée (m³/h)','num',7],
-  ['cableAlt','Câble variante','text',10]
+  ['cableAlt','Câble variante','text',10],
+  ['regB25','Réglage B25','num',11],
+  ['regF4','Réglage F4','num',12],
+  ['regF11','Réglage F11','num',13],
+  ['regF5','Réglage F5','num',14],
+  ['regF30','Réglage F30','num',15]
 ];
 
 /* ===================== listes ===================== */
@@ -1699,6 +1718,8 @@ const newMachine = () => ({
   id: 'M' + (seq++), gamme: CAT.g[0], modele:'', reference:'', serie:'', emr:'',
   protType:'', protMarque:'', protTaille:'', protClasse:'', protCourbe:'', protDdrSens:'', protDdrType:'',
   cableMat:'', cableUtil:'', relaisPr:'', relaisVent:'',
+  rB25:'', rF4:'', rF11:'', rF5:'', rF30:'',
+  kB25:false, kF4:false, kF11:false, kF5:false, kF30:false,
   ckBornes:false, ckPhases:false, ckVent:false, ckT11:false,
   p210:'', tensT11:'', gainee:'', collectrice:'', recyclage:'', recyclagedest:'',
   gaineMes:'', nbExtr:'', extr1:'', extr2:'', extr3:'', extr4:'', extr5:'',
@@ -1713,6 +1734,29 @@ const num = v => { if (v === '' || v === null || v === undefined) return null; c
 const fmt = (v, d=2) => v === null || v === undefined || v === '' ? '—' : Number(v).toLocaleString('fr-FR',{maximumFractionDigits:d});
 const firstNum = s => { const m = String(s ?? '').match(/[\d]+(?:[.,]\d+)?/); return m ? parseFloat(m[0].replace(',','.')) : null; };
 const cableSect = s => { const m = String(s ?? '').match(/x\s*([\d]+(?:[.,]\d+)?)/i); return m ? parseFloat(m[1].replace(',','.')) : null; };
+
+/* réglages B25 / F4 / F11 / F5 / F30 : colonnes 11 à 15 du catalogue.
+   Un réglage absent du catalogue (vide ou « - » dans le tableur) n'existe pas
+   pour ce modèle : il n'est ni affiché, ni contrôlé, ni compté. */
+const REGLAGES = [['B25','rB25',11,'kB25'],['F4','rF4',12,'kF4'],['F11','rF11',13,'kF11'],['F5','rF5',14,'kF5'],['F30','rF30',15,'kF30']];
+const REG_TOL = 0.05;                                   /* écart toléré entre réglage relevé et catalogue */
+const reglageOk = (v, ref) => Math.abs(v - ref) <= REG_TOL + 1e-9;
+function reglagesDe(m){
+  const r = m && m.modele ? CAT.m.find(x => x[0] === m.modele) : null;
+  if (!r) return [];
+  return REGLAGES
+    .map(([nom,cle,i,ck]) => ({ nom, cle, ck, ref: (typeof r[i] === 'number' && isFinite(r[i])) ? r[i] : null }))
+    .filter(x => x.ref !== null);
+}
+/* ajoute les colonnes de réglages aux catalogues enregistrés / importés avant leur apparition */
+function completerColonnes(c){
+  c.m.forEach(r => {
+    if (r.length >= 16) return;
+    const b = baseRow(r[0]);
+    for (let i = 11; i <= 15; i++) r[i] = (b && typeof b[i] === 'number') ? b[i] : null;
+  });
+  return c;
+}
 
 function specOf(modele){
   if (!modele) return null;
@@ -1918,6 +1962,15 @@ function analyse(){
       else if (t11 < 207 || t11 > 253) add('bad','machines',`Secondaire T11 à ${fmt(t11,0)} V, hors plage 230 V ±10 %.`, tag);
     }
 
+    const regs = reglagesDe(m);
+    if (regs.length){
+      const vides = regs.filter(x => !m[x.ck]).map(x => x.nom);
+      if (vides.length) add('bad','machines',`Réglages non confirmés : ${vides.join(', ')}.`, tag);
+      regs.forEach(x => { const v = num(m[x.cle]);
+        if (v !== null && !m[x.ck] && !reglageOk(v, x.ref))
+          add('bad','machines',`Réglage ${x.nom} relevé à ${fmt(v)} pour ${fmt(x.ref)} préconisé.`, tag); });
+    }
+
     if (gainable(m) && !gaineeDe(m) && !enCommun(m)) add('warn','air','Gainage de la machine non renseigné.', tag);
     if (gaineDeclaree(m)){
       const gm = num(sectionDe(m));
@@ -2021,6 +2074,7 @@ function verrous(){
     if (m.recyclage !== 'Oui') m.recyclagedest = '';
     if (enCommun(m)){ m.ckBornes = m.ckPhases = m.ckVent = m.ckT11 = false; }
     if (!relaisVentilateur(m)) m.relaisVent = '';
+    { const ok = reglagesDe(m).map(x => x.cle); REGLAGES.forEach(([,cle,,ck]) => { if (!ok.includes(cle)){ m[cle] = ''; m[ck] = false; } }); }
     if (!extracteurRelevable(m)){ m.nbExtr = ''; for (let i=1;i<=5;i++) m['extr'+i] = ''; }
     else for (let i = nbExtr(m)+1; i <= 5; i++) m['extr'+i] = '';
     if (!ordrePhases(m)) m.ckPhases = false;
@@ -2164,6 +2218,20 @@ function machineCard(m, i, a){
         <div class="f"><label><span class="lt">Réglage P210</span></label><input data-m="${m.id}" data-k="p210" value="${esc(m.p210)}"${isSFC(m)?'':' disabled placeholder="SFC uniquement"'}>${isSFC(m)?'':'<div class="msg lock">Sans objet hors variation de vitesse.</div>'}</div>
         <div class="f"><label><span class="lt">Secondaire T11 mesuré <span class="u">V</span></span></label><input type="number" step="1" data-m="${m.id}" data-k="tensT11" value="${esc(m.tensT11)}">${(()=>{const v=num(m.tensT11);return v===null?'':`<div class="msg ${(v<207||v>253)?'bad':'ok'}">${(v<207||v>253)?'Hors plage':'Dans la plage'} <b>207–253 V</b></div>`;})()}</div>`}
       </div>
+
+      ${(() => {
+        const regs = reglagesDe(m);
+        if (!regs.length) return '';
+        return `<div class="sect">Réglages à vérifier</div>
+      <div class="grid g4">
+        ${regs.map(x => {
+          const v = num(m[x.cle]);
+          const etat = v === null ? '' : (reglageOk(v, x.ref) ? 'ok' : 'bad');
+          const lib = etat === 'ok' ? 'Conforme — référence' : (etat === 'bad' ? 'Écart à corriger — référence' : 'À vérifier — catalogue');
+          return `<div class="f"><label><span class="lt">Réglage ${x.nom}</span></label><input type="number" step="0.1" data-m="${m.id}" data-k="${x.cle}" value="${esc(m[x.cle])}" placeholder="${esc(fmt(x.ref))}"><div class="msg ${etat}">${lib} <b>${fmt(x.ref)}</b></div><label class="chk" style="padding:6px 0;border:0;gap:8px"><input type="checkbox" data-m="${m.id}" data-k="${x.ck}"${m[x.ck]?' checked':''}><span>Vérifié, réglé si besoin</span><span class="state">${m[x.ck]?'validé':'à faire'}</span></label></div>`;
+        }).join('')}
+      </div>`;
+      })()}
 
       ${enCommun(m) ? '' : `<div class="sect">Contrôles avant mise sous tension</div>
       <div class="checks">
@@ -2998,6 +3066,7 @@ function etatRow(r){
   for (let i = 1; i <= 7; i++) if ((r[i] ?? '') !== (b[i] ?? '')) return 'edited';
   if (BASE.g[b[8]] !== CAT.g[r[8]] || (BASE.f[b[9]] ?? '') !== (CAT.f[r[9]] ?? '')) return 'edited';
   if ((r[10] ?? '') !== (b[10] ?? '')) return 'edited';
+  for (let i = 11; i <= 15; i++) if ((r[i] ?? '') !== (b[i] ?? '')) return 'edited';
   return '';
 }
 function catStatus(msg){
@@ -3036,7 +3105,7 @@ function admRender(){
     return `<tr class="${et}">${cells}<td><span class="flag">${et==='added'?'ajouté':(et==='edited'?'modifié':'')}</span></td>
       <td><button class="del" data-del="${i}">Suppr.</button></td></tr>`;
   }).join('');
-  $('#admTbl').innerHTML = head + `<tbody>${body || '<tr><td colspan="13" style="padding:22px;color:var(--ink-3)">Aucun modèle ne correspond.</td></tr>'}</tbody>`
+  $('#admTbl').innerHTML = head + `<tbody>${body || '<tr><td colspan="18" style="padding:22px;color:var(--ink-3)">Aucun modèle ne correspond.</td></tr>'}</tbody>`
     + `<datalist id="dl_fam">${CAT.f.map(x=>`<option value="${esc(x)}">`).join('')}</datalist>`;
 
   $('#admTbl').querySelectorAll('[data-r]').forEach(el => {
@@ -3122,16 +3191,18 @@ async function exportSheets(){
     btn.disabled = true; btn.textContent = 'Création du Sheets…';
     try {
       const r = await postSupport({ jeton: MAIL_CONFIG.jeton, action: 'catalogue',
-                                    nom: 'Catalogue machines', lignes: catTableBrut() }, 90000);
+                                    nom: 'Catalogue machines', sheetId: CAT_SHEET.id,
+                                    onglet: CAT_SHEET.onglet, lignes: catTableBrut() }, 90000);
       btn.disabled = false; btn.textContent = txt;
       if (r.lien){
         window.open(r.lien, '_blank', 'noopener');
-        catStatus(`Google Sheets créé dans le Drive (${r.modeles} modèles) : ${r.fichier}`);
+        if (r.id === CAT_SHEET.id) catStatus(`Google Sheets mis à jour (${r.modeles} modèles)`);
+        else catStatus(`La Apps Script n'est pas à jour : un NOUVEAU Sheets a été créé (${r.fichier}) au lieu de mettre à jour le classeur du catalogue`);
         return;
       }
     } catch(e){
       btn.disabled = false; btn.textContent = txt;
-      catStatus('Création dans le Drive impossible (' + e.message + ') : copie dans le presse-papiers');
+      catStatus('Mise à jour du Sheets impossible (' + e.message + ') : copie dans le presse-papiers');
     }
     btn.disabled = false; btn.textContent = txt;
   }
@@ -3142,14 +3213,148 @@ async function exportSheets(){
     return /"/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
   }).join('\t')).join('\n');
   if (copierTexte(tsv)){
-    window.open('https://sheets.new', '_blank', 'noopener');
-    catStatus(`${CAT.m.length} modèles copiés : collez dans le Google Sheets qui vient de s'ouvrir (Ctrl+V)`);
+    window.open(catSheetUrl(), '_blank', 'noopener');
+    catStatus(`${CAT.m.length} modèles copiés : dans le Google Sheets du catalogue, sélectionnez A1 puis collez (Ctrl+V)`);
   } else {
     const csv = '\ufeff' + tab.map(l => l.map(v => '"' + v.replace(/"/g, '""') + '"').join(',')).join('\r\n');
     download('catalogue_machines.csv', csv, 'text/csv;charset=utf-8');
-    window.open('https://sheets.new', '_blank', 'noopener');
-    catStatus('Copie impossible : fichier CSV téléchargé, à importer dans Google Sheets (Fichier > Importer)');
+    window.open(catSheetUrl(), '_blank', 'noopener');
+    catStatus('Copie impossible : fichier CSV téléchargé, à importer dans le Sheets (Fichier > Importer > Remplacer la feuille)');
   }
+}
+
+/* ===================== import depuis Google Sheets =====================
+   Le classeur doit avoir les mêmes colonnes que l'export (ligne 1 = en-têtes, l'ordre
+   des colonnes n'a pas d'importance). Modèle, Famille et Gamme sont obligatoires ; une
+   colonne optionnelle absente conserve la valeur actuelle du modèle. */
+function csvParse(txt){
+  const out = []; let row = [], v = '', q = false;
+  txt = txt.replace(/^\ufeff/, '');
+  for (let i = 0; i < txt.length; i++){
+    const c = txt[i];
+    if (q){
+      if (c === '"'){ if (txt[i+1] === '"'){ v += '"'; i++; } else q = false; }
+      else v += c;
+    } else if (c === '"') q = true;
+    else if (c === ','){ row.push(v); v = ''; }
+    else if (c === '\n' || c === '\r'){
+      if (c === '\r' && txt[i+1] === '\n') i++;
+      row.push(v); v = ''; out.push(row); row = [];
+    } else v += c;
+  }
+  if (v !== '' || row.length){ row.push(v); out.push(row); }
+  return out;
+}
+const hdrKey = s => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+
+/* tableau de cellules -> { cat, doublons, ignores } ; lève une erreur lisible si le classeur ne convient pas */
+function catDepuisLignes(lignes){
+  const L = (lignes || []).filter(l => Array.isArray(l) && l.some(c => String(c ?? '').trim() !== ''));
+  if (L.length < 2) throw new Error('le classeur est vide');
+  const tete = L[0].map(hdrKey);
+  const pos = COLS.map(c => tete.indexOf(hdrKey(c[1])));
+  const manque = COLS.filter((c, j) => pos[j] < 0 && ['modele','famille','gamme'].includes(c[0])).map(c => c[1]);
+  if (manque.length) throw new Error('colonne(s) introuvable(s) en ligne 1 : ' + manque.join(', '));
+  const ix = n => COLS.findIndex(c => c[0] === n);
+  const nonNum = [];
+  /* nombre (virgule ou point décimal) ; vide ou « - » = absent ; tout autre texte est conservé tel quel, jamais déformé */
+  const nb = (v, ctx) => {
+    if (v === null || v === undefined) return null;
+    if (typeof v === 'number') return isFinite(v) ? v : null;
+    const brut = String(v).trim();
+    if (brut === '' || brut === '-') return null;
+    const t = brut.replace(/[ \u00a0]/g, '').replace(',', '.');
+    if (/^-?\d+(\.\d+)?$/.test(t)) return Number(t);
+    nonNum.push(ctx);
+    return brut;
+  };
+  const tx = v => { const t = String(v ?? '').trim(); return t === '' ? null : t; };
+  /* noms de gammes / familles : orthographe du catalogue actuel conservée, ordre actuel d'abord */
+  const registre = exist => {
+    const m = new Map();
+    return {
+      add(nom){ const k = nom.toLowerCase(); if (!m.has(k)) m.set(k, exist.find(x => x.toLowerCase() === k) ?? nom); return m.get(k); },
+      liste(){ const v = [...m.values()]; return [...exist.filter(x => v.includes(x)), ...v.filter(x => !exist.includes(x))]; }
+    };
+  };
+  const G = registre(CAT.g), F = registre(CAT.f);
+  const vus = new Set(), doublons = [], ignores = [], lignesOk = [];
+  for (let i = 1; i < L.length; i++){
+    const l = L[i];
+    const cell = n => { const j = ix(n); return pos[j] < 0 ? undefined : l[pos[j]]; };
+    const modele = String(cell('modele') ?? '').trim();
+    if (!modele) continue;
+    const key = modele.toLowerCase();
+    if (vus.has(key)){ doublons.push(modele); continue; }
+    const gam = String(cell('gamme') ?? '').trim();
+    if (!gam){ ignores.push(modele); continue; }
+    vus.add(key);
+    const fam = String(cell('famille') ?? '').trim();
+    const ex = CAT.m.find(x => rowKey(x) === key);
+    const r = new Array(16).fill(null);
+    r[0] = modele;
+    COLS.forEach((c, j) => {
+      if (['modele','famille','gamme'].includes(c[0])) return;
+      const k = c[3];
+      if (pos[j] < 0){ r[k] = ex ? (ex[k] ?? null) : null; return; }
+      r[k] = c[2] === 'num' ? nb(l[pos[j]], modele + ' (' + c[1] + ')') : tx(l[pos[j]]);
+    });
+    lignesOk.push({ r, gam: G.add(gam), fam: fam ? F.add(fam) : null });
+  }
+  if (!lignesOk.length) throw new Error('aucun modèle exploitable (colonnes Modèle et Gamme renseignées) dans le classeur');
+  const g = G.liste(), f = F.liste();
+  const m = lignesOk.map(({ r, gam, fam }) => { r[8] = g.indexOf(gam); r[9] = fam === null ? null : f.indexOf(fam); return r; });
+  return { cat: { g, f, m, t: CAT.t }, doublons, ignores, nonNum };
+}
+
+/* lecture des cellules : d'abord par la Apps Script (accès au classeur même privé, valeurs exactes),
+   sinon lecture directe du classeur partagé en lecture par lien */
+async function lireSheets(){
+  if (MAIL_CONFIG.url && navigator.onLine !== false){
+    try {
+      const r = await postSupport({ jeton: MAIL_CONFIG.jeton, action: 'catalogue_lire',
+                                    sheetId: CAT_SHEET.id, onglet: CAT_SHEET.onglet }, 60000);
+      if (Array.isArray(r.lignes)) return r.lignes;
+    } catch(e){ /* script injoignable ou pas à jour : lecture directe */ }
+  }
+  const base = 'https://docs.google.com/spreadsheets/d/' + CAT_SHEET.id;
+  const urls = CAT_SHEET.onglet
+    ? [base + '/gviz/tq?tqx=out:csv&sheet=' + encodeURIComponent(CAT_SHEET.onglet)]
+    : [base + '/export?format=csv', base + '/gviz/tq?tqx=out:csv'];
+  for (const u of urls){
+    try {
+      const res = await fetch(u);
+      if (!res.ok) continue;
+      const t = await res.text();
+      if (/^\s*<(!doctype|html)/i.test(t)) continue;          /* page de connexion : classeur non partagé */
+      return csvParse(t);
+    } catch(e){}
+  }
+  throw new Error('lecture impossible. Vérifiez la connexion, que la Apps Script est à jour (action « catalogue_lire »), ou partagez le classeur en lecture « toute personne disposant du lien ».');
+}
+
+async function importSheets(){
+  const btn = $('#admImportSheets'), txt = btn.textContent;
+  btn.disabled = true; btn.textContent = 'Lecture du Sheets…';
+  let res;
+  try { res = catDepuisLignes(await lireSheets()); }
+  catch(e){ alert('Import depuis Google Sheets impossible : ' + e.message); return; }
+  finally { btn.disabled = false; btn.textContent = txt; }
+  const { cat, doublons, ignores, nonNum } = res;
+  const avant = new Set(CAT.m.map(rowKey)), apres = new Set(cat.m.map(rowKey));
+  const ajoutes = cat.m.filter(r => !avant.has(rowKey(r))).length;
+  const retires = CAT.m.filter(r => !apres.has(rowKey(r))).length;
+  const utilises = (S.machines || []).filter(m => m.modele && !apres.has(String(m.modele).trim().toLowerCase())).length;
+  const notes = [];
+  if (doublons.length) notes.push(`${doublons.length} doublon(s) ignoré(s) : ${doublons.slice(0, 5).join(' ; ')}${doublons.length > 5 ? '…' : ''}`);
+  if (ignores.length) notes.push(`${ignores.length} ligne(s) sans gamme ignorée(s) : ${ignores.slice(0, 5).join(' ; ')}${ignores.length > 5 ? '…' : ''}`);
+  if (nonNum.length) notes.push(`${nonNum.length} valeur(s) non numérique(s) dans une colonne de nombres, conservée(s) telle(s) quelle(s) : ${nonNum.slice(0, 3).join(' ; ')}${nonNum.length > 3 ? '…' : ''}`);
+  if (utilises) notes.push(`${utilises} machine(s) du chantier en cours utilisent un modèle absent du Sheets et perdront leurs valeurs constructeur`);
+  if (!confirm(`Remplacer le catalogue actuel par le Google Sheets (${cat.m.length} modèles : ${ajoutes} nouveau(x), ${retires} retiré(s)) ?` + (notes.length ? '\n\n' + notes.join('\n') : ''))) return;
+  CAT = completerColonnes(cat);
+  await catSave('Catalogue importé depuis Google Sheets');
+  fill('#admGamme', CAT.g, '', 'Toutes gammes'); ADM.gamme = '';
+  catRefresh();
 }
 
 function admOpen(){
@@ -3289,7 +3494,7 @@ function admWire(){
 
   $('#admAdd').onclick = async () => {
     const g = Math.max(0, CAT.g.indexOf(ADM.gamme));
-    CAT.m.unshift(['Nouveau modèle', null, null, null, null, null, null, null, g, null, null]);
+    CAT.m.unshift(['Nouveau modèle', null, null, null, null, null, null, null, g, null, null, null, null, null, null, null]);
     ADM.filtre = ''; $('#admSearch').value = '';
     await catSave('Modèle ajouté'); catRefresh();
     const first = $('#admTbl').querySelector('td.mdl input');
@@ -3320,6 +3525,7 @@ function admWire(){
     alert('Code modifié.');
   };
   $('#admSheets').onclick = () => exportSheets();
+  $('#admImportSheets').onclick = () => importSheets();
   $('#admImport').onclick = () => $('#admFile').click();
   $('#admFile').onchange = e => {
     const f = e.target.files[0]; if (!f) return;
@@ -3329,7 +3535,7 @@ function admWire(){
         const d = JSON.parse(rd.result);
         if (!d || !Array.isArray(d.m) || !Array.isArray(d.g) || !Array.isArray(d.f)) throw 0;
         if (!confirm(`Remplacer le catalogue actuel par ce fichier (${d.m.length} modèles) ?`)) return;
-        CAT = { g:d.g, f:d.f, m:d.m, t:d.t || CAT.t };
+        CAT = completerColonnes({ g:d.g, f:d.f, m:d.m, t:d.t || CAT.t });
         await catSave('Catalogue importé');
         fill('#admGamme', CAT.g, '', 'Toutes gammes'); ADM.gamme = '';
         catRefresh();
@@ -3345,7 +3551,7 @@ function admWire(){
 /* ===================== démarrage ===================== */
 (async function init(){
   const cat = await Store.get('mer:catalogue');
-  if (cat){ try { const d = JSON.parse(cat); if (Array.isArray(d.m) && d.m.length) CAT = { g:d.g, f:d.f, m:d.m, t:d.t || CAT.t }; } catch(e){} }
+  if (cat){ try { const d = JSON.parse(cat); if (Array.isArray(d.m) && d.m.length) CAT = completerColonnes({ g:d.g, f:d.f, m:d.m, t:d.t || CAT.t }); } catch(e){} }
   const code = await Store.get('mer:code');
   if (code) ADM.code = code;
   const ccd = await Store.get('mer:ccDanger');
