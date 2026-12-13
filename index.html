@@ -385,6 +385,12 @@ input.miss::placeholder,textarea.miss::placeholder{color:var(--ink-3);opacity:1}
 .common-body{padding:16px}
 .common-body .tbl{margin-top:14px}
 .common-body .tbl input{border:1px solid var(--line-2);border-radius:8px;padding:5px 8px;width:110px;font-family:var(--mono);font-size:12.5px;text-align:right;background:#F8FAFC}
+/* zone aéraulique : valeurs centrées (la colonne Machine reste alignée à gauche) */
+.common-body .tbl th:not(:first-child), .common-body .tbl td:not(:first-child),
+#panel-air .tbl th:not(:first-child), #panel-air .tbl td:not(:first-child){text-align:center !important}
+.common-body .tbl td .msg, #panel-air .tbl td .msg{justify-content:center !important}
+.common-body .tbl td > div{justify-content:center}
+.common-body .tbl input, .common-body .f input[type="number"], .common-body .f input[disabled]{text-align:center !important}
 
 .hidden{display:none !important}
 input:disabled,select:disabled{background:var(--surface-2);color:var(--ink-3);border-color:var(--line);cursor:not-allowed}
@@ -1673,7 +1679,7 @@ const COLS = [
 /* ===================== listes ===================== */
 const NEUTRE = ['TT','TN','TNS','TNC','IT','ND'];
 const GRILLES = [
-  ['A ventelles', null],
+  ['A ventelles', 0.60],
   ['Grillagée à 40%', 0.40], ['Grillagée à 60%', 0.60], ['Grillagée à 80%', 0.80],
   ['Poinçonnée à 40%', 0.40], ['Poinçonnée à 60%', 0.60], ['Poinçonnée à 80%', 0.80],
   ['Ouverture libre', 1.00]
@@ -1702,6 +1708,7 @@ const blank = () => ({
   s_client:'', s_sap:'', s_cs:'', s_date:new Date().toISOString().slice(0,10), s_tech:'',
   s_tamb:'', s_horsgel:'', s_utri:'', s_umono:'', s_neutre:'',
   c_gainee:'', c_gaineMes:'', c_collectrice:'', c_clapet:'', c_vitmoteur:'', c_recyclage:'', c_recyclagedest:'',
+  s_extrComm:'', s_extrMode:'Séparé', c_extrComm:'', c_extrMode:'Séparé',
   c_ckBornes:false, c_ckPhases:false, c_ckVent:false, c_ckT11:false,
   s_surfmes:'', s_grille:'', s_coef:'', s_remarques:'', s_observations:'', s_prononcee:'', s_danger:false, s_dangerTxt:'',
   r_liaison:'', r_liaisonok:'', r_compensateur:'', r_vanne:'', r_huile:'', r_niveau:'',
@@ -1713,9 +1720,20 @@ const blank = () => ({
 let S = blank();
 let TAB = 'station';
 let seq = 1;
+/* identifiant jamais déjà pris par une machine du dossier (compteur remis à zéro, dossier importé ou rechargé) */
+function nouvelId(){
+  const pris = new Set(((typeof S !== 'undefined' && S && S.machines) || []).map(x => x.id));
+  let id; do { id = 'M' + (seq++); } while (pris.has(id));
+  return id;
+}
+/* répare un dossier dont deux machines partagent le même identifiant */
+function normaliserIds(){
+  const vus = new Set();
+  S.machines.forEach(m => { if (!m.id || vus.has(m.id)) m.id = nouvelId(); vus.add(m.id); });
+}
 
 const newMachine = () => ({
-  id: 'M' + (seq++), gamme: CAT.g[0], modele:'', reference:'', serie:'', emr:'',
+  id: nouvelId(), gamme: CAT.g[0], modele:'', reference:'', serie:'', emr:'',
   protType:'', protMarque:'', protTaille:'', protClasse:'', protCourbe:'', protDdrSens:'', protDdrType:'',
   cableMat:'', cableUtil:'', relaisPr:'', relaisVent:'',
   rB25:'', rF4:'', rF11:'', rF5:'', rF30:'',
@@ -1816,13 +1834,19 @@ function protConformite(m){
   return { sev:'ok', txt: d ? 'Protection électrique conforme (courbe et différentiel).' : 'Protection électrique conforme.' };
 }
 /* extracteurs relevés : machine non gainée, ou version T dont le sécheur intégré doit être ventilé */
-const extracteurRelevable = m => !isSecheur(m) && !!m.modele && (gaineeDe(m) === 'Non' || isVersionT(m));
+const extracteurRelevable = m => !!m.modele && (isSecheur(m)
+  ? (!isAdsorption(m) && !gaineDeclaree(m))
+  : (gaineeDe(m) === 'Non' || isVersionT(m)));
 const debitExtrRequis = m => { const sp = specOf(m.modele); if (!sp) return null;
+  if (isSecheur(m)) return sp.debitExtracteur;
   return gaineeDe(m) === 'Oui' ? sp.debitExtracteur : sp.debitSansGainage; };
 const nbExtr = m => { const v = parseInt(m.nbExtr, 10); return isNaN(v) ? 1 : Math.min(5, Math.max(0, v)); };
 const totalExtr = m => { let t = null;
   for (let i = 1; i <= nbExtr(m); i++){ const v = num(m['extr'+i]); if (v !== null) t = (t || 0) + v; }
   return t; };
+/* type d'extracteur, choisi par famille : séparé (un par machine), commun à toutes les machines, ou aucun */
+const extrMode = m => (isSecheur(m) ? S.s_extrMode : S.c_extrMode) || 'Séparé';
+const extrCommun = m => num(isSecheur(m) ? S.s_extrComm : S.c_extrComm);
 /* contrôles avant mise sous tension : les deux derniers ne concernent pas les sécheurs */
 const CONTROLES = [
   ['ckBornes','Fixation des vis de la boîte à bornes', true],
@@ -1979,7 +2003,7 @@ function analyse(){
         add('bad','air',`Gaine mesurée à ${fmt(gm)} m² pour ${fmt(sp.gaine)} m² préconisés.`, tag);
       if (!enCommun(m) && m.recyclage === 'Oui' && !m.recyclagedest) add('warn','air','Destination du recyclage d\'air chaud non précisée.', tag);
     }
-    if (extracteurRelevable(m)){
+    if (extracteurRelevable(m) && extrMode(m) === 'Séparé'){
       const req = debitExtrRequis(m), tot = totalExtr(m);
       if (nbExtr(m) === 0){
         if (req) add('warn','air',`Aucun extracteur déclaré alors que ${fmt(req,0)} m³/h doivent être évacués.`, tag);
@@ -1989,6 +2013,20 @@ function analyse(){
         add('bad','air',`Extraction relevée à ${fmt(tot,0)} m³/h pour ${fmt(req,0)} m³/h requis.`, tag);
     }
     if (isEau(m) && num(m.eauDebit) === null) add('warn','machines','Machine refroidie par eau : débit d\'eau non relevé.', tag);
+  });
+
+  /* --- extracteur commun ou absent, par famille --- */
+  [['s','Sécheurs frigorifiques'],['c','Compresseurs à vis']].forEach(([pref,nom]) => {
+    const lst = S.machines.filter(m => extracteurRelevable(m) && isSecheur(m) === (pref === 's'));
+    if (!lst.length) return;
+    const mode = (pref === 's' ? S.s_extrMode : S.c_extrMode) || 'Séparé';
+    const req = lst.reduce((t,m) => t + (debitExtrRequis(m) || 0), 0), v = num(S[pref+'_extrComm']);
+    const ou = `${nom} (${lst.length})`;
+    if (mode === 'Commun'){
+      if (v === null) add('warn','air','Débit de l\'extracteur commun non relevé.', ou);
+      else if (req && v < req) add('bad','air',`Extracteur commun à ${fmt(v,0)} m³/h pour ${fmt(req,0)} m³/h requis.`, ou);
+    } else if (mode === 'Aucun' && req)
+      add('warn','air',`Aucun extracteur déclaré alors que ${fmt(req,0)} m³/h doivent être évacués.`, ou);
   });
 
   /* --- réglages communs au groupe compresseurs --- */
@@ -2213,7 +2251,6 @@ function machineCard(m, i, a){
           <div class="f span2"><label><span class="lt">Type différentiel <span class="u">SI requis</span></span></label><input data-m="${m.id}" data-k="protDdrType" value="${esc(m.protDdrType)}" placeholder="SI">${dc?`<div class="msg ${dc.sev}">${dc.txt}</div>`:''}</div>`;
         })() : ''}
         ${isSecheur(m) ? '' : `
-        <div class="f"><label><span class="lt">Relais thermique moteur <span class="u">A</span></span></label><input type="number" step="0.1" data-m="${m.id}" data-k="relaisPr" value="${esc(m.relaisPr)}"></div>
         ${relaisVentilateur(m) ? `<div class="f"><label><span class="lt">Relais thermique moto-ventilateur <span class="u">A</span></span></label><input type="number" step="0.1" data-m="${m.id}" data-k="relaisVent" value="${esc(m.relaisVent)}"></div>` : ''}
         <div class="f"><label><span class="lt">Réglage P210</span></label><input data-m="${m.id}" data-k="p210" value="${esc(m.p210)}"${isSFC(m)?'':' disabled placeholder="SFC uniquement"'}>${isSFC(m)?'':'<div class="msg lock">Sans objet hors variation de vitesse.</div>'}</div>
         <div class="f"><label><span class="lt">Secondaire T11 mesuré <span class="u">V</span></span></label><input type="number" step="1" data-m="${m.id}" data-k="tensT11" value="${esc(m.tensT11)}">${(()=>{const v=num(m.tensT11);return v===null?'':`<div class="msg ${(v<207||v>253)?'bad':'ok'}">${(v<207||v>253)?'Hors plage':'Dans la plage'} <b>207–253 V</b></div>`;})()}</div>`}
@@ -2268,7 +2305,7 @@ function machineCard(m, i, a){
           : '';
         const sansGaine = m.gainee === 'Oui' ? ''
           : specBox('Sans gainage, extraction forcée <span class="u">m³/h à 100 Pa</span>', sp?sp.debitSansGainage:null);
-        const aero = bascule + gaine + sansGaine
+        const aero = isSecheur(m) ? bascule + gaine : bascule + gaine + sansGaine
           + specBox('Débit à évacuer par extracteur <span class="u">m³/h</span>', sp?sp.debitExtracteur:null)
           + (m.gainee === 'Oui' && !isSecheur(m) ? specBox('Air chaud récupérable par gainage <span class="u">m³/h</span>', sp?sp.debitGainage:null) : '')
           + specBox('Surface d\'entrée d\'air exigée <span class="u">m²</span>', sp?sp.airFrais:null);
@@ -2284,6 +2321,76 @@ function machineCard(m, i, a){
         <div class="f"><label><span class="lt">Température entrée PTG <span class="u">°C</span></span></label><input type="number" step="0.5" data-m="${m.id}" data-k="ptgTe" value="${esc(m.ptgTe)}"></div>
         <div class="f"><label><span class="lt">Température sortie PTG <span class="u">°C</span></span></label><input type="number" step="0.5" data-m="${m.id}" data-k="ptgTs" value="${esc(m.ptgTs)}">${(()=>{const a=num(m.ptgTe),b=num(m.ptgTs);return (a!==null&&b!==null)?`<div class="msg">Élévation <b>${fmt(b-a,1)} K</b></div>`:'';})()}</div>
       </div>` : ''}
+    </div>
+  </div>`;
+}
+
+function tableExtracteurs(liste){
+        const conc = liste.filter(({m}) => extracteurRelevable(m));
+        if (!conc.length) return '';
+        return `<div class="tblwrap"><table class="tbl">
+          <thead><tr><th>Machine</th><th>Débit requis (m³/h)</th><th>Nombre d'extracteurs</th><th>Débit d'air par extracteur (m³/h)</th><th>Total relevé (m³/h)</th></tr></thead>
+          <tbody>${conc.map(({m}) => {
+            const req = debitExtrRequis(m), tot = totalExtr(m), n = nbExtr(m);
+            const champs = n === 0
+              ? '<input type="number" disabled placeholder="aucun extracteur">'
+              : Array.from({length:n}, (_,k) =>
+                  `<input type="number" step="10" data-m="${m.id}" data-k="extr${k+1}" value="${esc(m['extr'+(k+1)])}" title="Extracteur ${k+1}" placeholder="n°${k+1}">`).join(' ');
+            const verdict = n === 0
+              ? '<div class="msg lock" style="justify-content:flex-end">aucun extracteur</div>'
+              : (tot === null || !req) ? '' :
+              `<div class="msg ${tot < req ? 'bad':'ok'}" style="justify-content:flex-end">${tot < req ? 'insuffisant':'conforme'}</div>`;
+            return `<tr><td>${esc(m.modele)}${isVersionT(m) && gaineeDe(m)==='Oui' ? '<br><span style="color:var(--ink-3);font-size:11px">version T, sécheur intégré</span>' : ''}</td>
+              <td class="n">${fmt(req,0)}</td>
+              <td class="n"><select data-m="${m.id}" data-k="nbExtr" style="width:70px">${[0,1,2,3,4,5].map(v=>`<option value="${v}"${v===n?' selected':''}>${v}</option>`).join('')}</select></td>
+              <td><div style="display:flex;gap:6px;flex-wrap:wrap">${champs}</div></td>
+              <td class="n">${tot===null?'—':fmt(tot,0)}${verdict}</td></tr>`;
+          }).join('')}</tbody>
+        </table></div>`;
+      }
+
+function zoneExtracteurs(liste, pref){
+  const conc = liste.filter(({m}) => extracteurRelevable(m));
+  if (!conc.length) return '';
+  const mode = (pref === 's' ? S.s_extrMode : S.c_extrMode) || 'Séparé';
+  const MODES = [['Séparé','Extracteur séparé (un par machine)'],['Commun','Extracteur commun à toutes les machines'],['Aucun',"Pas d'extracteur"]];
+  const reqTot = conc.reduce((t,{m}) => t + (debitExtrRequis(m) || 0), 0);
+  const v = num(S[pref+'_extrComm']);
+  const verdict = (v === null || !reqTot) ? '' : `<div class="msg ${v < reqTot ? 'bad':'ok'}">${v < reqTot ? 'insuffisant':'conforme'}</div>`;
+  let corps;
+  if (mode === 'Commun')
+    corps = `<div class="grid g3">
+        <div class="f"><label><span class="lt">Débit requis cumulé <span class="u">m³/h</span></span></label><input type="text" disabled value="${fmt(reqTot,0)}"></div>
+        <div class="f"><label><span class="lt">Débit d'air de l'extracteur commun <span class="u">m³/h</span></span></label><input type="number" step="10" data-c="${pref}_extrComm" value="${esc(S[pref+'_extrComm'])}">${verdict}</div>
+      </div>`;
+  else if (mode === 'Aucun')
+    corps = `<div class="msg ${reqTot ? 'warn' : 'lock'}">Aucun extracteur${reqTot ? ` alors que ${fmt(reqTot,0)} m³/h doivent être évacués` : ''}.</div>`;
+  else corps = tableExtracteurs(liste);
+  return `<div class="sect" style="margin-top:20px">Extracteurs</div>
+    <div class="grid g3"><div class="f"><label><span class="lt">Type d'extracteur</span></label>
+      <select data-c="${pref}_extrMode">${MODES.map(([k,l]) => `<option value="${k}"${k===mode?' selected':''}>${l}</option>`).join('')}</select></div></div>
+    <div style="margin-top:12px">${corps}</div>`;
+}
+
+/* ===================== bloc aéraulique commun aux sécheurs frigorifiques ===================== */
+function blocSecheurs(liste){
+  const lignes = liste.map(({m,i}) => {
+    const sp = specOf(m.modele);
+    if (!sp) return `<tr><td>Machine ${i+1}</td><td colspan="3" style="color:var(--ink-3)">modèle non sélectionné</td></tr>`;
+    const gaine = gaineDeclaree(m);
+    return `<tr><td>${esc(sp.modele)}<br><span style="color:var(--ink-3);font-size:11px">${gainable(m) ? (gaine?'gainé':'non gainé') : 'non gainable'}</span></td>
+      <td class="n">${fmt(sp.gaine)}</td>
+      <td class="n">${fmt(gaine ? sp.debitGainage : (sp.debitSansGainage ?? sp.debitExtracteur), 0)}</td>
+      <td class="n">${fmt(sp.airFrais)}</td></tr>`;
+  }).join('');
+  return `<div class="common">
+    <h4>Aéraulique <span class="hint">commun aux ${liste.length} sécheur${liste.length>1?'s':''}</span></h4>
+    <div class="common-body">
+      ${zoneExtracteurs(liste,'s')}
+      <div class="tblwrap" style="margin-top:16px"><table class="tbl">
+        <thead><tr><th>Machine</th><th>Section gaine préconisée (m²)</th><th>Extraction forcée / air gainé (m³/h)</th><th>Entrée d'air exigée (m²)</th></tr></thead>
+        <tbody>${lignes}</tbody>
+      </table></div>
     </div>
   </div>`;
 }
@@ -2358,30 +2465,7 @@ function blocCommun(a, liste){
     <div class="common-body">
       <div class="grid g3">${rang1}</div>
       ${rang2 ? `<div class="grid g3" style="margin-top:12px">${rang2}</div>` : ''}
-      ${(() => {
-        const conc = liste.filter(({m}) => extracteurRelevable(m));
-        if (!conc.length) return '';
-        return `<div class="sect" style="margin-top:20px">Extracteurs</div>
-        <div class="tblwrap"><table class="tbl">
-          <thead><tr><th>Machine</th><th>Débit requis (m³/h)</th><th>Nombre d'extracteurs</th><th>Débit d'air par extracteur (m³/h)</th><th>Total relevé (m³/h)</th></tr></thead>
-          <tbody>${conc.map(({m}) => {
-            const req = debitExtrRequis(m), tot = totalExtr(m), n = nbExtr(m);
-            const champs = n === 0
-              ? '<input type="number" disabled placeholder="aucun extracteur">'
-              : Array.from({length:n}, (_,k) =>
-                  `<input type="number" step="10" data-m="${m.id}" data-k="extr${k+1}" value="${esc(m['extr'+(k+1)])}" title="Extracteur ${k+1}" placeholder="n°${k+1}">`).join(' ');
-            const verdict = n === 0
-              ? '<div class="msg lock" style="justify-content:flex-end">aucun extracteur</div>'
-              : (tot === null || !req) ? '' :
-              `<div class="msg ${tot < req ? 'bad':'ok'}" style="justify-content:flex-end">${tot < req ? 'insuffisant':'conforme'}</div>`;
-            return `<tr><td>${esc(m.modele)}${isVersionT(m) && gaineeDe(m)==='Oui' ? '<br><span style="color:var(--ink-3);font-size:11px">version T, sécheur intégré</span>' : ''}</td>
-              <td class="n">${fmt(req,0)}</td>
-              <td class="n"><select data-m="${m.id}" data-k="nbExtr" style="width:70px">${[0,1,2,3,4,5].map(v=>`<option value="${v}"${v===n?' selected':''}>${v}</option>`).join('')}</select></td>
-              <td><div style="display:flex;gap:6px;flex-wrap:wrap">${champs}</div></td>
-              <td class="n">${tot===null?'—':fmt(tot,0)}${verdict}</td></tr>`;
-          }).join('')}</tbody>
-        </table></div>`;
-      })()}
+      ${zoneExtracteurs(liste,'c')}
       <div class="tblwrap"><table class="tbl">
         <thead><tr><th>Machine</th><th>Section gaine préconisée (m²)</th><th>Débit à évacuer version T (m³/h)</th>
           <th>${gaine ? 'Air chaud gainé (m³/h)' : 'Extraction forcée (m³/h)'}</th>
@@ -2395,6 +2479,7 @@ function blocCommun(a, liste){
 }
 
 function renderMachines(a){
+  normaliserIds();
   const box = $('#machineList');
   if (!S.machines.length){
     box.innerHTML = `<div class="card"><div class="empty-state"><div class="big">Aucune machine</div>Ajoutez la première machine de la station pour charger ses valeurs constructeur.</div></div>`;
@@ -2402,14 +2487,17 @@ function renderMachines(a){
   }
   const gammes = [];
   S.machines.forEach(m => { const g = m.gamme || 'Autre'; if (!gammes.includes(g)) gammes.push(g); });
+  const enAttente = S.machines.map((m,i) => ({m,i})).filter(x => !x.m.modele);
   box.innerHTML = gammes.map(g => {
-    const liste = S.machines.map((m,i) => ({m,i})).filter(x => (x.m.gamme || 'Autre') === g);
+    const liste = S.machines.map((m,i) => ({m,i})).filter(x => (x.m.gamme || 'Autre') === g && x.m.modele);
+    if (!liste.length) return '';
     return `<div class="group">
       <div class="ghead"><span class="gn">${liste.length}</span><h3>${esc(g)}</h3><span class="line"></span></div>
       ${liste.map(({m,i}) => machineCard(m,i,a)).join('')}
       ${g === GROUPE_COMMUN ? blocCommun(a, liste) : ''}
+      ${liste.length && liste.every(x => isSecheur(x.m) && !isAdsorption(x.m)) ? blocSecheurs(liste) : ''}
     </div>`;
-  }).join('');
+  }).join('') + (enAttente.length ? `<div class="group" id="machinesEnAttente">${enAttente.map(({m,i}) => machineCard(m,i,a)).join('')}</div>` : '');
 
   box.querySelectorAll('[data-m]').forEach(el => {
     const m = S.machines.find(x => x.id === el.dataset.m);
@@ -2461,6 +2549,7 @@ function tableAir(g){
   /* groupe sans aucun gainage : seules l'extraction forcée et l'entrée d'air ont un sens */
   const aucuneGainee = !liste.some(m => gaineDeclaree(m));
   let sAir = 0, sReq = 0, sExtr = null;
+  const modeExtr = liste.length ? extrMode(liste[0]) : 'Séparé';
 
   const lignes = liste.map(m => {
     const sp = specOf(m.modele);
@@ -2469,14 +2558,14 @@ function tableAir(g){
     const q = gainee ? (sp.debitGainage || 0) : 0;
     const v = (gainee && sec && q) ? (q / sec) / 3600 : null;
     sAir += sp.airFrais || 0;
-    const extr = extracteurRelevable(m) ? totalExtr(m) : null;
+    const extr = (extracteurRelevable(m) && modeExtr === 'Séparé') ? totalExtr(m) : null;
     const req = extracteurRelevable(m) ? debitExtrRequis(m) : null;
     if (req) sReq += req;
     if (extr !== null) sExtr = (sExtr || 0) + extr;
 
     const cellReq = !avecExtr ? '' : `<td class="n">${req ? fmt(req,0) : '<span style="color:var(--ink-3)">—</span>'}</td>`;
     const cellExtr = !avecExtr ? '' : `<td class="n">${
-      !extracteurRelevable(m) ? '<span style="color:var(--ink-3)">—</span>'
+      (!extracteurRelevable(m) || modeExtr !== 'Séparé') ? '<span style="color:var(--ink-3)">—</span>'
       : (extr === null ? '<span style="color:var(--warn)">non relevé</span>'
         : `<span style="color:${req && extr < req ? 'var(--bad)' : 'var(--ok)'};font-weight:600">${fmt(extr,0)}</span>`)
     }</td>`;
@@ -2494,6 +2583,8 @@ function tableAir(g){
     </tr>`;
   }).join('');
 
+  if (avecExtr && modeExtr === 'Commun' && liste.length) sExtr = extrCommun(liste[0]);
+  if (avecExtr && modeExtr === 'Aucun') sExtr = 0;
   const titreReq = aucuneGainee ? 'Débit d\'air extraction forcée' : 'Débit à évacuer version T';
   const nbCol = 2 + (avecExtr?2:0) + (aucuneGainee?0:4);
   return `<table class="tbl">
@@ -2516,6 +2607,8 @@ function tableAir(g){
 function blocAir(g){
   const { vitesse, collecteur, conduits, debitGaine } = g;
   const s = sevVit(vitesse);
+  /* aucune machine gainée : ni jauge de vitesse, ni débit gainé, ni gaine collectrice */
+  const aucuneGainee = !g.liste.some(m => gaineDeclaree(m));
   const note = vitesse === null
     ? (conduits.length
         ? (collecteur ? 'Renseignez la section de gaine collectrice.' : 'Renseignez la section de gaine mesurée des machines gainées.')
@@ -2526,7 +2619,7 @@ function blocAir(g){
 
   return `<div class="card">
     <h2>${esc(g.nom)} <span class="hint">${g.liste.length} machine${g.liste.length>1?'s':''} · gainage et vitesses propres au groupe</span></h2>
-    <div class="card-body">
+    ${aucuneGainee ? '' : `<div class="card-body">
       <div class="grid g2" style="gap:12px 28px">
         <div class="gauge" style="margin-bottom:0">
           <div class="gauge-top">
@@ -2544,9 +2637,9 @@ function blocAir(g){
             <div class="spec"><span>${collecteur && collecteur.section ? fmt(collecteur.section)+' m²' : '—'}</span><span class="tag">saisi</span></div></div>
         </div>
       </div>
-    </div>
+    </div>`}
     <div class="tblwrap">${tableAir(g)}</div>
-    <div class="card-body" style="padding-top:0"><div class="note">Chaque ligne donne la vitesse dans le conduit propre à la machine. La jauge affiche la vitesse dans la gaine collectrice du groupe. Ni les vitesses ni les sections ne s'additionnent : seuls les débits et les surfaces d'entrée d'air se cumulent.</div></div>
+    ${aucuneGainee ? '' : `<div class="card-body" style="padding-top:0"><div class="note">Chaque ligne donne la vitesse dans le conduit propre à la machine. La jauge affiche la vitesse dans la gaine collectrice du groupe. Ni les vitesses ni les sections ne s'additionnent : seuls les débits et les surfaces d'entrée d'air se cumulent.</div></div>`}
   </div>`;
 }
 
@@ -2768,6 +2861,24 @@ function bind(){
   });
 }
 
+/* nom du technicien tiré de l'adresse e-mail connectée : prenom.nom@kaeser.com -> « Prenom Nom » */
+function nomDepuisEmail(email){
+  const local = String(email || '').split('@')[0];
+  return local.split(/[._+\-\s]+/).map(x => x.replace(/\d+/g, '')).filter(Boolean)
+    .map(x => x.charAt(0).toLocaleUpperCase('fr') + x.slice(1).toLocaleLowerCase('fr')).join(' ');
+}
+/* renseigne le technicien s'il est vide (fiche vierge, nouveau chantier) ; ne remplace jamais une saisie */
+function techAuto(){
+  if (S.s_tech) return;
+  const A = window.MER_AUTH, u = A && A.current && A.current();
+  const nom = nomDepuisEmail(u && u.email);
+  const el = $('#s_tech');
+  if (!nom || !el) return;
+  el.value = nom;
+  el.dispatchEvent(new Event('input'));
+}
+window.techAuto = techAuto;
+
 function paint(){
   fill('#s_neutre', NEUTRE, S.s_neutre, '— non identifié —');
   fill('#s_grille', GRILLES, S.s_grille);
@@ -2775,6 +2886,7 @@ function paint(){
   syncRacc();
   $('#dl_tech').innerHTML = CAT.t.map(t => `<option value="${esc(t)}">`).join('');
   bind(); segments();
+  techAuto();
   const dg = $('#dangerAcces');
   const majDg = () => { const f = $('#f_dangerTxt'); if (f) f.classList.toggle('hidden', !S.s_danger); };
   if (dg){ dg.checked = !!S.s_danger; majDg(); dg.onchange = () => { S.s_danger = dg.checked; majDg(); save(); }; }
@@ -3020,7 +3132,8 @@ async function importerOrdre(file){
 
 /* ===================== actions ===================== */
 function wire(){
-  $('#addMachine').onclick = () => { S.machines.push(newMachine()); TAB='machines'; touch(); };
+  $('#addMachine').onclick = () => { S.machines.push(newMachine()); TAB='machines'; touch();
+    requestAnimationFrame(() => { const e = $('#machinesEnAttente'); if (e) e.scrollIntoView({behavior:'smooth', block:'end'}); }); };
   $('#btnPrint').onclick = apercuPdf;
   $('#pdfClose').onclick = pdfFermer;
   $('#pdfSave').onclick = pdfEnregistrer;
@@ -3711,6 +3824,7 @@ function admWire(){
     show('#authWho', !!s); show('#authOut', !!s);
     q('#authWho').textContent = s ? (s.name || s.email) : '';
     q('#authWho').title = s ? s.email : '';
+    if (s && window.techAuto) window.techAuto();
   }
   function entrer(s){
     ecrire(s); enAttente = null; majBarre(s);
