@@ -3727,16 +3727,17 @@ function editRep(id){
   if (r && P().nodes.some(o => o.id !== id && t[o.id] === r)) pidMsg('Attention : le repère ' + r + ' est déjà utilisé par un autre composant.', 'warn');
 }
 function listeComp(p){ const t = reperes(p); return p.nodes.filter(n => n.t !== 'reseau').map(n => ({ n, rep: t[n.id] || '\u2014' })); }
+const sigListe = L => L.map(x => x.n.id + '|' + x.rep + '|' + x.n.l + '|' + (x.n.ref || '') + '|' + (x.n.sn || '')).join(';');
 let lstSig = '';
 function lst(force){
   const el = document.getElementById('pidList'); if (!el) return;
-  const L = listeComp(P()), sig = L.map(x => x.n.id + '|' + x.rep + '|' + x.n.l + '|' + (x.n.ref || '') + '|' + (x.n.sn || '')).join(';');
+  const L = listeComp(P()), sig = sigListe(L);
   if (!force && sig === lstSig) return; lstSig = sig;
   const nb = {}; L.forEach(x => { if (x.rep !== '\u2014') nb[x.rep] = (nb[x.rep] || 0) + 1; });
   const inp = (n, k, ph) => `<input type="text" data-f="${k}" data-id="${esc(n.id)}" value="${esc(n[k] || '')}" placeholder="${esc(ph)}" autocomplete="off">`;
   const repIn = x => { const d = nb[x.rep] > 1; return `<input type="text" data-f="rep" data-id="${esc(x.n.id)}" value="${esc(x.rep === '\u2014' ? '' : x.rep)}" placeholder="\u2014" autocomplete="off" title="${d ? 'Repère en double' : 'Modifier le repère'}" style="width:52px;font-weight:700;text-transform:uppercase${d ? ';border-color:#DC2626;background:#FEF2F2' : ''}">`; };
   el.innerHTML = L.length ? '<div class="pidlt">Composants de l\u2019installation</div><table><thead><tr><th>Rep.</th><th>Composant</th><th>R\u00e9f\u00e9rence</th><th>N\u00b0 de s\u00e9rie</th></tr></thead><tbody>'
-    + L.map(x => `<tr><td>${repIn(x)}</td><td>${esc(x.n.l)}</td><td>${inp(x.n, 'ref', '')}</td><td>${inp(x.n, 'sn', '')}</td></tr>`).join('') + '</tbody></table>' : '';
+    + L.map(x => `<tr><td>${repIn(x)}</td><td>${inp(x.n, 'l', 'Composant')}</td><td>${inp(x.n, 'ref', '')}</td><td>${inp(x.n, 'sn', '')}</td></tr>`).join('') + '</tbody></table>' : '';
 }
 function listePdf(p, opt){
   const L = listeComp(p); if (!L.length) return '';
@@ -3968,7 +3969,7 @@ function init(){
     });
   }
   const pl = document.getElementById('pidList');
-  if (pl) pl.onchange = e => { const i = e.target.closest('input[data-id]'); if (!i) return; const n = node(i.dataset.id); if (!n) return; if (i.dataset.f === 'rep'){ setRep(n, i.value); commit(); draw(); lst(true); return; } n[i.dataset.f] = i.value.trim(); commit(); };
+  if (pl) pl.onchange = e => { const i = e.target.closest('input[data-id]'); if (!i) return; const n = node(i.dataset.id); if (!n) return; if (i.dataset.f === 'rep'){ setRep(n, i.value); commit(); draw(); lst(true); return; } if (i.dataset.f === 'l'){ const v = i.value.trim(); if (!v){ i.value = n.l || ''; return; } n.l = v; i.value = v; commit(); cv.innerHTML = svg(P(), true); bar(); lstSig = sigListe(listeComp(P())); return; } n[i.dataset.f] = i.value.trim(); commit(); };
   try { completer(); } catch(e){}
   pal(); prev(); lst(true);
 }
