@@ -435,6 +435,32 @@ input:disabled::placeholder{color:var(--ink-3);font-style:italic}
 /* ---------- aperçu PDF (fenêtre) ---------- */
 .pdfov{position:fixed;inset:0;z-index:200;background:rgba(15,23,42,.65);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:16px}
 .pdfov.hidden{display:none !important}
+
+/* ---------- calcul de la surface d'entrée d'air (longueur × largeur) ---------- */
+#s_surfmes,input[data-k="gaineMes"],input[data-c="c_gaineMes"]{-moz-appearance:textfield;appearance:textfield;cursor:pointer}
+#s_surfmes::-webkit-outer-spin-button,#s_surfmes::-webkit-inner-spin-button,input[data-k="gaineMes"]::-webkit-outer-spin-button,input[data-k="gaineMes"]::-webkit-inner-spin-button,input[data-c="c_gaineMes"]::-webkit-outer-spin-button,input[data-c="c_gaineMes"]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+#s_surfmes:focus,input[data-k="gaineMes"]:focus,input[data-c="c_gaineMes"]:focus{cursor:text}
+input[data-c="c_gaineMes"]:disabled{cursor:not-allowed}
+.sfov{position:fixed;inset:0;z-index:210;background:rgba(15,23,42,.35);display:flex;align-items:center;justify-content:center;padding:16px}
+.sfov.hidden{display:none !important}
+/* PDF : les tableaux tiennent dans la largeur de la page */
+html.pdf-print .tblwrap{overflow:visible !important;max-width:100% !important;border:0}
+html.pdf-print .tblwrap > .tbl, html.pdf-print .tbl{min-width:0 !important;width:100% !important;max-width:100% !important;table-layout:fixed;font-size:8.5px !important}
+html.pdf-print .tbl th, html.pdf-print .tbl td{padding:2px 3px !important;white-space:normal !important;overflow-wrap:anywhere;letter-spacing:0 !important;font-size:8.5px !important}
+html.pdf-print .tbl th{font-size:7px !important;line-height:1.2;overflow-wrap:break-word}
+html.pdf-print .tbl input, html.pdf-print .tbl select{width:100% !important;max-width:70px;min-width:0 !important;padding:1px 2px !important;font-size:8.5px !important}
+html.pdf-print .tbl .msg{font-size:7px !important;min-height:0}
+html.pdf-print main, html.pdf-print main .card, html.pdf-print main .grid > *{min-width:0 !important;max-width:100% !important}
+@media screen{html:not(.pdf-print) #panel-schema>.card.replie :is(#pidPal,#pidBar .pidhelp,#pidBar .pidlg){display:none !important}}
+.sfbox{background:var(--surface);border:1px solid var(--line);border-radius:16px;width:min(420px,100%);overflow:hidden;box-shadow:0 25px 50px -12px rgba(0,0,0,.35)}
+.sfhead{background:#1E2328;color:#fff;padding:13px 18px;border-bottom:3px solid #FFD100;font-family:var(--sans);font-size:14.5px;font-weight:700}
+.sfbody{padding:16px 18px 6px;display:flex;flex-direction:column;gap:12px}
+.sfrow{display:grid;grid-template-columns:1fr 1fr 90px;gap:10px;align-items:end}
+.sfres{font-family:var(--mono);font-size:13px;color:var(--ink-2);background:#F8FAFC;border:1px solid var(--line);border-left:4px solid #FFD100;border-radius:var(--r-sm);padding:10px 14px}
+.sfres b{color:var(--ink);font-size:15px}
+.sfres.cur{font-size:11.5px;padding:6px 12px;border-left-color:var(--line)}
+.sfact{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;padding:12px 18px 16px}
+.sfact .btn:disabled{opacity:.45;cursor:not-allowed}
 .pdfbox{background:var(--surface);border:1px solid var(--line);border-radius:16px;width:min(980px,100%);height:min(94vh,100%);display:flex;flex-direction:column;overflow:hidden;box-shadow:0 25px 50px -12px rgba(0,0,0,.35)}
 .pdfhead{display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:12px 18px;border-bottom:2px solid #FFD100;background:#1E2328;color:#fff}
 .pdfhead h3{margin:0;font-family:var(--sans);font-size:14.5px;font-weight:700;flex:1 1 auto;min-width:120px}
@@ -958,6 +984,7 @@ input.miss:not(:disabled)::placeholder,textarea.miss:not(:disabled)::placeholder
         <span>Schéma de l'installation</span>
         <span class="hint print-only">Pictogrammes et liaisons · repris dans le rapport PDF</span>
         <span class="pidact no-print" id="pidHeadAct">
+          <button type="button" class="btn" id="pidToggle" aria-expanded="true" onclick="const r=this.closest('.card').classList.toggle('replie');this.textContent=r?'Afficher les outils':'Masquer les outils';this.setAttribute('aria-expanded',!r)">Masquer les outils</button>
           <button type="button" class="btn ghost" data-a="tpl">Chaîne type</button>
           <button type="button" class="btn ghost" data-a="mac">Générer depuis l'ordre SAP</button>
           <button type="button" class="btn ghost" data-a="clrl">Effacer les lignes</button>
@@ -1140,6 +1167,27 @@ input.miss:not(:disabled)::placeholder,textarea.miss:not(:disabled)::placeholder
     </div>
   </div>
 </div>
+<div class="sfov hidden no-print" id="sfOv" role="dialog" aria-modal="true" aria-labelledby="sfTitle">
+  <div class="sfbox">
+    <div class="sfhead" id="sfTitle">Surface d'entrée d'air : longueur × largeur</div>
+    <div class="sfbody">
+      <div class="f" id="sfShapeF"><label for="sfShape"><span class="lt">Forme de la section</span></label><select id="sfShape"><option value="rect">Rectangulaire</option><option value="circ">Circulaire</option></select></div>
+      <div class="sfrow">
+        <div class="f"><label for="sfL"><span class="lt" id="sfLlab">Longueur</span></label><input id="sfL" type="text" inputmode="none" autocomplete="off" placeholder="0"></div>
+        <div class="f" id="sfWf"><label for="sfW"><span class="lt">Largeur</span></label><input id="sfW" type="text" inputmode="none" autocomplete="off" placeholder="0"></div>
+        <div class="f"><label for="sfU"><span class="lt">Unité</span></label><select id="sfU" disabled aria-label="Unité (fixe)" title="Unité fixe : mm"><option value="mm" selected>mm</option></select></div>
+      </div>
+      <div class="sfres" id="sfRes" aria-live="polite">Saisissez les deux dimensions</div>
+      <div class="sfres cur hidden" id="sfCur"></div>
+    </div>
+    <div class="sfact">
+      <button type="button" class="btn" id="sfDirect">Saisir directement</button>
+      <button type="button" class="btn" id="sfCancel">Annuler</button>
+      <button type="button" class="btn primary" id="sfOk" disabled>Valider</button>
+    </div>
+  </div>
+</div>
+
 <div class="pdfov hidden no-print" id="pdfOv" role="dialog" aria-modal="true" aria-label="Aperçu du rapport PDF">
   <div class="pdfbox">
     <div class="pdfhead">
@@ -1498,6 +1546,51 @@ function rognerCanvas(canvas, echelle){
   }
 }
 
+/* PDF : aucun champ ne doit être tranché par un saut de page */
+function calerPdf(travail){
+  /* bloc collé à gauche : centré, la barre de défilement du navigateur le décalait et rognait le bord droit */
+  Object.assign(travail.prop.container.style, { left:'0', right:'auto', margin:'0' });
+}
+function paginerPdf(travail, echelle){
+  const racine = travail.prop.container.firstElementChild || travail.prop.container;
+  const ratio = travail.prop.pageSize.inner.ratio;
+  const H = Math.floor(Math.floor(travail.prop.container.getBoundingClientRect().width * echelle) * ratio) / echelle;
+  const SEL = '.card > h2, .ghead, .mhead, .sect, .sub, .implant, .f, .chk, .spec, .gauge, .finding, .tbl tr, #panel-schema .card, #pidPrev svg, img';
+  const TITRE = 'h2, h3, h4, .ghead, .mhead, .sect, .sub';
+  for (let n = 0; n < 400; n++){
+    const y0 = travail.prop.container.getBoundingClientRect().top;
+    let cible = null, haut = Infinity;
+    racine.querySelectorAll(SEL).forEach(el => {
+      const r = el.getBoundingClientRect(), t = r.top - y0, b = r.bottom - y0;
+      if (r.height > 1 && r.height < H * .9 && Math.floor(t / H) !== Math.floor((b - 1) / H) && t < haut){ cible = el; haut = t; }
+    });
+    if (!cible) return;
+    const limite = (Math.floor(haut / H) + 1) * H;
+    let el = cible;
+    for (;;){
+      const p = el.parentElement;
+      if (getComputedStyle(p).display.includes('grid') || getComputedStyle(p).display === 'flex' && getComputedStyle(p).flexDirection === 'row'){
+        /* on déplace toute la rangée, ou le bloc qui la contient */
+        if (getComputedStyle(p).display.includes('grid')){
+          const top = el.getBoundingClientRect().top;
+          while (el.previousElementSibling && Math.abs(el.previousElementSibling.getBoundingClientRect().top - top) < 4) el = el.previousElementSibling;
+          if (el === p.firstElementChild) { el = p; continue; }
+        } else { el = p; continue; }
+      }
+      const prec = el.previousElementSibling;
+      if (prec && prec.matches(TITRE)){ el = prec; continue; }           /* le titre suit son contenu */
+      if (!prec && p !== racine && el.getBoundingClientRect().top - p.getBoundingClientRect().top < 40){ el = p; continue; }
+      break;
+    }
+    const trou = limite - (el.getBoundingClientRect().top - y0) + 8;
+    if (trou <= 0 || trou > H * .9){ cible.style.breakInside = 'avoid'; return; }
+    let cale;
+    if (el.tagName === 'TR'){ cale = document.createElement('tr'); cale.innerHTML = `<td colspan="20" style="height:${trou}px;padding:0;border:0"></td>`; }
+    else { cale = document.createElement('div'); cale.style.cssText = `height:${trou}px;grid-column:1/-1;margin:0;padding:0`; }
+    el.parentElement.insertBefore(cale, el);
+  }
+}
+
 async function genererPdfBlob(echelle){
   if (typeof html2pdf === 'undefined'){
     throw new Error("bibliothèque PDF non chargée : le fichier index.html a été tronqué ou modifié, récupérez-en une copie intacte.");
@@ -1522,10 +1615,13 @@ async function genererPdfBlob(echelle){
       /* on ne protège plus que les petits blocs : interdire la coupure des
          cartes entières faisait basculer chaque carte sur la page suivante et
          laissait la moitié de chaque feuille vide. */
-      pagebreak: { mode:['css','legacy'], avoid:['#panel-schema .card','.chk','.finding','.f','.gauge','.mhead','.ghead'] }
+      pagebreak: { mode:[] }
     };
     const travail = html2pdf().set(opt).from($('main'));
     try {
+      await travail.toContainer();
+      calerPdf(travail);
+      paginerPdf(travail, opt.html2canvas.scale);
       await travail.toCanvas();
       travail.prop.canvas = rognerCanvas(travail.prop.canvas, opt.html2canvas.scale);
       return await travail.toPdf().outputPdf('blob');
@@ -1646,16 +1742,21 @@ async function envoyerSupport(){
       fichier: nomFichier('pdf'),
       expediteur: 'KAESER — Mise en route station'
     };
-    /* copie : adresse fixe éventuelle + responsable sécurité si la dangerosité est cochée */
-    const copies = [MAIL_CONFIG.cc, S.s_danger ? ADM.ccDanger : ''].filter(Boolean).join(',');
-    if (copies) payload.cc = copies;
-    const nbPj = PJ.length;
-    if (nbPj) payload.pieces = PJ.map(p => ({ nom: p.nom, type: p.type, data: p.data }));
+    if (MAIL_CONFIG.cc) payload.cc = MAIL_CONFIG.cc;
+    /* destinataires « dangerosité » : envoi séparé, avec le PDF seul */
+    const danger = (S.s_danger && ADM.ccDanger) ? { jeton: MAIL_CONFIG.jeton, to: ADM.ccDanger,
+      sujet: 'DANGEROSITÉ — ' + sujet, corps, pdf: b64, fichier: payload.fichier, expediteur: payload.expediteur } : null;
+    /* support : PDF + fichier source .json (+ pièces ajoutées à la main) */
+    const source = { nom: nomFichier('json'), type: 'application/json',
+      data: await blobToBase64(new Blob([JSON.stringify(S, null, 2)], { type: 'application/json' })) };
+    payload.pieces = [source].concat(PJ.map(p => ({ nom: p.nom, type: p.type, data: p.data })));
+    const nbPj = payload.pieces.length;
+    const enFileDanger = async () => { if (danger) await FileEnvoi.ajouter(danger, client + ' (dangerosité)'); };
     if (MAIL_CONFIG.dossier) payload.dossier = MAIL_CONFIG.dossier;
 
     /* hors connexion : on range le dossier dans la file, il partira seul */
     if (navigator.onLine === false){
-      await FileEnvoi.ajouter(payload, client); pjVider();
+      await FileEnvoi.ajouter(payload, client); await enFileDanger(); pjVider();
       msg.textContent = "Hors connexion : le dossier est enregistré et sera envoyé automatiquement dès le retour du réseau.";
       msg.classList.add('warn');
       await majFileUI();
@@ -1667,7 +1768,7 @@ async function envoyerSupport(){
       d = await postSupport(payload);
     } catch(eNet){
       if (eNet && eNet.reseau){
-        await FileEnvoi.ajouter(payload, client); pjVider();
+        await FileEnvoi.ajouter(payload, client); await enFileDanger(); pjVider();
         msg.textContent = "Connexion indisponible : le dossier est enregistré et sera envoyé automatiquement dès que le réseau reviendra.";
         msg.classList.add('warn');
         await majFileUI();
@@ -1678,7 +1779,16 @@ async function envoyerSupport(){
 
     msg.textContent = 'Envoyé au service support technique' + (d.lien ? ' (archivé sur le Drive).' : '.') + (nbPj ? (d.pieces === nbPj ? ' ' + nbPj + ' pièce(s) jointe(s) envoyée(s).' : ' ATTENTION : le serveur n\'a pas confirmé les pièces jointes (Apps Script à mettre à jour) — elles ne sont pas parties.') : '');
     pjVider();
-    msg.classList.add(nbPj && d.pieces !== nbPj ? 'warn' : 'ok');
+    let alerte = d.pieces !== nbPj;
+    if (danger){
+      try { await postSupport(danger); msg.textContent += ' PDF envoyé aussi aux destinataires dangerosité.'; }
+      catch(eD){
+        alerte = true;
+        if (eD && eD.reseau){ await enFileDanger(); await majFileUI(); msg.textContent += ' Envoi dangerosité mis en attente (réseau).'; }
+        else msg.textContent += ' ATTENTION : envoi dangerosité refusé (' + eD.message + ').';
+      }
+    }
+    msg.classList.add(alerte ? 'warn' : 'ok');
   } catch(err){
     const brut = err && err.message ? err.message : String(err);
     let txt = "Échec de l'envoi : " + brut;
@@ -1894,8 +2004,7 @@ const extrCommun = m => num(isSecheur(m) ? S.s_extrComm : S.c_extrComm);
 const CONTROLES = [
   ['ckBornes','Fixation des vis de la boîte à bornes', true],
   ['ckPhases','Ordre des phases', true],
-  ['ckVent','Sens de rotation du moto-ventilateur', false],
-  ['ckT11','Réglage du transformateur T11', false]
+  ['ckVent','Sens de rotation du moto-ventilateur', false]
 ];
 /* ordre des phases : sur les sécheurs, uniquement le frigorifique à partir de la gamme TE */
 const ordrePhases = m => {
@@ -1925,7 +2034,7 @@ const recyclageDe = m => enCommun(m) ? S.c_recyclage : m.recyclage;
 const controleDe = (m,k) => enCommun(m) ? S['c_'+k] : m[k];
 const gaineDeclaree = m => gainable(m) && gaineeDe(m) === 'Oui';
 const LIB_CTRL = { ckBornes:'serrage boîte à bornes', ckPhases:'ordre des phases',
-                   ckVent:'sens de rotation moto-ventilateur', ckT11:'réglage transformateur T11' };
+                   ckVent:'sens de rotation moto-ventilateur' };
 
 /* ===================== moteur de contrôle ===================== */
 function analyse(){
@@ -2299,7 +2408,7 @@ function machineCard(m, i, a){
           const v = num(m[x.cle]);
           const etat = v === null ? '' : (reglageOk(v, x.ref) ? 'ok' : 'bad');
           const lib = etat === 'ok' ? 'Conforme — référence' : (etat === 'bad' ? 'Écart à corriger — référence' : 'À vérifier — catalogue');
-          return `<div class="f"><label><span class="lt">Réglage ${x.nom}</span></label><input type="number" step="0.1" data-m="${m.id}" data-k="${x.cle}" value="${esc(m[x.cle])}" placeholder="${esc(fmt(x.ref))}"><div class="msg ${etat}">${lib} <b>${fmt(x.ref)}</b></div><label class="chk" style="padding:6px 0;border:0;gap:8px"><input type="checkbox" data-m="${m.id}" data-k="${x.ck}"${m[x.ck]?' checked':''}><span>Vérifié, réglé si besoin</span><span class="state">${m[x.ck]?'validé':'à faire'}</span></label></div>`;
+          return `<div class="f"><label><span class="lt">Réglage ${x.nom}${({ B25:' - Protection thermique moteur principal', F4:' - Protection moto-ventilateur', F11:' - Disjoncteur transformateur 400/230', F30:' - Protection compresseur frigorifique' })[x.nom] || ''}</span></label><input type="number" step="0.1" data-m="${m.id}" data-k="${x.cle}" value="${esc(m[x.cle])}" placeholder="${esc(fmt(x.ref))}"><div class="msg ${etat}">${lib} <b>${fmt(x.ref)}</b></div><label class="chk" style="padding:6px 0;border:0;gap:8px"><input type="checkbox" data-m="${m.id}" data-k="${x.ck}"${m[x.ck]?' checked':''}><span>Vérifié, réglé si besoin</span><span class="state">${m[x.ck]?'validé':'à faire'}</span></label></div>`;
         }).join('')}
       </div>`;
       })()}
@@ -2308,10 +2417,10 @@ function machineCard(m, i, a){
       <div class="f implant-wrap">
         <label><span class="lt">Distances autour de la machine <span class="u">mm</span></span></label>
         <div class="implant">
-          <input class="imp-in" style="left:36.850%;top:7.634%;width:26.590%;height:9.160%" data-m="${m.id}" data-k="dist1" value="${esc(m.dist1)}" inputmode="numeric" aria-label="Distance 1 (gauche) en mm">
-          <input class="imp-in" style="left:0.723%;top:47.837%;width:25.289%;height:9.160%" data-m="${m.id}" data-k="dist4" value="${esc(m.dist4)}" inputmode="numeric" aria-label="Distance 4 (arrière) en mm">
-          <input class="imp-in" style="left:74.277%;top:47.837%;width:25.289%;height:9.160%" data-m="${m.id}" data-k="dist2" value="${esc(m.dist2)}" inputmode="numeric" aria-label="Distance 2 (devant) en mm">
-          <input class="imp-in" style="left:36.850%;top:89.059%;width:26.590%;height:9.160%" data-m="${m.id}" data-k="dist3" value="${esc(m.dist3)}" inputmode="numeric" aria-label="Distance 3 (droite) en mm">
+          <input class="imp-in" style="left:36.850%;top:7.634%;width:26.590%;height:9.160%" data-m="${m.id}" data-k="dist1" value="${esc(m.dist1)}" inputmode="none" aria-label="Distance 1 (gauche) en mm">
+          <input class="imp-in" style="left:0.723%;top:47.837%;width:25.289%;height:9.160%" data-m="${m.id}" data-k="dist4" value="${esc(m.dist4)}" inputmode="none" aria-label="Distance 4 (arrière) en mm">
+          <input class="imp-in" style="left:74.277%;top:47.837%;width:25.289%;height:9.160%" data-m="${m.id}" data-k="dist2" value="${esc(m.dist2)}" inputmode="none" aria-label="Distance 2 (devant) en mm">
+          <input class="imp-in" style="left:36.850%;top:89.059%;width:26.590%;height:9.160%" data-m="${m.id}" data-k="dist3" value="${esc(m.dist3)}" inputmode="none" aria-label="Distance 3 (droite) en mm">
         </div>
       </div>
 
@@ -3611,6 +3720,7 @@ async function pdfSchema(echelle){
       html2canvas:{ scale: echelle || 2, useCORS:true, backgroundColor:'#ffffff', logging:false, scrollX:0, scrollY:0 },
       jsPDF:{ unit:'mm', format:'a4', orientation:'landscape', compress:true } };
     const travail = html2pdf().set(opt).from(w);
+    await travail.toContainer(); calerPdf(travail);
     await travail.toCanvas();
     const src = travail.prop.canvas, bv = bornesVerticalesCanvas(src);
     const pageW = src.width, pageH = Math.floor(pageW * travail.prop.pageSize.inner.ratio);
@@ -3659,7 +3769,7 @@ async function apercuSchema(){
 async function envoyerSchema(){
   if (!P().nodes.length) return pidMsg('Aucun schéma à envoyer : dessinez ou générez d\u2019abord l\u2019installation.', 'warn');
   if (!MAIL_CONFIG.url || !MAIL_CONFIG.jeton || !MAIL_CONFIG.destinataire) return pidMsg('Fonction non configurée : renseignez MAIL_CONFIG en tête du fichier.', 'bad');
-  if (!confirm('Envoyer uniquement le schéma (PDF) au service support technique ?')) return;
+  if (!confirm('Envoyer le schéma au service support technique (PDF + fichier .json)' + (S.s_danger && ADM.ccDanger ? ', et le PDF seul aux destinataires dangerosité' : '') + ' ?')) return;
   envoi = true; bar();
   try {
     pidMsg('Génération du PDF du schéma…');
@@ -3676,11 +3786,31 @@ async function envoyerSchema(){
     };
     if (MAIL_CONFIG.cc) payload.cc = MAIL_CONFIG.cc;
     if (MAIL_CONFIG.dossier) payload.dossier = MAIL_CONFIG.dossier;
-    const enFile = async txt => { await FileEnvoi.ajouter(payload, client + ' (schéma)'); pidMsg(txt, 'warn'); await majFileUI(); };
+    /* destinataires « dangerosité » : envoi séparé, PDF seul */
+    const danger = (S.s_danger && ADM.ccDanger) ? { jeton: MAIL_CONFIG.jeton, to: ADM.ccDanger,
+      sujet: 'DANGEROSITÉ — ' + payload.sujet,
+      corps: payload.corps + '\n\nATTENTION : dangerosité signalée sur la zone d\u2019accès à l\u2019entretien.'
+        + ((S.s_dangerTxt || '').trim() ? '\nContexte : ' + S.s_dangerTxt.trim() : ''),
+      pdf: payload.pdf, fichier: payload.fichier, expediteur: payload.expediteur } : null;
+    /* support : PDF + fichier source .json */
+    payload.pieces = [{ nom: nomFichier('json'), type: 'application/json',
+      data: await blobToBase64(new Blob([JSON.stringify(S, null, 2)], { type: 'application/json' })) }];
+    const enFileDanger = async () => { if (danger) await FileEnvoi.ajouter(danger, client + ' (schéma, dangerosité)'); };
+    const enFile = async txt => { await FileEnvoi.ajouter(payload, client + ' (schéma)'); await enFileDanger(); pidMsg(txt, 'warn'); await majFileUI(); };
     if (navigator.onLine === false) return await enFile('Hors connexion : le schéma est enregistré et sera envoyé automatiquement dès le retour du réseau.');
     try {
       const d = await postSupport(payload);
-      pidMsg('Schéma envoyé au service support technique' + (d.lien ? ' (archivé sur le Drive).' : '.'), 'ok');
+      let txt = 'Schéma envoyé au service support technique' + (d.lien ? ' (archivé sur le Drive).' : '.'), ton = 'ok';
+      if (d.pieces !== 1){ txt += ' ATTENTION : fichier .json non confirmé par le serveur.'; ton = 'warn'; }
+      if (danger){
+        try { await postSupport(danger); txt += ' PDF envoyé aussi aux destinataires dangerosité.'; }
+        catch(eD){
+          ton = 'warn';
+          if (eD && eD.reseau){ await enFileDanger(); await majFileUI(); txt += ' Envoi dangerosité mis en attente (réseau).'; }
+          else txt += ' ATTENTION : envoi dangerosité refusé (' + eD.message + ').';
+        }
+      }
+      pidMsg(txt, ton);
     } catch(eNet){
       if (eNet && eNet.reseau) return await enFile('Connexion indisponible : le schéma est enregistré et sera envoyé automatiquement dès que le réseau reviendra.');
       throw eNet;
@@ -3699,7 +3829,7 @@ function bar(){
     : bp ? `<span class="hint" style="flex:0 0 auto;font-weight:600;color:var(--ink)">By-pass (3 vannes d\'arrêt) — poignées orange : extrémités = longueur, point haut = hauteur ; glissez le trait pour le déplacer</span><button type="button" class="btn" data-a="bpflip">Retourner (haut / bas)</button><button type="button" class="btn" data-a="del">Supprimer</button>`
     : n ? `<button type="button" class="btn" data-a="ren">Renommer</button><button type="button" class="btn" data-a="rep">Repère</button><button type="button" class="btn${linkMode ? ' primary' : ''}" data-a="lnk">${linkMode ? 'Touchez un composant ou une ligne…' : 'Relier à…'}</button><button type="button" class="btn" data-a="del">Supprimer</button>`
     : l ? `<button type="button" class="btn" data-a="flu">Fluide : ${FL[l.f][1]}</button>${lc ? '<button type="button" class="btn" data-a="cx">Ajouter un coude</button>' : ''}${(l.c && l.c.length >= 3) ? '<button type="button" class="btn" data-a="cy">Retirer un coude</button>' : ''}${((l.c || typeof l.m === 'number' || l.e) || (lc && aq && typeof aq.cy === 'number')) ? '<button type="button" class="btn" data-a="coude">Coude automatique</button>' : ''}<button type="button" class="btn" data-a="del">Supprimer</button>`
-    : '<span class="hint">Touchez un pictogramme pour l\'ajouter. Glissez sur le fond blanc pour encadrer et déplacer plusieurs composants (Maj+clic pour ajouter/retirer). Touchez un trait : ses poignées orange déplacent chaque segment. Le bouton By-pass ajoute 3 vannes d\'arrêt, étirables (sélectionnez d\'abord un composant pour l\'entourer).</span>';
+    : '<span class="hint pidhelp">Touchez un pictogramme pour l\'ajouter. Glissez sur le fond blanc pour encadrer et déplacer plusieurs composants (Maj+clic pour ajouter/retirer). Touchez un trait : ses poignées orange déplacent chaque segment. Le bouton By-pass ajoute 3 vannes d\'arrêt, étirables (sélectionnez d\'abord un composant pour l\'entourer).</span>';
   const bm = document.getElementById('pidBtnMail');
   if (bm) bm.disabled = envoi;
   document.getElementById('pidBar').innerHTML = h + legend();
@@ -3736,7 +3866,7 @@ function editRep(id){
   if (r && P().nodes.some(o => o.id !== id && t[o.id] === r)) pidMsg('Attention : le repère ' + r + ' est déjà utilisé par un autre composant.', 'warn');
 }
 function listeComp(p){ const t = reperes(p); return p.nodes.filter(n => n.t !== 'reseau').map(n => ({ n, rep: t[n.id] || '\u2014' })); }
-const sigListe = L => L.map(x => x.n.id + '|' + x.rep + '|' + x.n.l + '|' + (x.n.ref || '') + '|' + (x.n.sn || '')).join(';');
+const sigListe = L => L.map(x => x.n.id + '|' + x.rep + '|' + x.n.l + '|' + (x.n.ref || '') + '|' + (x.n.sn || '') + '|' + (x.n.fab || '')).join(';');
 let lstSig = '';
 function lst(force){
   const el = document.getElementById('pidList'); if (!el) return;
@@ -3745,16 +3875,16 @@ function lst(force){
   const nb = {}; L.forEach(x => { if (x.rep !== '\u2014') nb[x.rep] = (nb[x.rep] || 0) + 1; });
   const inp = (n, k, ph) => `<input type="text" data-f="${k}" data-id="${esc(n.id)}" value="${esc(n[k] || '')}" placeholder="${esc(ph)}" autocomplete="off">`;
   const repIn = x => { const d = nb[x.rep] > 1; return `<input type="text" data-f="rep" data-id="${esc(x.n.id)}" value="${esc(x.rep === '\u2014' ? '' : x.rep)}" placeholder="\u2014" autocomplete="off" title="${d ? 'Repère en double' : 'Modifier le repère'}" style="width:52px;font-weight:700;text-transform:uppercase${d ? ';border-color:#DC2626;background:#FEF2F2' : ''}">`; };
-  el.innerHTML = L.length ? '<div class="pidlt">Composants de l\u2019installation</div><table><thead><tr><th>Rep.</th><th>Composant</th><th>R\u00e9f\u00e9rence</th><th>N\u00b0 de s\u00e9rie</th></tr></thead><tbody>'
-    + L.map(x => `<tr><td>${repIn(x)}</td><td>${inp(x.n, 'l', 'Composant')}</td><td>${inp(x.n, 'ref', '')}</td><td>${inp(x.n, 'sn', '')}</td></tr>`).join('') + '</tbody></table>' : '';
+  el.innerHTML = L.length ? '<div class="pidlt">Composants de l\u2019installation</div><table><thead><tr><th>Rep.</th><th>Composant</th><th>R\u00e9f\u00e9rence</th><th>N\u00b0 de s\u00e9rie</th><th>Fabricant</th></tr></thead><tbody>'
+    + L.map(x => `<tr><td>${repIn(x)}</td><td>${inp(x.n, 'l', 'Composant')}</td><td>${inp(x.n, 'ref', '')}</td><td>${inp(x.n, 'sn', '')}</td><td>${inp(x.n, 'fab', '')}</td></tr>`).join('') + '</tbody></table>' : '';
 }
 function listePdf(p, opt){
   const L = listeComp(p); if (!L.length) return '';
   const left = !!(opt && opt.align === 'left'), full = !!(opt && opt.full);
   const td = 'border:1px solid #CBD5E1;padding:1.5px 5px;font-size:8px;line-height:1.2';
   const tbl = arr => '<table style="border-collapse:collapse;width:100%"><thead><tr>'
-    + ['Rep.', 'Composant', 'R\u00e9f\u00e9rence', 'N\u00b0 de s\u00e9rie'].map(h => `<th style="${td};background:#F1F5F9;text-align:left">${h}</th>`).join('') + '</tr></thead><tbody>'
-    + arr.map(x => `<tr><td style="${td};white-space:nowrap"><b>${esc(x.rep)}</b></td><td style="${td};text-align:left">${esc(x.n.l)}</td><td style="${td};text-align:left">${esc(x.n.ref || '')}</td><td style="${td};text-align:left">${esc(x.n.sn || '')}</td></tr>`).join('') + '</tbody></table>';
+    + ['Rep.', 'Composant', 'R\u00e9f\u00e9rence', 'N\u00b0 de s\u00e9rie', 'Fabricant'].map(h => `<th style="${td};background:#F1F5F9;text-align:left">${h}</th>`).join('') + '</tr></thead><tbody>'
+    + arr.map(x => `<tr><td style="${td};white-space:nowrap"><b>${esc(x.rep)}</b></td><td style="${td};text-align:left">${esc(x.n.l)}</td><td style="${td};text-align:left">${esc(x.n.ref || '')}</td><td style="${td};text-align:left">${esc(x.n.sn || '')}</td><td style="${td};text-align:left">${esc(x.n.fab || '')}</td></tr>`).join('') + '</tbody></table>';
   const deuxCol = L.length > 7, mid = Math.ceil(L.length / 2);
   const corps = deuxCol
     ? `<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start">${tbl(L.slice(0, mid))}${tbl(L.slice(mid))}</div>`
@@ -4018,6 +4148,159 @@ function segments(){
 }
 
 const ALIAS = { s_tech2:'s_tech', s_date2:'s_date' };
+/* champs « section / surface » (entrée d'air, section de gaine mesurée, section de gaine collectrice) :
+   un clic ouvre un petit calcul longueur × largeur. Unité de saisie fixe : mm ; résultat en m².
+   La fenêtre ne se ferme pas au clic en dehors : uniquement via Valider, Annuler, Saisir directement ou Échap. */
+(function(){
+  const SEL = '#s_surfmes, input[data-k="gaineMes"], input[data-c="c_gaineMes"]';
+  let wasFocused = false, cible = null;
+  const ov = () => document.getElementById('sfOv');
+  const g  = id => document.getElementById(id);
+  const estChamp = t => !!(t && t.matches && t.matches(SEL));
+  const titre = el => {
+    if (el.id === 's_surfmes') return "Surface d'entrée d'air";
+    if (el.dataset && el.dataset.c === 'c_gaineMes') return 'Section de gaine collectrice';
+    return 'Section de gaine mesurée';
+  };
+  const rond = () => g('sfShape').value === 'circ';
+  const forme = () => {
+    const c = rond();
+    g('sfLlab').textContent = c ? 'Diamètre' : 'Longueur';
+    g('sfWf').style.display = c ? 'none' : '';
+    if (cible && cible.id !== 's_surfmes') g('sfTitle').textContent = titre(cible) + (c ? ' : diamètre' : ' : longueur × largeur');
+    maj();
+  };
+  const surf = () => {
+    if (rond()){
+      const D = num(g('sfL').value);
+      return (D === null || D <= 0) ? null : Math.round(Math.PI * Math.pow(D * 0.001, 2) / 4 * 10000) / 10000;
+    }
+    const L = num(g('sfL').value), W = num(g('sfW').value);
+    if (L === null || W === null || L <= 0 || W <= 0) return null;
+    return Math.round(L * 0.001 * W * 0.001 * 10000) / 10000; /* mm × mm -> m² */
+  };
+  const maj = () => {
+    const a = surf(), r = g('sfRes'), ok = g('sfOk');
+    ok.disabled = (a === null);
+    if (a === null){ r.textContent = rond() ? 'Saisissez le diamètre' : 'Saisissez les deux dimensions'; return; }
+    r.innerHTML = (rond() ? 'Ø ' + g('sfL').value.trim() : g('sfL').value.trim() + ' × ' + g('sfW').value.trim()) + ' mm = <b>' + String(a).replace('.', ',') + ' m²</b>';
+  };
+  const ferme = (focus) => {
+    ov().classList.add('hidden');
+    const el = cible; cible = null;
+    if (focus && el && el.isConnected){ el.focus(); try{ el.select(); }catch(_){} }
+  };
+  const valide = () => {
+    const a = surf(); if (a === null || !cible) return;
+    const el = cible;
+    el.value = String(a);
+    el.dispatchEvent(new Event('input', { bubbles:true }));
+    el.dispatchEvent(new Event('change', { bubbles:true }));
+    ferme(false);
+  };
+  const ouvre = (el) => {
+    cible = el; el.blur();
+    g('sfTitle').textContent = titre(el) + ' : longueur × largeur';
+    g('sfL').value = ''; g('sfW').value = ''; g('sfU').value = 'mm';
+    const cur = g('sfCur'), v = num(el.value);
+    if (v !== null){ cur.textContent = 'Valeur actuelle : ' + String(v).replace('.', ',') + ' m² (remplacée si vous validez)'; cur.classList.remove('hidden'); }
+    else cur.classList.add('hidden');
+    g('sfShape').value = 'rect';
+    g('sfShapeF').style.display = el.id === 's_surfmes' ? 'none' : '';
+    forme();
+    ov().classList.remove('hidden');
+    g('sfL').focus();
+  };
+  document.addEventListener('mousedown', e => { if (estChamp(e.target)) wasFocused = (document.activeElement === e.target); }, true);
+  document.addEventListener('click', e => {
+    const t = e.target;
+    if (estChamp(t)){ if (!t.disabled && !wasFocused) ouvre(t); return; }
+    if (!t || !t.id) return;
+    if (t.id === 'sfCancel') ferme(false);
+    else if (t.id === 'sfDirect') ferme(true);
+    else if (t.id === 'sfOk') valide();
+  });
+  document.addEventListener('input', e => { if (e.target && (e.target.id === 'sfL' || e.target.id === 'sfW')) maj(); });
+  document.addEventListener('change', e => { if (e.target && e.target.id === 'sfShape'){ forme(); g('sfL').focus(); } });
+  document.addEventListener('keydown', e => {
+    if (ov().classList.contains('hidden')) return;
+    if (e.key === 'Escape'){ e.preventDefault(); ferme(false); }
+    else if (e.key === 'Enter' && e.target.tagName !== 'BUTTON'){ e.preventDefault(); if (surf() !== null) valide(); else if (e.target.id === 'sfL' && !rond()) g('sfW').focus(); }
+  });
+})();
+
+/* pavé numérique pour les champs chiffrés. Les champs de section (calculateur) gardent leur fenêtre. */
+(function(){
+  const SEL = 'input[type="number"], input.imp-in[data-k^="dist"], #sfL, #sfW, #s_sap, #s_cs, input[data-k="emr"], input[data-k="protTaille"], input[data-k="protDdrSens"], input[data-k="p210"], input[data-k="cableUtil"]';
+  const SECTION = '#s_surfmes, input[data-k="gaineMes"], input[data-c="c_gaineMes"]';
+  const vise = t => !!(t && t.matches && t.matches(SEL) && !t.matches(SECTION) && !t.disabled && !t.readOnly);
+  let ov = null, cible = null, val = '', neuf = true;
+  const q = s => ov.querySelector(s);
+  const maj = () => { q('.npval').textContent = val || '—'; };
+  const ferme = () => { ov.classList.add('hidden'); cible = null; };
+  const valide = () => {
+    const el = cible; ferme();
+    if (!el) return;
+    let v = val.replace(/,$/, '');
+    if (v === '-') v = '';
+    el.value = el.type === 'number' ? v.replace(',', '.') : v;
+    el.dispatchEvent(new Event('input', { bubbles:true }));
+    el.dispatchEvent(new Event('change', { bubbles:true }));
+  };
+  const touche = k => {
+    if (k === 'ok') return valide();
+    if (k === 'annuler') return ferme();
+    if (neuf && /^[\d,]$/.test(k)) val = '';
+    neuf = false;
+    if (k === 'C') val = '';
+    else if (k === '⌫') val = val.slice(0, -1);
+    else if (k === '±') val = val.startsWith('-') ? val.slice(1) : '-' + val;
+    else if (k === 'x'){ if (val && !/[x,]$/.test(val)) val += 'x'; }
+    else if (k === ','){ const fin = val.split('x').pop(); if (!fin.includes(',')) val += (fin === '' || fin === '-') ? '0,' : ','; }
+    else if (val.length < 12) val += k;
+    maj();
+  };
+  const cree = () => {
+    ov = document.createElement('div');
+    ov.className = 'sfov hidden no-print';
+    ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true');
+    const b = (k, extra) => `<button type="button" class="btn" data-np="${k}" style="min-height:40px;font-size:17px;justify-content:center;${extra||''}">${k}</button>`;
+    ov.innerHTML = `<div class="sfbox" style="width:min(250px,100%)">
+      <div class="sfhead" style="display:flex;align-items:center;gap:8px;padding:8px 8px 8px 12px;font-size:12.5px"><span class="nptit" style="flex:1"></span>
+      <button type="button" data-np="annuler" aria-label="Fermer" style="background:none;border:0;color:#fff;font-size:22px;line-height:1;width:32px;height:32px;cursor:pointer">×</button></div>
+      <div style="padding:10px;display:grid;grid-template-columns:repeat(3,1fr);gap:6px">
+      <div class="sfres npval" aria-live="polite" style="grid-column:1/-1;font-size:18px;text-align:right;padding:6px 10px"></div>
+      ${['1','2','3','4','5','6','7','8','9',',','0','⌫','±','C'].map(k => k === '±' ? b(k).replace('class="btn"', 'class="btn npsp"') : b(k)).join('')}
+      <button type="button" class="btn primary" data-np="ok" style="min-height:40px;justify-content:center">Valider</button></div></div>`;
+    ov.addEventListener('click', e => { const t = e.target.closest('[data-np]'); if (t) touche(t.dataset.np); });
+    document.body.appendChild(ov);
+  };
+  const titre = el => {
+    if (el.id === 'sfL') return document.getElementById('sfLlab').textContent + ' (mm)';
+    if (el.id === 'sfW') return 'Largeur (mm)';
+    const l = el.closest('.f') && el.closest('.f').querySelector('label');
+    return el.getAttribute('aria-label') || (l && l.textContent.trim()) || el.title || el.placeholder || 'Saisie';
+  };
+  const ouvre = el => {
+    if (!ov) cree();
+    cible = el; val = String(el.value || '').replace('.', ','); neuf = true;
+    q('.nptit').textContent = titre(el);
+    /* câble posé : la touche x (4x70) remplace ± */
+    const sp = q('.npsp'), cable = el.dataset.k === 'cableUtil';
+    sp.dataset.np = sp.textContent = cable ? 'x' : '±';
+    el.blur(); maj(); ov.classList.remove('hidden'); q('[data-np="ok"]').focus();
+  };
+  /* avant la prise de focus : empêche le clavier du téléphone de s'ouvrir */
+  document.addEventListener('pointerdown', e => { if (vise(e.target)) e.target.setAttribute('inputmode', 'none'); }, true);
+  document.addEventListener('click', e => { if (vise(e.target)) ouvre(e.target); });
+  window.addEventListener('keydown', e => {
+    if (!cible){ if (e.key === 'Enter' && vise(e.target)){ e.preventDefault(); e.stopPropagation(); ouvre(e.target); } return; }
+    const k = /^\d$/.test(e.key) ? e.key : ({ ',':',', '.':',', '-':'±', x:'x', X:'x', '*':'x', Backspace:'⌫', Delete:'C', Escape:'annuler', Enter:'ok' })[e.key];
+    e.stopPropagation();
+    if (k){ e.preventDefault(); if (k === q('.npsp').dataset.np || (k !== 'x' && k !== '±')) touche(k); }
+  }, true);
+})();
+
 function bind(){
   $$('input[id^="s_"],input[id^="r_"],select[id^="s_"],select[id^="r_"],textarea[id^="s_"]').forEach(el => {
     const key = ALIAS[el.id] || el.id;
