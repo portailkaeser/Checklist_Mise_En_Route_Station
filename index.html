@@ -178,8 +178,9 @@ main{max-width:1240px;margin:0 auto;padding:20px 18px 92px}
 .g2{grid-template-columns:repeat(2,minmax(0,1fr))}
 .g3{grid-template-columns:repeat(3,minmax(0,1fr))}
 .g4{grid-template-columns:repeat(4,minmax(0,1fr))}
-@media (max-width:860px){.g3,.g4{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (max-width:560px){.g2,.g3,.g4{grid-template-columns:1fr}}
+.g5{grid-template-columns:repeat(5,minmax(0,1fr))}
+@media (max-width:860px){.g3,.g4,.g5{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.g2,.g3,.g4,.g5{grid-template-columns:1fr}}
 @media (min-width:561px){.f.span2{grid-column:span 2}}
 
 /* ---------- implantation de l'équipement ---------- */
@@ -275,6 +276,43 @@ input.miss::placeholder,textarea.miss::placeholder{color:var(--ink-3);opacity:1}
 .mhead button.x{appearance:none;background:#2D343C;border:1px solid #475569;color:#E2E8F0;border-radius:8px;padding:4px 10px;cursor:pointer;font-family:var(--sans);font-size:11.5px;font-weight:600}
 .mhead button.x:hover{border-color:#EF4444;background:#7F1D1D;color:#FEE2E2}
 .mbody{padding:16px}
+.mreglages.mcollapsed{display:none}
+/* réglages : valeur étroite, case « vérifié » sur la même ligne */
+.rowreg{display:flex;align-items:center;gap:10px}
+.f .rowreg > input{flex:none;width:84px}
+.rowreg > .chk{flex:1;min-width:0;padding:5px 8px;border:0;border-radius:8px;gap:8px}
+.rowreg > .chk .state{display:none}
+/* champ + case « Catalogue » */
+.rowcat{display:flex;align-items:center;gap:10px}
+.f .rowcat > input{flex:1;min-width:0}
+.f .multi > .cat{flex:none}
+.f .cat{display:inline-flex;align-items:center;gap:6px;flex:none;cursor:pointer;font-family:var(--sans);font-size:12px;font-weight:600;color:var(--ink-2);white-space:nowrap}
+.f .cat input{appearance:none;-webkit-appearance:none;width:17px;height:17px;padding:0;flex:none;border:1.5px solid var(--line-2);border-radius:5px;background:#fff;cursor:pointer;position:relative;margin:0}
+.f .cat input:checked{background:var(--ok);border-color:var(--ok)}
+.f .cat input:checked::after{content:"";position:absolute;left:5px;top:1.5px;width:4.5px;height:9px;border:2px solid #fff;border-top:0;border-left:0;transform:rotate(42deg)}
+.f .cat input:disabled{opacity:.45;cursor:not-allowed}
+.f .cat input:focus-visible{outline:2px solid #FFD100;outline-offset:2px}
+.f input.fromcat{background:#F1F5F9;color:var(--ink-2);cursor:default}
+@media print{.cat{display:none !important}}
+.pdf-print .cat{display:none !important}
+/* bandeaux repliables : un clic sur le titre ouvre / ferme la zone */
+.chev{flex:none;display:inline-block;width:0;height:0;border-left:6px solid currentColor;border-top:4px solid transparent;border-bottom:4px solid transparent;transition:transform .15s}
+[data-zt]{cursor:pointer;user-select:none}
+[data-zt][aria-expanded="true"] > .chev{transform:rotate(90deg)}
+.mhead[data-zt]:hover{background:#2A3038}
+.sect[data-zt]:hover{color:#000}
+.common > h4[data-zt]:hover{background:#FEF3C7}
+[data-zt]:focus-visible{outline:2px solid #FFD100;outline-offset:-2px}
+.mzone.zcollapsed > .zbody{display:none}
+.mzone.zcollapsed > .sect{margin-bottom:0;border-bottom-color:transparent}
+.common.zcollapsed > .common-body{display:none}
+.common.zcollapsed > h4{border-bottom-color:transparent}
+@media print{.chev{display:none !important}.mzone.zcollapsed > .zbody,.common.zcollapsed > .common-body{display:block !important}}
+.pdf-print .chev{display:none !important}
+.pdf-print .mzone.zcollapsed > .zbody,.pdf-print .common.zcollapsed > .common-body{display:block !important}
+
+@media print{.mreglages.mcollapsed{display:block !important}}
+.pdf-print .mreglages.mcollapsed{display:block !important}
 .sect{
   font-family:var(--sans);font-size:12px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;
   color:var(--ink);padding-bottom:6px;margin:10px 0 12px;border-bottom:1px solid var(--line);
@@ -724,14 +762,14 @@ html:not(.pdf-print) .chk{padding:7px 11px;gap:9px}
 html:not(.pdf-print) .chk input{width:17px;height:17px}
 html:not(.pdf-print) .chk input:checked::after{left:5px;top:1.5px;width:4.5px;height:9px;border-width:2px}
 html:not(.pdf-print) .chk .state{font-size:10.5px}
-html:not(.pdf-print) .mrow{margin-bottom:12px}
+html:not(.pdf-print) .mrow{margin-bottom:8px}
 html:not(.pdf-print) .mhead{padding:8px 14px;gap:10px}
 html:not(.pdf-print) .mhead .n{font-size:10.5px}
 html:not(.pdf-print) .mhead .t{font-size:14px}
 html:not(.pdf-print) .mhead .cool{font-size:10px;padding:2px 8px}
 html:not(.pdf-print) .mhead .st{font-size:10.5px;padding:2px 9px}
 html:not(.pdf-print) .mhead button.x{font-size:11px;padding:3px 9px}
-html:not(.pdf-print) .mbody{padding:12px 14px}
+html:not(.pdf-print) .mbody{padding:9px 14px 11px}
 html:not(.pdf-print) .sect{font-size:11px;margin:10px 0 8px;padding-bottom:4px;gap:7px}
 html:not(.pdf-print) .sect:first-child{margin-top:2px}
 html:not(.pdf-print) .gauge{margin-bottom:14px}
@@ -827,6 +865,7 @@ input.miss:not(:disabled)::placeholder,textarea.miss:not(:disabled)::placeholder
 .dchk input:checked{background:var(--bad);border-color:var(--bad);-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .dchk input:checked::after{content:"";position:absolute;left:4.5px;top:1px;width:4px;height:8px;border:2px solid #fff;border-top:0;border-left:0;transform:rotate(42deg)}
 .dchk input:focus-visible{outline:2px solid #FFD100;outline-offset:2px}
+.dchk-ok input:checked{background:#009a68;border-color:#009a68}
 
 /* catalogue : barres de défilement */
 .adm-body{min-height:0;overflow-x:scroll;overflow-y:auto}
@@ -880,10 +919,12 @@ input.miss:not(:disabled)::placeholder,textarea.miss:not(:disabled)::placeholder
 
 @media print{
   #panel-schema .card{break-inside:avoid !important;page-break-inside:avoid !important}
-  #pidPrev{display:flex;flex-direction:column;align-items:stretch}
+  #pidPrev{display:flex;flex-direction:column;align-items:stretch;min-width:0;overflow:visible}
+  #pidPrev > img{max-width:100% !important;height:auto !important;break-inside:avoid;page-break-inside:avoid}
 }
 .pdf-print #panel-schema .card{break-inside:avoid !important;page-break-inside:avoid !important}
-.pdf-print #pidPrev{display:flex;flex-direction:column;align-items:stretch}
+.pdf-print #pidPrev{display:flex;flex-direction:column;align-items:stretch;min-width:0;overflow:visible}
+.pdf-print #pidPrev > img{max-width:100% !important;height:auto !important}
 </style>
 </head>
 <body>
@@ -1018,41 +1059,50 @@ input.miss:not(:disabled)::placeholder,textarea.miss:not(:disabled)::placeholder
   <section id="panel-racc" role="tabpanel" class="hidden">
     <div class="card">
       <h2><span class="idx">07</span> Raccordement air comprimé</h2>
-      <div class="card-body grid g2">
-        <div class="f"><label><span class="lt">Liaison en sortie machine</span></label><select id="r_liaison"></select></div>
-        <div class="f"><label><span class="lt">Élément présent</span></label><select data-seg="r_liaisonok"></select></div>
-        <div class="f" id="f_compensateur"><label><span class="lt">Vis de réglage compensateur axial vérifiées</span></label><select data-seg="r_compensateur" data-na="1"></select></div>
-        <div class="f"><label><span class="lt">Vanne d'isolement présente</span></label><select data-seg="r_vanne"></select></div>
+      <div class="card-body">
+        <div class="sect" style="margin-top:0">Liaison en sortie machine</div>
+        <div class="checks">
+          <label class="chk"><input type="checkbox" data-liaison="Présence flexible de liaison"><span>Présence flexible de liaison</span><span class="state"></span></label>
+          <label class="chk"><input type="checkbox" data-liaison="Présence compensateur axial"><span>Présence compensateur axial</span><span class="state"></span></label>
+          <label class="chk" id="f_compensateur"><input type="checkbox" data-chk="r_compensateur"><span>Vis de réglage compensateur axial vérifiées</span><span class="state"></span></label>
+          <label class="chk"><input type="checkbox" data-chk="r_vanne"><span>Vanne d'isolement présente</span><span class="state"></span></label>
+        </div>
       </div>
     </div>
     <div class="card">
       <h2><span class="idx">08</span> Huile et premier démarrage</h2>
-      <div class="card-body grid g2">
-        <div class="f"><label><span class="lt">Appoint d'huile + rotation bloc au premier démarrage</span></label><select data-seg="r_huile"></select></div>
-        <div class="f"><label><span class="lt">Niveau d'huile vérifié</span></label><select data-seg="r_niveau"></select></div>
+      <div class="card-body">
+        <div class="checks">
+          <label class="chk"><input type="checkbox" data-chk="r_huile"><span>Appoint d'huile + rotation bloc au premier démarrage</span><span class="state"></span></label>
+          <label class="chk"><input type="checkbox" data-chk="r_niveau"><span>Niveau d'huile vérifié</span><span class="state"></span></label>
+        </div>
       </div>
     </div>
     <div class="card">
       <h2><span class="idx">09</span> Stockage et traitement d'air comprimé</h2>
-      <div class="card-body grid g2">
-        <div class="f"><label><span class="lt">Vanne isolement réservoir d'air comprimé</span></label><select data-seg="r_vanneres"></select></div>
-        <div class="f"><label><span class="lt">Vanne by-pass réservoir d'air comprimé</span></label><select data-seg="r_bypassres"></select></div>
-        <div class="f"><label><span class="lt">Vanne isolement sécheur</span></label><select data-seg="r_vannesech"></select></div>
-        <div class="f"><label><span class="lt">Vanne by-pass sécheur</span></label><select data-seg="r_bypasssech"></select></div>
-        <div class="f"><label><span class="lt">Vanne isolement filtres</span></label><select data-seg="r_vannefilt"></select></div>
-        <div class="f"><label><span class="lt">Vanne by-pass filtres</span></label><select data-seg="r_bypassfilt"></select></div>
+      <div class="card-body">
+        <div class="checks">
+          <label class="chk"><input type="checkbox" data-chk="r_vanneres"><span>Vanne isolement réservoir d'air comprimé</span><span class="state"></span></label>
+          <label class="chk"><input type="checkbox" data-chk="r_bypassres"><span>Vanne by-pass réservoir d'air comprimé</span><span class="state"></span></label>
+          <label class="chk"><input type="checkbox" data-chk="r_vannesech"><span>Vanne isolement sécheur</span><span class="state"></span></label>
+          <label class="chk"><input type="checkbox" data-chk="r_bypasssech"><span>Vanne by-pass sécheur</span><span class="state"></span></label>
+          <label class="chk"><input type="checkbox" data-chk="r_vannefilt"><span>Vanne isolement filtres</span><span class="state"></span></label>
+          <label class="chk"><input type="checkbox" data-chk="r_bypassfilt"><span>Vanne by-pass filtres</span><span class="state"></span></label>
+        </div>
       </div>
     </div>
     <div class="card">
       <h2><span class="idx">10</span> Évacuation des condensats</h2>
       <div class="card-body">
-        <div class="grid g2">
-          <div class="f"><label><span class="lt">Collecteur de condensat présent</span></label><select data-seg="r_collecteur"></select></div>
+        <div class="checks">
+          <label class="chk"><input type="checkbox" data-chk="r_collecteur"><span>Collecteur de condensat présent</span><span class="state"></span></label>
+          <label class="chk"><input type="checkbox" data-chk="r_pente"><span>Pente du collecteur &gt; 1 % vers le traitement</span><span class="state"></span></label>
+          <label class="chk"><input type="checkbox" data-chk="r_colcygne"><span>Col de cygne sur chaque point de purge</span><span class="state"></span></label>
+          <label class="chk"><input type="checkbox" data-chk="r_hauteur"><span>Hauteur conduite évacuation purgeur &lt; 5 m</span><span class="state"></span></label>
+        </div>
+        <div class="grid g2" style="margin-top:14px">
           <div class="f"><label><span class="lt">Diamètre du collecteur <span class="u">mm</span></span></label><input id="r_diamcoll" type="number" step="1"></div>
-          <div class="f"><label><span class="lt">Pente du collecteur &gt; 1 % vers le traitement</span></label><select data-seg="r_pente"></select></div>
           <div class="f"><label><span class="lt">Diamètre conduite d'évacuation purgeur <span class="u">mm</span></span></label><input id="r_diampurg" type="number" step="1"></div>
-          <div class="f"><label><span class="lt">Col de cygne sur chaque point de purge</span></label><select data-seg="r_colcygne"></select></div>
-          <div class="f"><label><span class="lt">Hauteur conduite évacuation purgeur &lt; 5 m</span></label><select data-seg="r_hauteur"></select></div>
         </div>
       </div>
     </div>
@@ -1089,6 +1139,15 @@ input.miss:not(:disabled)::placeholder,textarea.miss:not(:disabled)::placeholder
         <button class="btn" id="btnJson">Exporter le dossier (.json)</button>
         <button class="btn" id="btnImport">Rouvrir un dossier</button>
         <input type="file" id="fileImport" accept=".json" class="hidden">
+      </div>
+      <div class="card-body" style="padding-top:0;padding-bottom:0">
+        <div id="driveInfo" style="margin-top:0;font-weight:600">Créer un répertoire sur le Drive <small id="driveNom" style="font-weight:400;color:var(--muted,#64748b)"></small></div>
+        <div class="driveTools" id="driveTools" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px">
+          <button type="button" class="btn" id="btnDrivePj">+ Charger des photos dans le répertoire Drive</button>
+          <button type="button" class="btn" id="btnDriveOpen" hidden>Ouvrir le répertoire</button>
+          <input type="file" id="fileDrive" multiple accept="image/*,.pdf" class="hidden">
+          <span class="pjhint">Envoi direct sur le Drive, sans passer par le mail</span>
+        </div>
       </div>
       <div class="card-body mailbar" style="padding-top:0">
         <span class="mailmsg" id="mailMsg"></span>
@@ -1240,7 +1299,10 @@ const MAIL_CONFIG = {
   jeton: '1:722912603647:web:4bb3ac1a6fa30338a7cbcb',
   destinataire: 'supporttechnique.france@kaeser.com',
   cc: '',
-  dossier: ''
+  dossier: '',
+  /* Drive : dossier parent dans lequel créer un sous-dossier « CS n° + client »
+     (case « Créer un répertoire sur le Drive » de la section Sortie) */
+  dossierParent: '1enrvggjB7_vy1pDmRyIIVhDsCKii6MsY'
 };
 
 /* ===================== Google Sheets du catalogue (import / export) =====================
@@ -1555,7 +1617,7 @@ function paginerPdf(travail, echelle){
   const racine = travail.prop.container.firstElementChild || travail.prop.container;
   const ratio = travail.prop.pageSize.inner.ratio;
   const H = Math.floor(Math.floor(travail.prop.container.getBoundingClientRect().width * echelle) * ratio) / echelle;
-  const SEL = '.card > h2, .ghead, .mhead, .sect, .sub, .implant, .f, .chk, .spec, .gauge, .finding, .tbl tr, #panel-schema .card, #pidPrev svg, img';
+  const SEL = '.card > h2, .ghead, .mhead, .sect, .sub, .implant, .f, .chk, .spec, .gauge, .finding, .tbl tr, #panel-schema .card, #pidPrev svg, #pidPrev img, img';
   const TITRE = 'h2, h3, h4, .ghead, .mhead, .sect, .sub';
   for (let n = 0; n < 400; n++){
     const y0 = travail.prop.container.getBoundingClientRect().top;
@@ -1700,6 +1762,79 @@ function pjWire(){
   };
 }
 
+/* nom du répertoire Drive : « CS <n°> - <client> » (caractères interdits retirés) */
+function nomDossierDrive(){
+  const propre = t => String(t || '').replace(/[\\/:*?"<>|#%]+/g, ' ').replace(/\s+/g, ' ').trim();
+  const cs = propre(S.s_cs), cli = propre(S.s_client);
+  return ['CS' + (cs ? ' ' + cs : ''), cli].filter(Boolean).join(' - ');
+}
+/* le répertoire est créé automatiquement dès qu'un n° CS est renseigné (section 01 Station) */
+const driveActif = () => !!String(S.s_cs || '').trim();
+function majDriveNom(){
+  const el = $('#driveNom'); if (!el) return;
+  el.textContent = driveActif() ? '« ' + nomDossierDrive() + ' »' : '(renseigner le n° CS en section 01)';
+  const t = $('#driveTools'); if (t) t.hidden = !driveActif();
+  const o = $('#btnDriveOpen'); if (o) o.hidden = !(driveActif() && S.s_driveLien);
+}
+/* chargement direct de photos dans le répertoire (par lots, sans mail) */
+async function chargerDrive(files){
+  const msg = $('#mailMsg'), btn = $('#btnDrivePj');
+  msg.className = 'mailmsg';
+  const nom = nomDossierDrive();
+  if (!(S.s_cs || S.s_client)){
+    msg.textContent = 'Renseignez le n° CS ou le nom du client avant de charger des photos.'; msg.classList.add('bad'); return;
+  }
+  if (navigator.onLine === false){
+    msg.textContent = 'Hors connexion : le chargement direct sur le Drive nécessite le réseau.'; msg.classList.add('warn'); return;
+  }
+  btn.disabled = true;
+  let ok = 0; const refus = [];
+  try{
+    let lot = [], taille = 0;
+    const envoyerLot = async () => {
+      if (!lot.length) return;
+      const r = await postSupport({ jeton: MAIL_CONFIG.jeton, action: 'drive_ajout',
+        dossierParent: MAIL_CONFIG.dossierParent, sousDossier: nom, fichiers: lot }, 120000);
+      ok += r.ajoutes || 0;
+      if (r.sousDossierLien){ S.s_driveLien = r.sousDossierLien; save(); majDriveNom(); }
+      lot = []; taille = 0;
+    };
+    let i = 0;
+    for (const f of files){
+      i++;
+      msg.textContent = 'Chargement sur le Drive… (' + i + '/' + files.length + ')';
+      try{
+        let blob = f, n = f.name;
+        if (/^image\//.test(f.type)){
+          blob = await pjReduireImage(f);
+          if (blob !== f) n = n.replace(/\.[^.]+$/, '') + '.jpg';
+        }
+        const data = await blobToBase64(blob);
+        if (taille + data.length > 9 * 1024 * 1024) await envoyerLot();
+        lot.push({ nom: n, type: blob.type || f.type || 'application/octet-stream', data });
+        taille += data.length;
+      } catch(e){ if (e && e.message && !/Lecture/.test(e.message)) throw e; refus.push(f.name); }
+    }
+    await envoyerLot();
+    msg.textContent = ok + ' fichier(s) ajouté(s) au répertoire Drive « ' + nom + ' ».'
+      + (refus.length ? ' Non lus : ' + refus.join(', ') + '.' : '');
+    msg.classList.add(refus.length ? 'warn' : 'ok');
+  } catch(err){
+    const brut = err && err.message ? err.message : String(err);
+    msg.textContent = 'Échec du chargement sur le Drive' + (ok ? ' (' + ok + ' fichier(s) déjà ajouté(s))' : '') + ' : ' + brut
+      + (/action|Destinataire/i.test(brut) ? ' — Apps Script à mettre à jour.' : '');
+    msg.classList.add('bad');
+  } finally { btn.disabled = false; }
+}
+function driveWire(){
+  const b = $('#btnDrivePj'), fi = $('#fileDrive'), o = $('#btnDriveOpen');
+  if (b && fi){
+    b.onclick = () => fi.click();
+    fi.onchange = async () => { const fs = Array.from(fi.files); fi.value = ''; if (fs.length) await chargerDrive(fs); };
+  }
+  if (o) o.onclick = () => { if (S.s_driveLien) window.open(S.s_driveLien, '_blank', 'noopener'); };
+}
+
 async function envoyerSupport(){
   const msg = $('#mailMsg'), btn = $('#btnMail');
   msg.className = 'mailmsg';
@@ -1753,6 +1888,12 @@ async function envoyerSupport(){
     const nbPj = payload.pieces.length;
     const enFileDanger = async () => { if (danger) await FileEnvoi.ajouter(danger, client + ' (dangerosité)'); };
     if (MAIL_CONFIG.dossier) payload.dossier = MAIL_CONFIG.dossier;
+    /* répertoire Drive « CS n° + client » (créé côté Apps Script, PDF + pièces dedans) */
+    const driveNom = driveActif() ? nomDossierDrive() : '';
+    if (driveNom){
+      payload.dossierParent = MAIL_CONFIG.dossierParent;
+      payload.sousDossier = driveNom;
+    }
 
     /* hors connexion : on range le dossier dans la file, il partira seul */
     if (navigator.onLine === false){
@@ -1780,6 +1921,11 @@ async function envoyerSupport(){
     msg.textContent = 'Envoyé au service support technique' + (d.lien ? ' (archivé sur le Drive).' : '.') + (nbPj ? (d.pieces === nbPj ? ' ' + nbPj + ' pièce(s) jointe(s) envoyée(s).' : ' ATTENTION : le serveur n\'a pas confirmé les pièces jointes (Apps Script à mettre à jour) — elles ne sont pas parties.') : '');
     pjVider();
     let alerte = d.pieces !== nbPj;
+    if (driveNom){
+      if (d.sousDossierLien){ S.s_driveLien = d.sousDossierLien; save(); majDriveNom(); }
+      if (d.sousDossier){ msg.textContent += ' Répertoire Drive « ' + d.sousDossier + ' » ' + (d.sousDossierCree === false ? 'déjà existant (fichiers ajoutés).' : 'créé.'); }
+      else { alerte = true; msg.textContent += ' ATTENTION : le répertoire Drive n\'a pas été créé' + (d.sousDossierErreur ? ' (' + d.sousDossierErreur + ')' : ' (Apps Script à mettre à jour)') + '.'; }
+    }
     if (danger){
       try { await postSupport(danger); msg.textContent += ' PDF envoyé aussi aux destinataires dangerosité.'; }
       catch(eD){
@@ -1861,7 +2007,7 @@ const blank = () => ({
   c_gainee:'', c_gaineMes:'', c_collectrice:'', c_clapet:'', c_vitmoteur:'', c_recyclage:'', c_recyclagedest:'',
   s_extrComm:'', s_extrMode:'Séparé', c_extrComm:'', c_extrMode:'Séparé',
   c_ckBornes:false, c_ckPhases:false, c_ckVent:false, c_ckT11:false,
-  s_surfmes:'', s_grille:'', s_coef:'', s_remarques:'', s_observations:'', s_prononcee:'', s_danger:false, s_dangerTxt:'',
+  s_surfmes:'', s_grille:'', s_coef:'', s_remarques:'', s_observations:'', s_prononcee:'', s_danger:false, s_dangerTxt:'', s_drive:true, s_driveLien:'',
   r_liaison:'', r_liaisonok:'', r_compensateur:'', r_vanne:'', r_huile:'', r_niveau:'',
   r_collecteur:'', r_diamcoll:'', r_pente:'',
   r_diampurg:'', r_colcygne:'', r_hauteur:'',
@@ -1887,7 +2033,7 @@ function normaliserIds(){
 const newMachine = () => ({
   id: nouvelId(), gamme: CAT.g[0], modele:'', reference:'', serie:'', emr:'',
   protType:'', protMarque:'', protTaille:'', protClasse:'', protCourbe:'', protDdrSens:'', protDdrType:'',
-  cableMat:'', cableUtil:'', relaisPr:'',
+  cableMat:'', cableUtil:'', relaisPr:'', cableCat:false, protCat:false, courbeCat:false, ddrSensCat:false, ddrTypeCat:false,
   dist1:'', dist2:'', dist3:'', dist4:'',
   rB25:'', rF4:'', rF11:'', rF5:'', rF30:'',
   kB25:false, kF4:false, kF11:false, kF5:false, kF30:false,
@@ -1952,6 +2098,30 @@ const isVersionT = m => /(\bT\b|\d\s*T\b)/.test(m.modele || '');
 const courbeRequise = m => isSFC(m) ? 'B' : (isSecheur(m) ? 'C' : 'D');
 const norm = v => String(v ?? '').trim().toUpperCase().replace(/\s+/g,'');
 /* classe (fusible) ou courbe (disjoncteur) installée, comparée à l'exigence */
+/* cases « Catalogue » : la valeur du champ est reprise du catalogue tant que la case est cochée */
+function syncCatalogue(m){
+  const sp = specOf(m.modele);
+  if (m.cableCat && sp && sp.cable) m.cableUtil = String(sp.cable);
+  if (m.protCat && sp && sp.protection != null) m.protTaille = String(sp.protection);
+  if (m.ddrSensCat) m.protDdrSens = '300';
+  if (m.ddrTypeCat) m.protDdrType = 'SI';
+  if (m.courbeCat){
+    if (m.protType === 'Fusible') m.protClasse = 'Gg';
+    else if (m.protType === 'Disjoncteur') m.protCourbe = courbeRequise(m);
+  }
+}
+/* case décochée : la valeur reprise du catalogue est effacée (à renseigner à la main) */
+function decocherCatalogue(m, k){
+  const sp = specOf(m.modele);
+  if (k === 'cableCat' && sp && String(m.cableUtil) === String(sp.cable)) m.cableUtil = '';
+  if (k === 'protCat' && sp && String(m.protTaille) === String(sp.protection)) m.protTaille = '';
+  if (k === 'ddrSensCat' && num(m.protDdrSens) === 300) m.protDdrSens = '';
+  if (k === 'ddrTypeCat' && norm(m.protDdrType) === 'SI') m.protDdrType = '';
+  if (k === 'courbeCat'){
+    if (m.protType === 'Fusible' && norm(m.protClasse) === 'GG') m.protClasse = '';
+    if (m.protType === 'Disjoncteur' && norm(m.protCourbe) === courbeRequise(m)) m.protCourbe = '';
+  }
+}
 function courbeConformite(m){
   const req = courbeRequise(m);
   if (m.protType === 'Fusible'){
@@ -2204,15 +2374,16 @@ function analyse(){
     else if (surfLibre < surfReq) add('bad','air',`Entrée d'air libre de ${fmt(surfLibre)} m² pour ${fmt(surfReq)} m² exigés par les machines.`);
   }
 
-  /* --- raccordements --- */
-  if (S.r_niveau === 'Non') add('bad','racc','Niveau d\'huile non vérifié avant démarrage.');
-  if (S.r_huile === 'Non') add('warn','racc','Appoint d\'huile et rotation du bloc non effectués au premier démarrage.');
-  if (S.r_vanne === 'Non') add('warn','racc','Vanne d\'isolement absente en sortie machine.');
-  if (S.r_liaisonok === 'Non') add('bad','racc','Liaison souple absente : contraintes mécaniques transmises au réseau.');
+  /* --- raccordements : une case non cochée est un constat dès que la section est entamée --- */
+  const racc = raccDemarre();
+  const non = k => S[k] === 'Non' || (racc && S[k] !== 'Oui');
+  if (non('r_niveau')) add('bad','racc','Niveau d\'huile non vérifié avant démarrage.');
+  if (non('r_huile')) add('warn','racc','Appoint d\'huile et rotation du bloc non effectués au premier démarrage.');
+  if (non('r_vanne')) add('warn','racc','Vanne d\'isolement absente en sortie machine.');
   if (S.r_collecteur === 'Oui'){
-    if (S.r_pente === 'Non') add('bad','racc','Collecteur de condensat sans pente supérieure à 1 % vers le traitement.');
-    if (S.r_colcygne === 'Non') add('warn','racc','Col de cygne absent sur les points de purge.');
-    if (S.r_hauteur === 'Non') add('bad','racc','Conduite d\'évacuation du purgeur au-delà de 5 m de hauteur.');
+    if (non('r_pente')) add('bad','racc','Collecteur de condensat sans pente supérieure à 1 % vers le traitement.');
+    if (non('r_colcygne')) add('warn','racc','Col de cygne absent sur les points de purge.');
+    if (non('r_hauteur')) add('bad','racc','Conduite d\'évacuation du purgeur au-delà de 5 m de hauteur.');
   }
 
   const counts = { bad:F.filter(f=>f.sev==='bad').length, warn:F.filter(f=>f.sev==='warn').length };
@@ -2300,6 +2471,12 @@ function renderStation(){
   else if (!S.s_grille) mc.textContent = 'Renseignez le type de grille pour préremplir.';
 }
 
+/* case « Catalogue » à côté d'un champ : cochée, le champ prend la valeur du catalogue (lecture seule) ; décochée, à renseigner */
+const catCase = (m, cle, dispo, valeur) => `<label class="cat" title="${dispo ? 'Valeur conforme au catalogue : ' + esc(valeur) : 'Aucune valeur catalogue pour ce modèle'}"><input type="checkbox" data-m="${m.id}" data-k="${cle}"${m[cle] && dispo ? ' checked' : ''}${dispo ? '' : ' disabled'}><span>Catalogue</span></label>`;
+/* accordéons : tout est replié par défaut ; un clic sur le bandeau ouvre / ferme (état gardé le temps de la session) */
+function zonesOuvertes(){ return window._zonesOuvertes || (window._zonesOuvertes = new Set()); }
+const zCls = k => zonesOuvertes().has(k) ? '' : ' zcollapsed';
+const zAttr = k => `data-zt="${k}" role="button" tabindex="0" aria-expanded="${zonesOuvertes().has(k)?'true':'false'}"`;
 function machineCard(m, i, a){
   const sp = specOf(m.modele);
   const models = CAT.m.filter(r => CAT.g[r[8]] === m.gamme);
@@ -2328,8 +2505,10 @@ function machineCard(m, i, a){
     return `<div class="msg ${bad?'bad':'ok'}">${bad?'Écart à corriger':'Conforme'} — référence <b>${fmt(ref)}${unit?' '+unit:''}</b></div>`;
   };
 
+  const cle = 'r:' + m.id, masque = !zonesOuvertes().has(cle);
   return `<div class="mrow" data-mid="${m.id}">
-    <div class="mhead">
+    <div class="mhead" ${zAttr(cle)} title="Cliquer pour afficher / masquer les réglages">
+      <span class="chev" aria-hidden="true"></span>
       <span class="n">${String(i+1).padStart(2,'0')}</span>
       <span class="t ${m.modele?'':'void'}">${esc(m.modele || 'Modèle à sélectionner')}</span>
       ${m.modele ? `<span class="cool ${isEau(m)?'eau':''}">${isEau(m)?'Refroidi par eau':'Refroidi par air'}</span>` : ''}
@@ -2339,8 +2518,7 @@ function machineCard(m, i, a){
       <button class="x" data-del="${m.id}">Retirer</button>
     </div>
     <div class="mbody">
-      <div class="sect">Identification</div>
-      <div class="grid g4">
+      <div class="grid g5">
         <div class="f"><label><span class="lt">Gamme</span></label><select data-m="${m.id}" data-k="gamme">${CAT.g.map(g=>`<option${g===m.gamme?' selected':''}>${esc(g)}</option>`).join('')}</select></div>
         <div class="f"><label><span class="lt">Modèle</span></label><select data-m="${m.id}" data-k="modele"><option value="">— choisir —</option>${opts}</select></div>
         <div class="f"><label><span class="lt">Référence</span></label><input data-m="${m.id}" data-k="reference" value="${esc(m.reference)}"></div>
@@ -2348,6 +2526,7 @@ function machineCard(m, i, a){
         <div class="f"><label><span class="lt">EMR</span></label><input class="num" data-m="${m.id}" data-k="emr" value="${esc(m.emr)}"></div>
       </div>
 
+      <div class="mreglages${masque?' mcollapsed':''}">
       <div class="sect">Puissance et protection</div>
       <div class="grid g4">
         ${specBox('Câble cuivre préconisé <span class="u">mm² · 50 m maxi</span>', sp?sp.cable:null, null, false, 'span2')}
@@ -2356,7 +2535,7 @@ function machineCard(m, i, a){
             <option value="Cuivre"${m.cableMat==='Cuivre'?' selected':''}>Cuivre</option>
             <option value="Alu"${m.cableMat==='Alu'?' selected':''}>Alu</option>
           </select></div>
-        <div class="f"><label><span class="lt">Câble posé <span class="u">mm²</span></span></label><input data-m="${m.id}" data-k="cableUtil" value="${esc(m.cableUtil)}" placeholder="4x70">${(() => {
+        <div class="f"><label><span class="lt">Câble posé <span class="u">mm²</span></span></label><div class="rowcat"><input data-m="${m.id}" data-k="cableUtil" value="${esc(m.cableUtil)}" placeholder="4x70"${m.cableCat && sp && sp.cable ? ' readonly class="fromcat"' : ''}>${catCase(m, 'cableCat', !!(sp && sp.cable), sp && sp.cable)}</div>${(() => {
             if (m.cableMat === 'Alu') return `<div class="msg">Sous la responsabilité de l'électricien qui a effectué le calcul.</div>`;
             if (m.cableMat === 'Cuivre') return cmp(cableSect(m.cableUtil), sp?cableSect(sp.cable):null, 'mm²', true);
             return '';
@@ -2370,7 +2549,8 @@ function machineCard(m, i, a){
               <option value="Disjoncteur"${m.protType==='Disjoncteur'?' selected':''}>Disjoncteur</option>
             </select>
             <input data-m="${m.id}" data-k="protMarque" value="${esc(m.protMarque)}" placeholder="Marque">
-            <input data-m="${m.id}" data-k="protTaille" value="${esc(m.protTaille)}" placeholder="Taille (A)">
+            <input data-m="${m.id}" data-k="protTaille" value="${esc(m.protTaille)}" placeholder="Taille (A)"${m.protCat && sp && sp.protection != null ? ' readonly class="fromcat"' : ''}>
+            ${catCase(m, 'protCat', !!(sp && sp.protection != null), sp ? fmt(sp.protection) + ' A' : '')}
           </div>${(() => {
             const v = firstNum(m.protTaille), ref = sp ? sp.protection : null;
             if (v === null || ref === null) return '';
@@ -2381,18 +2561,18 @@ function machineCard(m, i, a){
           const req = courbeRequise(m);
           if (m.protType === 'Fusible'){
             const cc = courbeConformite(m);
-            return `<div class="f"><label><span class="lt">Classe du fusible <span class="u"><span class="keep-case">Gg</span> requise</span></span></label><input data-m="${m.id}" data-k="protClasse" value="${esc(m.protClasse)}" placeholder="Gg">${cc?`<div class="msg ${cc.sev}">${cc.txt}</div>`:''}</div>`;
+            return `<div class="f"><label><span class="lt">Classe du fusible <span class="u"><span class="keep-case">Gg</span> requise</span></span></label><div class="rowcat"><input data-m="${m.id}" data-k="protClasse" value="${esc(m.protClasse)}" placeholder="Gg"${m.courbeCat ? ' readonly class="fromcat"' : ''}>${catCase(m, 'courbeCat', true, 'Gg')}</div>${cc?`<div class="msg ${cc.sev}">${cc.txt}</div>`:''}</div>`;
           }
           if (m.protType === 'Disjoncteur'){
             const cc = courbeConformite(m);
-            return `<div class="f"><label><span class="lt">Courbe du disjoncteur <span class="u">${req} requise</span></span></label><input data-m="${m.id}" data-k="protCourbe" value="${esc(m.protCourbe)}" placeholder="${req}">${cc?`<div class="msg ${cc.sev}">${cc.txt}</div>`:''}</div>`;
+            return `<div class="f"><label><span class="lt">Courbe du disjoncteur <span class="u">${req} requise</span></span></label><div class="rowcat"><input data-m="${m.id}" data-k="protCourbe" value="${esc(m.protCourbe)}" placeholder="${req}"${m.courbeCat ? ' readonly class="fromcat"' : ''}>${catCase(m, 'courbeCat', true, req)}</div>${cc?`<div class="msg ${cc.sev}">${cc.txt}</div>`:''}</div>`;
           }
           return `<div class="f"><label><span class="lt">Classe / courbe</span></label><input disabled placeholder="Choisir le type de protection"><div class="msg lock">Sélectionnez fusible ou disjoncteur.</div></div>`;
         })()}
         ${m.protType === 'Disjoncteur' && isSFC(m) ? (() => {
           const dc = ddrConformite(m);
-          return `<div class="f span2"><label><span class="lt">Différentiel (DDR) <span class="u">mA</span></span></label><input data-m="${m.id}" data-k="protDdrSens" value="${esc(m.protDdrSens)}" placeholder="300"></div>
-          <div class="f span2"><label><span class="lt">Type différentiel <span class="u">SI requis</span></span></label><input data-m="${m.id}" data-k="protDdrType" value="${esc(m.protDdrType)}" placeholder="SI">${dc?`<div class="msg ${dc.sev}">${dc.txt}</div>`:''}</div>`;
+          return `<div class="f span2"><label><span class="lt">Différentiel (DDR) <span class="u">mA</span></span></label><div class="rowcat"><input data-m="${m.id}" data-k="protDdrSens" value="${esc(m.protDdrSens)}" placeholder="300"${m.ddrSensCat ? ' readonly class="fromcat"' : ''}>${catCase(m, 'ddrSensCat', true, '300 mA')}</div></div>
+          <div class="f span2"><label><span class="lt">Type différentiel <span class="u">SI requis</span></span></label><div class="rowcat"><input data-m="${m.id}" data-k="protDdrType" value="${esc(m.protDdrType)}" placeholder="SI"${m.ddrTypeCat ? ' readonly class="fromcat"' : ''}>${catCase(m, 'ddrTypeCat', true, 'SI')}</div>${dc?`<div class="msg ${dc.sev}">${dc.txt}</div>`:''}</div>`;
         })() : ''}
         ${isSecheur(m) ? '' : `
         <div class="f"><label><span class="lt">Réglage P210</span></label><input data-m="${m.id}" data-k="p210" value="${esc(m.p210)}"${isSFC(m)?'':' disabled placeholder="SFC uniquement"'}>${isSFC(m)?'':'<div class="msg lock">Sans objet hors variation de vitesse.</div>'}</div>
@@ -2408,7 +2588,7 @@ function machineCard(m, i, a){
           const v = num(m[x.cle]);
           const etat = v === null ? '' : (reglageOk(v, x.ref) ? 'ok' : 'bad');
           const lib = etat === 'ok' ? 'Conforme — référence' : (etat === 'bad' ? 'Écart à corriger — référence' : 'À vérifier — catalogue');
-          return `<div class="f"><label><span class="lt">Réglage ${x.nom}${({ B25:' - Protection thermique moteur principal', F4:' - Protection moto-ventilateur', F11:' - Disjoncteur transformateur 400/230', F30:' - Protection compresseur frigorifique' })[x.nom] || ''}</span></label><input type="number" step="0.1" data-m="${m.id}" data-k="${x.cle}" value="${esc(m[x.cle])}" placeholder="${esc(fmt(x.ref))}"><div class="msg ${etat}">${lib} <b>${fmt(x.ref)}</b></div><label class="chk" style="padding:6px 0;border:0;gap:8px"><input type="checkbox" data-m="${m.id}" data-k="${x.ck}"${m[x.ck]?' checked':''}><span>Vérifié, réglé si besoin</span><span class="state">${m[x.ck]?'validé':'à faire'}</span></label></div>`;
+          return `<div class="f"><label><span class="lt">Réglage ${x.nom}${({ B25:' - Protection thermique moteur principal', F4:' - Protection moto-ventilateur', F11:' - Disjoncteur transformateur 400/230', F30:' - Protection compresseur frigorifique' })[x.nom] || ''}</span></label><div class="rowreg"><input type="number" step="0.1" data-m="${m.id}" data-k="${x.cle}" value="${esc(m[x.cle])}" placeholder="${esc(fmt(x.ref))}"><label class="chk"><input type="checkbox" data-m="${m.id}" data-k="${x.ck}"${m[x.ck]?' checked':''}><span>Vérifié, réglé si besoin</span><span class="state">${m[x.ck]?'validé':'à faire'}</span></label></div><div class="msg ${etat}">${lib} <b>${fmt(x.ref)}</b></div></div>`;
         }).join('')}
       </div>`;
       })()}
@@ -2423,12 +2603,13 @@ function machineCard(m, i, a){
           <input class="imp-in" style="left:36.850%;top:89.059%;width:26.590%;height:9.160%" data-m="${m.id}" data-k="dist3" value="${esc(m.dist3)}" inputmode="none" aria-label="Distance 3 (droite) en mm">
         </div>
       </div>
+      </div>
 
-      ${enCommun(m) ? '' : `<div class="sect">Contrôles avant mise sous tension</div>
-      <div class="checks">
+      ${enCommun(m) ? '' : `<div class="mzone${zCls(m.id+':ctl')}"><div class="sect" ${zAttr(m.id+':ctl')}><span class="chev" aria-hidden="true"></span>Contrôles avant mise sous tension</div>
+      <div class="zbody"><div class="checks">
         ${controlesDe(m)
           .map(([k,l])=>`<label class="chk"><input type="checkbox" data-m="${m.id}" data-k="${k}"${m[k]?' checked':''}><span>${l}</span><span class="state">${m[k]?'validé':'à faire'}</span></label>`).join('')}
-      </div>`}
+      </div></div></div>`}
 
       ${enCommun(m) || isAdsorption(m) ? '' : (() => {
         const seg2 = (k, oui, non) => `<select data-m="${m.id}" data-k="${k}">
@@ -2463,7 +2644,7 @@ function machineCard(m, i, a){
           + specBox('Débit à évacuer par extracteur <span class="u">m³/h</span>', sp?sp.debitExtracteur:null)
           + (m.gainee === 'Oui' && !isSecheur(m) ? specBox('Air chaud récupérable par gainage <span class="u">m³/h</span>', sp?sp.debitGainage:null) : '')
           + specBox('Surface d\'entrée d\'air exigée <span class="u">m²</span>', sp?sp.airFrais:null);
-        return aero.trim() ? `<div class="sect">Aéraulique</div><div class="grid g4">${aero}</div>` : '';
+        return aero.trim() ? `<div class="mzone${zCls(m.id+':aero')}"><div class="sect" ${zAttr(m.id+':aero')}><span class="chev" aria-hidden="true"></span>Aéraulique</div><div class="zbody"><div class="grid g4">${aero}</div></div></div>` : '';
       })()}
 
       ${isEau(m) ? `<div class="sect">Circuit d'eau de refroidissement</div>
@@ -2537,8 +2718,8 @@ function blocSecheurs(liste){
       <td class="n">${fmt(gaine ? sp.debitGainage : (sp.debitSansGainage ?? sp.debitExtracteur), 0)}</td>
       <td class="n">${fmt(sp.airFrais)}</td></tr>`;
   }).join('');
-  return `<div class="common">
-    <h4>Aéraulique <span class="hint">commun aux ${liste.length} sécheur${liste.length>1?'s':''}</span></h4>
+  return `<div class="common${zCls('sa')}">
+    <h4 ${zAttr('sa')}><span class="chev" aria-hidden="true"></span>Aéraulique <span class="hint">commun aux ${liste.length} sécheur${liste.length>1?'s':''}</span></h4>
     <div class="common-body">
       ${zoneExtracteurs(liste,'s')}
       <div class="tblwrap" style="margin-top:16px"><table class="tbl">
@@ -2610,12 +2791,12 @@ function blocCommun(a, liste){
       <td class="n">${fmt(sp.airFrais)}</td>${releve}</tr>`;
   }).join('');
 
-  return `<div class="common">
-    <h4>Contrôles avant mise sous tension <span class="hint">commun aux ${liste.length} compresseur${liste.length>1?'s':''}</span></h4>
+  return `<div class="common${zCls('cc')}">
+    <h4 ${zAttr('cc')}><span class="chev" aria-hidden="true"></span>Contrôles avant mise sous tension <span class="hint">commun aux ${liste.length} compresseur${liste.length>1?'s':''}</span></h4>
     <div class="common-body" style="padding:0"><div class="checks" style="border:none">${checks}</div></div>
   </div>
-  <div class="common">
-    <h4>Aéraulique <span class="hint">commun aux ${liste.length} compresseur${liste.length>1?'s':''}</span></h4>
+  <div class="common${zCls('ca')}">
+    <h4 ${zAttr('ca')}><span class="chev" aria-hidden="true"></span>Aéraulique <span class="hint">commun aux ${liste.length} compresseur${liste.length>1?'s':''}</span></h4>
     <div class="common-body">
       <div class="grid g3">${rang1}</div>
       ${rang2 ? `<div class="grid g3" style="margin-top:12px">${rang2}</div>` : ''}
@@ -2667,7 +2848,7 @@ function renderMachines(a){
     const m = S.machines.find(x => x.id === el.dataset.m);
     if (!m) return;
     const k = el.dataset.k;
-    if (el.type === 'checkbox') el.onchange = () => { m[k] = el.checked; touch(); };
+    if (el.type === 'checkbox') el.onchange = () => { m[k] = el.checked; if (!el.checked && /^(cableCat|protCat|courbeCat|ddrSensCat|ddrTypeCat)$/.test(k)) decocherCatalogue(m, k); touch(); };
     else if (el.tagName === 'BUTTON') el.onclick = () => { m[k] = (m[k] === el.dataset.v) ? '' : el.dataset.v; touch(); };
     else if (el.tagName === 'SELECT') el.onchange = () => {
       m[k] = el.value;
@@ -2692,6 +2873,24 @@ function renderMachines(a){
     else { el.oninput = () => { S[k] = el.value; save(); }; el.onchange = () => { S[k] = el.value; touch(); }; }
   });
 
+  box.querySelectorAll('[data-zt]').forEach(h => {
+    const basculer = e => {
+      if (e && e.target && e.target.closest && e.target.closest('button, a, input, select')) return;   /* « Retirer » & co ne replient pas */
+      const k = h.dataset.zt, set = zonesOuvertes();
+      if (set.has(k)) set.delete(k); else set.add(k);
+      const ouvert = set.has(k);
+      if (h.classList.contains('mhead')){
+        const z = h.closest('.mrow') && h.closest('.mrow').querySelector('.mreglages');
+        if (z) z.classList.toggle('mcollapsed', !ouvert);
+      } else {
+        const z = h.closest('.mzone, .common');
+        if (z) z.classList.toggle('zcollapsed', !ouvert);
+      }
+      h.setAttribute('aria-expanded', ouvert ? 'true' : 'false');
+    };
+    h.onclick = basculer;
+    h.onkeydown = e => { if ((e.key === 'Enter' || e.key === ' ') && e.target === h){ e.preventDefault(); basculer(e); } };
+  });
   box.querySelectorAll('[data-del]').forEach(b => b.onclick = () => {
     S.machines = S.machines.filter(x => x.id !== b.dataset.del); touch();
   });
@@ -2975,7 +3174,7 @@ function render(){
   marqueVides(); alignerLibelles();
 }
 function refreshLight(){ verrous(); const a = analyse(); renderTabs(a); renderVerdict(a); renderAir(a); renderFindings(a); marqueVides(); }
-function touch(){ save(); render(); }
+function touch(){ (S.machines || []).forEach(syncCatalogue); save(); render(); }
 /* ===================== Schéma de l'installation (pictogrammes + liaisons) =====================
    Données : S.pid = { nodes:[{id,t,x,y,l,mid?}], links:[{id,a,b,f}] }  (f : hum | sec | cond)
    Couleurs en dur dans le SVG : html2canvas (PDF) ne résout pas var(--…). */
@@ -3447,7 +3646,17 @@ function svg(p, ed, box){
   const maxW = (box && box.maxW) || 700, maxH = (box && box.maxH) || 460, left = !!(box && box.align === 'left');
   const sc = Math.min(maxW / vw, maxH / vh, 1.15);
   const rw = Math.max(1, Math.round(vw * sc)), rh = Math.max(1, Math.round(vh * sc));
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${rw}" height="${rh}" viewBox="${vb}" preserveAspectRatio="${left ? 'xMinYMid meet' : 'xMidYMid meet'}" style="display:block;width:${rw}px;height:${rh}px;max-width:100%;margin:${left ? '0 auto 0 0' : '0 auto'}">${s}</svg>`;
+  const margeAuto = left ? '0 auto 0 0' : '0 auto';
+  if (box && box.img){
+    /* Impression / PDF : le schéma est servi comme IMAGE autonome (SVG en data-URI) et non comme <svg> en ligne.
+       Un <svg> aux dimensions px fixes + max-width:100% + marges auto était rogné à droite ou écrasé selon le navigateur
+       et la largeur de page (html2canvas, Safari, Firefox, aperçu avant impression). L'<img> se met à l'échelle
+       proportionnellement (width:100% max, height:auto) et ne peut plus déborder de sa carte. */
+    const src = '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="' + rw + '" height="' + rh + '" viewBox="' + vb + '" preserveAspectRatio="xMidYMid meet">'
+      + s.replace(/<image href=/g, '<image xlink:href=') + '</svg>';
+    return `<img alt="Sch\u00e9ma de l\u2019installation" width="${rw}" height="${rh}" src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(src)}" style="display:block;box-sizing:border-box;width:${rw}px;max-width:100%;min-width:0;height:auto;margin:${margeAuto};flex:0 1 auto">`;
+  }
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${rw}" height="${rh}" viewBox="${vb}" preserveAspectRatio="${left ? 'xMinYMid meet' : 'xMidYMid meet'}" style="display:block;width:${rw}px;height:${rh}px;max-width:100%;margin:${margeAuto}">${s}</svg>`;
 }
 const legend = () => '<div class="pidlg" style="display:flex;gap:14px;flex-wrap:wrap;font-size:11px;margin-top:6px">'
   + Object.values(FL).map(f => `<span><i style="display:inline-block;width:18px;height:5px;border-radius:3px;vertical-align:middle;margin-right:5px;background:${f[0]}"></i>${f[1]}</span>`).join('') + '</div>';
@@ -3455,7 +3664,7 @@ const legend = () => '<div class="pidlg" style="display:flex;gap:14px;flex-wrap:
 function prev(){
   const el = document.getElementById('pidPrev'); if (!el || typeof S === 'undefined') return;
   const p = P();
-  el.innerHTML = p.nodes.length ? svg(p, false, { maxW: 700, maxH: 420 }) + legend().replace('display:flex;', 'display:flex;justify-content:center;') + listePdf(p, { full: true })
+  el.innerHTML = p.nodes.length ? svg(p, false, { maxW: 700, maxH: 420, img: true }) + legend().replace('display:flex;', 'display:flex;justify-content:center;') + listePdf(p, { full: true })
     : '<div class="note">Aucun schéma. Ouvrez l\'éditeur pour dessiner l\'installation : compresseur, traitement, stockage et condensats.</div>';
 }
 const commit = () => { save(); prev(); };
@@ -3708,7 +3917,7 @@ async function pdfSchema(echelle){
   w.innerHTML = '<div style="font-size:15px;font-weight:700;margin-bottom:2px;text-align:left">Schéma de l\u2019installation</div>'
     + '<div style="font-size:10.5px;color:#475569;margin-bottom:8px;text-align:left">' + esc(cli) + ' \u2014 CS n\u00b0 ' + esc(S.s_cs || '\u2014') + (S.s_date ? ' \u2014 ' + esc(S.s_date) : '') + (S.s_tech ? ' \u2014 ' + esc(S.s_tech) : '') + '</div>'
     + '<div style="display:flex;justify-content:flex-start;align-items:center;width:100%">'
-    + svg(P0, false, { maxW: 1020, maxH: maxSvgH, align: 'left' })
+    + svg(P0, false, { maxW: 1020, maxH: maxSvgH, align: 'left', img: true })
     + '</div>'
     + legend()
     + listePdf(P0, { align: 'left' });
@@ -4145,6 +4354,27 @@ function segments(){
       opts.map(o => `<option value="${o}"${S[key]===o?' selected':''}>${o}</option>`).join('');
     sel.onchange = () => { S[key] = sel.value; touch(); };
   });
+  cases();
+}
+
+/* Raccordements (07 à 10) : cases à cocher. Cochée = « Oui » ; décochée = non validé.
+   Les deux cases « liaison en sortie machine » s'excluent l'une l'autre (S.r_liaison). */
+/* la section est « entamée » dès qu'une case est cochée (ou une ancienne réponse « Non » reprise d'un dossier) */
+function raccDemarre(){
+  const cles = ['r_compensateur','r_vanne','r_huile','r_niveau','r_vanneres','r_bypassres','r_vannesech','r_bypasssech','r_vannefilt','r_bypassfilt','r_collecteur','r_pente','r_colcygne','r_hauteur'];
+  return !!S.r_liaison || cles.some(k => S[k] === 'Oui' || S[k] === 'Non');
+}
+function cases(){
+  const etat = inp => { const st = inp.closest('label').querySelector('.state'); if (st) st.textContent = inp.checked ? 'validé' : 'à faire'; };
+  $$('input[data-chk]').forEach(inp => {
+    const key = inp.dataset.chk;
+    inp.checked = S[key] === 'Oui'; etat(inp);
+    inp.onchange = () => { S[key] = inp.checked ? 'Oui' : ''; etat(inp); touch(); };
+  });
+  $$('input[data-liaison]').forEach(inp => {
+    inp.checked = S.r_liaison === inp.dataset.liaison; etat(inp);
+    inp.onchange = () => { S.r_liaison = inp.checked ? inp.dataset.liaison : ''; syncRacc(); cases(); touch(); };
+  });
 }
 
 const ALIAS = { s_tech2:'s_tech', s_date2:'s_date' };
@@ -4315,7 +4545,6 @@ function bind(){
       }
       Object.entries(ALIAS).forEach(([alias, k]) => { if (k === key && alias !== el.id) $('#'+alias).value = S[key]; });
       if (key === 's_tech' || key === 's_date') { $('#'+ (el.id.endsWith('2') ? key : key+'2')).value = S[key]; }
-      if (key === 'r_liaison') { syncRacc(); segments(); }
       save(); refreshLight(); renderStation();
     };
     el.oninput = h; el.onchange = h;
@@ -4343,14 +4572,20 @@ window.techAuto = techAuto;
 function paint(){
   fill('#s_neutre', NEUTRE, S.s_neutre, '— non identifié —');
   fill('#s_grille', GRILLES, S.s_grille);
-  fill('#r_liaison', LIAISONS, S.r_liaison);
   syncRacc();
   $('#dl_tech').innerHTML = CAT.t.map(t => `<option value="${esc(t)}">`).join('');
   bind(); segments();
   techAuto();
+  if (typeof majDriveNom === 'function') majDriveNom();
   const dg = $('#dangerAcces');
   const majDg = () => { const f = $('#f_dangerTxt'); if (f) f.classList.toggle('hidden', !S.s_danger); };
   if (dg){ dg.checked = !!S.s_danger; majDg(); dg.onchange = () => { S.s_danger = dg.checked; majDg(); save(); }; }
+  if ($('#driveInfo')){
+    majDriveNom();
+    driveWire();
+    /* le répertoire s'active et son nom suit la saisie du n° CS et du client */
+    ['#s_cs', '#s_client'].forEach(sel => { const i = $(sel); if (i) i.addEventListener('input', majDriveNom); });
+  }
 }
 
 /* ===================== navigation ===================== */
@@ -4653,8 +4888,7 @@ async function importerOrdre(file){
 
 /* ===================== actions ===================== */
 function wire(){
-  $('#addMachine').onclick = () => { S.machines.push(newMachine()); TAB='machines'; touch();
-    requestAnimationFrame(() => { const e = $('#machinesEnAttente'); if (e) e.scrollIntoView({behavior:'smooth', block:'end'}); }); };
+  $('#addMachine').onclick = () => { S.machines.push(newMachine()); TAB='machines'; touch(); };
   $('#btnPrint').onclick = apercuPdf;
   $('#pdfClose').onclick = pdfFermer;
   $('#pdfSave').onclick = pdfEnregistrer;
