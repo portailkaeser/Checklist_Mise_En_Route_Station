@@ -3907,8 +3907,8 @@ function typeEquip(desc){
     return { t:'combine', l: mod ? 'Hybritec ' + mod[0].replace(/\s+/g, ' ').replace(/\s*\/\s*/, '/') : 'Sécheur combiné' };
   }
   if (/MEMBRAN/.test(d)) return { t:'membrane', l:'Sécheur à membrane' };
-  if (/SECOTEC|S[ÉE]CHEUR|DRYER|TROCKNER/.test(d)){
-    const mod = d.match(/SECOTEC\s+([A-Z]{1,3}\s?\d+)/);
+  if (/SECOTEC|KRYOSEC|S[ÉE]CHEUR|DRYER|TROCKNER/.test(d)){
+    const mod = d.match(/(?:SECOTEC|KRYOSEC)\s+([A-Z]{1,3}\s?\d+)/);
     return { t: /ADSORP/.test(d) ? 'adsorption' : 'secheur', l: mod ? 'Sécheur ' + mod[1].replace(/\s+/g, ' ') : 'Sécheur frigorifique' };
   }
   if (/ADSORP|\bD[BCD]\s?\d/.test(d)) return { t:'adsorption', l:'Sécheur par adsorption' };
@@ -3920,13 +3920,13 @@ function typeEquip(desc){
   }
   if (/\bACT\b|CHARBON|ACTIV/.test(d)) return { t:'act', l:'Colonne ACT' };
   if (/FILTR|FILTER/.test(d)) return { t:'filtre', code:'', l:'Filtre' };
-  if (/R[ÉE]SERVOIR|BEH[ÄA]LTER|RECEIVER|\bTANK\b/.test(d)) return { t:'reservoir', l:'Réservoir' };
+  if (/R[ÉE]SERV(?:OIR|\.)|BEH[ÄA]LTER|RECEIVER|\bTANK\b/.test(d)) return { t:'reservoir', l:'Réservoir' };
   if (/\bDHS/.test(d) || /VANNE|VALVE/.test(d)){
     const dn = d.match(/\bDN\s?\d+|\bG\d\/\d\b/);
     return { t:'vanne', l:'Vanne DHS' + (dn ? ' ' + dn[0].replace(/\s/g, '') : '') };
   }
   /* compresseurs hors catalogue à vis (i.Comp, à pistons…) */
-  if (/\bI\.?\s?COMP\b|COMPRESS|KOMPRESS/.test(d)) return { t:'compresseur', l: String(desc).replace(/\s+/g, ' ').trim().split(' ').slice(0, 3).join(' ') };
+  if (/\bI\.?\s?COMP\b|COMPRESS|KOMPRESS|^\s*(?:SXC|SX|SM|SK|ASK|ASD|AS|BSD|BS|CSDX|CSD|DSDX|DSD)\s?\d/.test(d)) return { t:'compresseur', l: String(desc).replace(/\s+/g, ' ').trim().split(' ').slice(0, 3).join(' ') };
   return null;
 }
 const ETAGES = [['compresseur'], ['reservoir'], ['cyclonique'], ['filtre:KB'], ['secheur','membrane','adsorption','combine'], ['filtre:KD'],
@@ -4826,6 +4826,7 @@ async function xfaDatasets(buf){
      est l'état SAP d'origine, sans technicien. On garde la dernière du fichier. */
   const txt = new TextDecoder('latin1').decode(buf);           /* 1 octet = 1 caractère */
   const re = /(?<!end)stream\r?\n/g; let m, dernier = null;
+  xfaDatasets.formulaire = null;
   while ((m = re.exec(txt))){
     const debut = m.index + m[0].length;
     const fin = txt.indexOf('endstream', debut);
@@ -4840,6 +4841,7 @@ async function xfaDatasets(buf){
     if ((cmf & 15) !== 8 || ((cmf << 8) | flg) % 31 !== 0) continue;   /* en-tête zlib valide */
     const xml = new TextDecoder('utf-8').decode(await inflater(buf.subarray(debut, e)));
     if (xml.includes('<BUSINESSPARTNER') && xml.includes('AUFNR')) dernier = xml;
+    if (xml.includes('xfa-form') && xml.includes('<form')) xfaDatasets.formulaire = xml;
   }
   return dernier;
 }
@@ -4873,13 +4875,15 @@ function machinesOrdre(doc){
     if (!eq[id]) eq[id] = { emr:id, desc:v(d, ':scope > GD_EQKT > EQKTX'), ref:v(d, ':scope > GD_EQUI > MATNR'), serie:v(d, ':scope > GD_EQUI > SERGE') };
   });
   let liste = Object.values(eq);
-  if (enOp.size) liste = liste.filter(x => enOp.has(x.emr));
-  return liste;
+  return liste.filter(x => enOp.has(x.emr));
 }
 /* équipements repérés de l'installation (schéma) : tout le parc de l'ordre qui porte un repère SAP
    (TIDNR : -C1 compresseur, -D1 sécheur, -F1 filtre, -KM1 sonde…), qu'une opération le vise ou non.
    Les sous-éléments (repère avec un point : -CO1.1, -R1.1) sont des accessoires. */
-function equipementsOrdre(doc){
+function equipementsOrdre(doc, formulaire){
+  /* les lignes rayées (bouton « - ») ne sont notées que dans l'état du formulaire, dans le même ordre que les données */
+  const lignes = formulaire ? formulaire.querySelectorAll('subform[name="Anlagen"] > subform[name="Anlage"]') : [];
+  const rayee = i => !!(lignes[i] && lignes[i].querySelector('font[lineThrough="1"]'));
   const v = (el, sel) => { const n = el.querySelector(sel); const t = n ? n.textContent.trim() : ''; return t === 'null' ? '' : t; };
   const liste = [], op = {};
   /* référence et n° de série : lus sur le parc (GD_FACILITIES), à défaut sur l'équipement visé par l'opération (GD_EQUI) */
@@ -4887,11 +4891,11 @@ function equipementsOrdre(doc){
     const oid = String(v(d, ':scope > GD_EQUI > EQUNR') || v(d, ':scope > EQUNR')).replace(/^0+(?=\d)/, '');
     if (oid && oid !== '0') op[oid] = { ref: v(d, ':scope > GD_EQUI > MATNR'), serie: v(d, ':scope > GD_EQUI > SERGE') || v(d, ':scope > GD_EQUI > SERNR') };
   });
-  doc.querySelectorAll('GD_FACILITIES > DATA').forEach(d => {
-    if (v(d, ':scope > INACT') === 'X') return;
+  doc.querySelectorAll('GD_FACILITIES > DATA').forEach((d, i) => {
+    if (v(d, ':scope > INACT') === 'X' || rayee(i)) return;
     const id = String(v(d, ':scope > EQUNR')).replace(/^0+(?=\d)/, '');
     const tid = v(d, ':scope > TIDNR');
-    if (!id || id === '0' || !tid || /\./.test(tid)) return;
+    if (!id || id === '0' || /NON\s*RACC/i.test(tid) || /\./.test(tid)) return;
     const o = op[id] || {};
     liste.push({ emr:id, desc:v(d, ':scope > EQKTX'), tid, ref: v(d, ':scope > MATNR') || o.ref || '', serie: v(d, ':scope > SERGE') || v(d, ':scope > SERNR') || o.serie || '' });
   });
@@ -4915,7 +4919,7 @@ function coeurCatalogue(r){
 }
 function trouverModele(desc){
   /* SAP préfixe la gamme (« SECOTEC TE 142 ») que le catalogue omet (« TE142 ») */
-  const d = motsModele(String(desc || '').replace(/\bSECOTEC\b/gi, ' '));
+  const d = motsModele(String(desc || '').replace(/\b(?:SECOTEC|KRYOSEC)\b/gi, ' '));
   let best = null, n = 0;
   CAT.m.forEach(r => {
     const t = coeurCatalogue(r);
@@ -4995,7 +4999,8 @@ async function lireOrdre(file){
       const t    = q('ARBEITSZEIT > DATA > TECHNIKER', 'GD_BPMN > DATA > NAME1');
       res.tech   = t ? nomTechnicien(t) : '';
       res.machines = machinesOrdre(doc);
-      res.equip = equipementsOrdre(doc);
+      res.equip = equipementsOrdre(doc, xfaDatasets.formulaire
+        ? new DOMParser().parseFromString(xfaDatasets.formulaire, 'application/xml') : null);
     }
   } catch(e){}
   if (!res.cs || !res.client){                                   /* secours : nom du fichier AAAAMMJJ_CLIENT_N°ORDRE_CS10.pdf */
