@@ -294,6 +294,18 @@ input.miss::placeholder,textarea.miss::placeholder{color:var(--ink-3);opacity:1}
 .f .cat input:focus-visible{outline:2px solid #FFD100;outline-offset:2px}
 .f input.fromcat{background:#F1F5F9;color:var(--ink-2);cursor:default}
 @media print{.cat{display:none !important}}
+.grid.ident{grid-template-columns:repeat(7,minmax(0,1fr))}
+@media (max-width:1000px){.grid.ident{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:600px){.grid.ident{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* fiche machine resserrée (les règles d'impression, plus bas, restent prioritaires) */
+@media screen{
+.mbody .grid.grid:not(.pdf-print *){gap:4px 14px}
+.mbody .grid.grid > .f > label:not(.pdf-print *){min-height:0}
+.mbody .f.f:not(.pdf-print *){gap:1px}
+.mbody .sect.sect:not(.pdf-print *){margin:4px 0 3px;padding-bottom:2px}
+.mbody .f .msg:not(.pdf-print *){min-height:0}
+.mbody .f .msg:empty{display:none}
+}
 .pdf-print .cat{display:none !important}
 /* bandeaux repliables : un clic sur le titre ouvre / ferme la zone */
 .chev{flex:none;display:inline-block;width:0;height:0;border-left:6px solid currentColor;border-top:4px solid transparent;border-bottom:4px solid transparent;transition:transform .15s}
@@ -591,6 +603,17 @@ html.pdf-print main, html.pdf-print main .card, html.pdf-print main .grid > *{mi
 
 /* ---------- capture PDF (envoi au support technique) ---------- */
 .pdf-print .f input.miss, .pdf-print .f select.miss, .pdf-print .f textarea.miss, .pdf-print .tbl input.miss{border-color:var(--ink-3) !important;}
+.grid.param{grid-template-columns:repeat(6,minmax(0,160px));justify-content:start;align-items:end}
+.grid.param>.span2{grid-column:span 2}
+@media (max-width:760px){.grid.param{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.f .multi > datalist{display:none}
+.f .multi > datalist + *{flex:0.8}
+.io-champ{position:relative;flex:1;min-width:0;display:block}
+.f .io-champ select{width:100%}
+.f .io-champ.io-edit input{position:absolute;left:0;top:0;width:calc(100% - 32px);height:100%;border-right:0;border-top-right-radius:0;border-bottom-right-radius:0}
+.pdf-print .f .io-champ.io-edit select{display:none}
+.pdf-print .f .io-champ.io-edit input{position:static;width:100%;border-right:1px solid #ccd3dd}
+@media print{.f .io-champ.io-edit select{display:none}.f .io-champ.io-edit input{position:static;width:100%}}
 .pdf-print .topbar, .pdf-print .tabs, .pdf-print .footbar, .pdf-print .no-print{display:none !important}
 .pdf-print body{background:#fff !important;background-image:none !important;font-size:9.5px;line-height:1.2}
 .pdf-print main{padding:0;max-width:none}
@@ -1191,6 +1214,7 @@ input.miss:not(:disabled)::placeholder,textarea.miss:not(:disabled)::placeholder
       <span class="sub" id="admSub">valeurs constructeur et données de ventilation</span>
       <span class="adm-tabs" role="tablist">
         <button type="button" class="adm-tab on" id="admTabCat" role="tab">Catalogue</button>
+        <button type="button" class="adm-tab" id="admTabLst" role="tab">Listes</button>
         <button type="button" class="adm-tab" id="admTabUsr" role="tab">Utilisateurs</button>
       </span>
       <span class="sp"></span>
@@ -1214,6 +1238,7 @@ input.miss:not(:disabled)::placeholder,textarea.miss:not(:disabled)::placeholder
       <input type="file" id="admFile" accept=".json" class="hidden">
       <span class="msg" id="admMsg"></span>
     </div>
+    <div class="adm-body lst-v" id="admLst" hidden style="padding:14px;overflow:auto"></div>
     <div class="adm-bar usr-v" hidden>
       <input type="search" id="usrSearch" placeholder="Rechercher un nom ou une adresse e-mail…">
       <button class="btn" id="usrRefresh">Actualiser</button>
@@ -2031,13 +2056,14 @@ function normaliserIds(){
 }
 
 const newMachine = () => ({
-  id: nouvelId(), gamme: CAT.g[0], modele:'', reference:'', serie:'', emr:'',
+  id: nouvelId(), gamme: CAT.g[0], modele:'', reference:'', serie:'', emr:'', hTot:'', hCharge:'',
   protType:'', protMarque:'', protTaille:'', protClasse:'', protCourbe:'', protDdrSens:'', protDdrType:'',
   cableMat:'', cableUtil:'', relaisPr:'', cableCat:false, protCat:false, courbeCat:false, ddrSensCat:false, ddrTypeCat:false,
   dist1:'', dist2:'', dist3:'', dist4:'',
   rB25:'', rF4:'', rF11:'', rF5:'', rF30:'',
   kB25:false, kF4:false, kF11:false, kF5:false, kF30:false,
   ckBornes:false, ckPhases:false, ckVent:false, ckT11:false,
+  liaisonPrim:false, liaisonSec:false, pA:'', sdA:'-0.5', pB:'', sdB:'-0.5', modeLocal:'', modeDist:'', modeReg:'', commIf:'', kp:'', ki:'', diConfig:'', diList:[], doConfig:'', doList:[], pdr:'', reports:[],
   p210:'', tensT11:'', gainee:'', collectrice:'', recyclage:'', recyclagedest:'',
   gaineMes:'', nbExtr:'', extr1:'', extr2:'', extr3:'', extr4:'', extr5:'',
   eauDebit:'', eauTe:'', eauTs:'', ptgDebit:'', ptgTe:'', ptgTs:''
@@ -2431,7 +2457,8 @@ function verrous(){
     if (!extracteurRelevable(m)){ m.nbExtr = ''; for (let i=1;i<=5;i++) m['extr'+i] = ''; }
     else for (let i = nbExtr(m)+1; i <= 5; i++) m['extr'+i] = '';
     if (!ordrePhases(m)) m.ckPhases = false;
-    if (isSecheur(m)){ m.relaisPr = ''; m.tensT11 = ''; m.ckVent = false; m.ckT11 = false;
+    if (isSecheur(m)){ m.kp = ''; m.ki = ''; m.diConfig = ''; m.diList = []; m.liaisonPrim = false; m.liaisonSec = false; m.pA = ''; m.pB = ''; m.sdA = '-0.5'; m.sdB = '-0.5'; m.modeLocal = ''; m.modeDist = ''; m.modeReg = ''; m.commIf = ''; m.doConfig = ''; m.doList = [];
+                       m.relaisPr = ''; m.tensT11 = ''; m.ckVent = false; m.ckT11 = false;
                        m.recyclage = ''; m.recyclagedest = ''; }
     /* sécheur par adsorption : aucune donnée aéraulique */
     if (isAdsorption(m)){ m.gainee = ''; m.gaineMes = ''; m.collectrice = ''; }
@@ -2477,6 +2504,79 @@ const catCase = (m, cle, dispo, valeur) => `<label class="cat" title="${dispo ? 
 function zonesOuvertes(){ return window._zonesOuvertes || (window._zonesOuvertes = new Set()); }
 const zCls = k => zonesOuvertes().has(k) ? '' : ' zcollapsed';
 const zAttr = k => `data-zt="${k}" role="button" tabindex="0" aria-expanded="${zonesOuvertes().has(k)?'true':'false'}"`;
+/* affectation des entrées (DI) et des sorties (DO) */
+const serie = (n, f) => Array.from({length:n}, (_, i) => f(i));
+const IO = {
+  diList: { nom:'Entrée', ajout:'+ Ajouter une entrée',
+    voies: [...serie(11, i => 'DI1.' + String(i + 3).padStart(2, '0')),
+            'DI2.04','DI2.05','DI2.06','DI2.07','AII1.02','AII2.02'],
+    fonctions: ['Marche / Arrêt télécommandé', 'Charge / Marche à vide', ...serie(6, i => 'Entrée paramétrable ' + (i + 1)),
+      ...serie(3, i => 'Défaut purgeur cuve R' + (i + 1)), ...serie(3, i => 'Défaut sécheur D' + (i + 1)),
+      ...serie(3, i => 'Défaut purgeur filtre F' + (i + 1)), ...serie(3, i => 'Défaut aquamat CT' + (i + 1)),
+      'Capteur de pression externe', 'Vitesse'] },
+  doList: { nom:'Sortie', ajout:'+ Ajouter une sortie',
+    voies: ['DOR1.04','DOR1.05','DOR1.06','DOR1.07','DOR2.02','DOR2.03','DOT1.00','DOT1.01','DOT1.02','AOI2.00'],
+    fonctions: ['Commande marche', 'Compresseur marche', 'Moteur tournant', 'MARCHE À VIDE', 'CHARGE',
+      'Défaut général', 'Avertissement général continu', 'Avertiss. général interrompu', 'Mode distance',
+      'Horloge active', 'Contact horloge', "ARRÊT D'URGENCE",
+      ...serie(6, i => 'Sortie paramétrable ' + (i + 1)), 'Pression', 'Vitesse'] }
+};
+
+/* une voie ou une fonction déjà choisie sur une autre ligne est grisée ;
+   une fonction paramétrable ouvre un champ pour saisir sa valeur */
+function blocIO(m, cleListe){
+  const liste = m[cleListe] || [];
+  const def = { ...IO[cleListe], fonctions: avecAjouts(cleListe === 'diList' ? 'di' : 'do', IO[cleListe].fonctions) };
+  const options = (choix, cle, i, vide) => `<option value="">${vide}</option>` + choix.map(c =>
+    `<option${liste[i][cle] === c ? ' selected' : ''}${liste.some((l, j) => j !== i && l[cle] === c) ? ' disabled' : ''}>${esc(c)}</option>`).join('');
+  const attr = i => `data-io="${m.id}" data-list="${cleListe}" data-i="${i}"`;
+  return liste.map((l, i) => `<div style="display:flex;gap:6px;margin-top:6px;align-items:center">
+      <select style="flex:0 0 30%" aria-label="${def.nom}" ${attr(i)} data-col="e">${options(def.voies, 'e', i, def.nom + '…')}</select>
+      <span class="io-champ${/paramétrable/.test(l.f) ? ' io-edit' : ''}">
+        <select aria-label="Affectation" ${attr(i)} data-col="f">${options(def.fonctions, 'f', i, 'Affectation…')}</select>
+        ${/paramétrable/.test(l.f) ? `<input aria-label="Nom de ${esc(l.f)}" ${attr(i)} data-col="v" value="${esc(l.v || l.f)}">` : ''}
+      </span>
+      <button type="button" class="btn no-print" aria-label="Supprimer la ligne" data-iodel="${m.id}" data-list="${cleListe}" data-i="${i}">×</button>
+    </div>`).join('')
+    + (liste.length < def.voies.length
+      ? `<button type="button" class="btn no-print" style="margin-top:6px;align-self:flex-start" data-ioadd="${m.id}" data-list="${cleListe}">${def.ajout}</button>` : '');
+}
+
+/* protection installée : marques proposées et calibres normalisés (A).
+   Listes indicatives : la marque reste en saisie libre. */
+const PROT_MARQUES = {
+  Fusible: ['ABB','DF Electric','Eaton Bussmann','ETI','Italweber','Jean Müller','Legrand','Littelfuse','Mersen (Ferraz Shawmut)','SIBA','Siemens','Socomec'],
+  Disjoncteur: ['ABB','Chint','Eaton (Moeller)','ETI','Fuji Electric','GE','Gewiss','Hager','Hyundai','Legrand','LS Electric','Merlin Gerin','Mitsubishi','Noark','Schneider Electric','Siemens','Telemecanique','Terasaki']
+};
+const PROT_TAILLES = {
+  Fusible: [2,4,6,8,10,12,16,20,25,32,35,40,50,63,80,100,125,160,200,224,250,315,355,400,500,630,800,1000,1250],
+  Disjoncteur: [1,2,3,4,6,10,13,16,20,25,32,40,50,63,80,100,125,160,200,250,320,400,500,630,800,1000,1250,1600]
+};
+const parType = (table, type) => {
+  const nombres = table === PROT_TAILLES, pre = nombres ? 'taille' : 'marque';
+  const de = t => avecAjouts(pre + t[0], table[t].map(String));
+  return [...new Set((table[type] ? [type] : ['Fusible', 'Disjoncteur']).flatMap(de))]
+    .sort((a, b) => nombres ? parseFloat(a.replace(',', '.')) - parseFloat(b.replace(',', '.')) : a.localeCompare(b, 'fr'));
+};
+
+/* paramétrage des sécheurs : un report par ligne, chacun choisi une seule fois */
+const REPORTS = ['Défaut', 'Avertissement', 'Sécheur en marche', 'Défaut purgeur'];
+function paramSecheur(m){
+  const liste = m.reports || [], choix = avecAjouts('reports', REPORTS);
+  return `<div class="sect">Paramétrage</div>
+      <div class="grid g4">
+        <div class="f"><label><span class="lt">PdR</span></label><select data-m="${m.id}" data-k="pdr"><option value="">Choisir…</option>${['-70°C','-40°C','-20°C','+3°C'].map(o => `<option${m.pdr === o ? ' selected' : ''}>${o}</option>`).join('')}</select></div>
+        <div class="f span2"><label><span class="lt">Report signalisation</span></label>${liste.map((l, i) => `<div style="display:flex;gap:6px;margin-bottom:4px">
+          <select style="flex:1;min-width:0" aria-label="Report signalisation ${i + 1}" data-io="${m.id}" data-list="reports" data-i="${i}" data-col="f"><option value="">Choisir…</option>${choix.map(o => `<option${l.f === o ? ' selected' : ''}${liste.some((x, j) => j !== i && x.f === o) ? ' disabled' : ''}>${esc(o)}</option>`).join('')}</select>
+          <button type="button" class="btn no-print" aria-label="Supprimer le report" data-iodel="${m.id}" data-list="reports" data-i="${i}">×</button>
+        </div>`).join('')}${liste.length < choix.length ? `<button type="button" class="btn no-print" style="align-self:flex-start" data-ioadd="${m.id}" data-list="reports">+ Ajouter un report</button>` : ''}</div>
+      </div>`;
+}
+
+/* valeurs ajoutées dans le catalogue (onglet « Listes ») : elles complètent les valeurs d'origine */
+const ajouts = cle => (CAT.l && CAT.l[cle]) || [];
+const avecAjouts = (cle, base) => [...new Set([...base, ...ajouts(cle)])];
+
 function machineCard(m, i, a){
   const sp = specOf(m.modele);
   const models = CAT.m.filter(r => CAT.g[r[8]] === m.gamme);
@@ -2518,18 +2618,20 @@ function machineCard(m, i, a){
       <button class="x" data-del="${m.id}">Retirer</button>
     </div>
     <div class="mbody">
-      <div class="grid g5">
+      <div class="grid ident">
         <div class="f"><label><span class="lt">Gamme</span></label><select data-m="${m.id}" data-k="gamme">${CAT.g.map(g=>`<option${g===m.gamme?' selected':''}>${esc(g)}</option>`).join('')}</select></div>
         <div class="f"><label><span class="lt">Modèle</span></label><select data-m="${m.id}" data-k="modele"><option value="">— choisir —</option>${opts}</select></div>
         <div class="f"><label><span class="lt">Référence</span></label><input data-m="${m.id}" data-k="reference" value="${esc(m.reference)}"></div>
         <div class="f"><label><span class="lt">N° de série</span></label><input class="num" data-m="${m.id}" data-k="serie" value="${esc(m.serie)}"></div>
         <div class="f"><label><span class="lt">EMR</span></label><input class="num" data-m="${m.id}" data-k="emr" value="${esc(m.emr)}"></div>
+        <div class="f"><label><span class="lt">Heures totales <span class="u">h</span></span></label><input class="num" inputmode="numeric" data-m="${m.id}" data-k="hTot" value="${esc(m.hTot)}"></div>
+        <div class="f"><label><span class="lt">Heures en charge <span class="u">h</span></span></label><input class="num" inputmode="numeric" data-m="${m.id}" data-k="hCharge" value="${esc(m.hCharge)}"></div>
       </div>
 
       <div class="mreglages${masque?' mcollapsed':''}">
       <div class="sect">Puissance et protection</div>
       <div class="grid g4">
-        ${specBox('Câble cuivre préconisé <span class="u">mm² · 50 m maxi</span>', sp?sp.cable:null, null, false, 'span2')}
+        ${specBox('Câble cuivre préconisé <span class="u">mm² · 50 m maxi</span>', sp?sp.cable:null, null, false)}
         <div class="f"><label><span class="lt">Matière du câble</span></label><select data-m="${m.id}" data-k="cableMat">
             <option value="">— choisir —</option>
             <option value="Cuivre"${m.cableMat==='Cuivre'?' selected':''}>Cuivre</option>
@@ -2541,6 +2643,7 @@ function machineCard(m, i, a){
             return '';
           })()}
           ${sp && sp.cableAlt ? `<div class="msg">Variante catalogue : <b>${esc(sp.cableAlt)}</b></div>` : ''}</div>
+        <div class="f"></div>
         ${specBox('Fusible <span class="keep-case">Gg</span> recommandé <span class="u">A</span>', sp?sp.protection:null)}
         <div class="f span2"><label><span class="lt">Protection installée</span></label><div class="multi">
             <select data-m="${m.id}" data-k="protType">
@@ -2548,8 +2651,12 @@ function machineCard(m, i, a){
               <option value="Fusible"${m.protType==='Fusible'?' selected':''}>Fusible</option>
               <option value="Disjoncteur"${m.protType==='Disjoncteur'?' selected':''}>Disjoncteur</option>
             </select>
-            <input data-m="${m.id}" data-k="protMarque" value="${esc(m.protMarque)}" placeholder="Marque">
-            <input data-m="${m.id}" data-k="protTaille" value="${esc(m.protTaille)}" placeholder="Taille (A)"${m.protCat && sp && sp.protection != null ? ' readonly class="fromcat"' : ''}>
+            <input data-m="${m.id}" data-k="protMarque" value="${esc(m.protMarque)}" placeholder="Marque" list="marques-${m.id}" autocomplete="off"><datalist id="marques-${m.id}">${parType(PROT_MARQUES, m.protType).map(x => `<option value="${esc(x)}"></option>`).join('')}</datalist>
+            ${m.protCat && sp && sp.protection != null ? `<input data-m="${m.id}" data-k="protTaille" value="${esc(m.protTaille)}" placeholder="Taille (A)"${m.protCat && sp && sp.protection != null ? ' readonly class="fromcat"' : ''}>` : `<select data-m="${m.id}" data-k="protTaille" aria-label="Taille (A)"><option value="">Taille (A)</option>${(() => {
+              const liste = parType(PROT_TAILLES, m.protType).map(String);
+              if (m.protTaille && !liste.includes(String(m.protTaille))) liste.unshift(String(m.protTaille));
+              return liste.map(v => `<option value="${esc(v)}"${String(m.protTaille) === v ? ' selected' : ''}>${esc(v)} A</option>`).join('');
+            })()}</select>`}
             ${catCase(m, 'protCat', !!(sp && sp.protection != null), sp ? fmt(sp.protection) + ' A' : '')}
           </div>${(() => {
             const v = firstNum(m.protTaille), ref = sp ? sp.protection : null;
@@ -2592,6 +2699,22 @@ function machineCard(m, i, a){
         }).join('')}
       </div>`;
       })()}
+
+      ${isSecheur(m) ? paramSecheur(m) : `<div class="sect">Paramétrage</div>
+      <div class="grid param">
+        <div class="f span2"><label><span class="lt">Liaison</span></label><div style="display:flex;gap:8px">
+          ${[['liaisonPrim','Primaire'],['liaisonSec','Secondaire']].map(([k,t]) => `<label class="chk" style="flex:1;border:1px solid var(--line-2);border-radius:10px;padding:5px 12px"><input type="checkbox" data-m="${m.id}" data-k="${k}"${m[k]?' checked':''}><span>${t}</span></label>`).join('')}
+        </div></div>
+        ${[['pA','sdA'],['pB','sdB']].map(cles => `${cles.map((k, i) => `<div class="f"><label><span class="lt">${i ? 'SD' : k} <span class="u">bar</span></span></label><input class="num" inputmode="decimal" aria-label="${i ? 'SD ' + cles[0] : k}" data-m="${m.id}" data-k="${k}" value="${esc(m[k])}"></div>`).join('')}`).join('')}
+        ${[['modeLocal','Mode local'],['modeDist','Mode distance']].map(([k,t]) => `<div class="f"><label><span class="lt">${t}</span></label><select data-m="${m.id}" data-k="${k}"><option value="">Choisir…</option>${(k === 'modeDist' ? avecAjouts('modeDist', ['pA','pB','pA/pB Horloge','pA/pB SC2', ...(k === 'modeDist' ? ['Charge loc CD','Charge CD','pA/pB CD','pA/pB Séquenc'] : [])]) : ['pA','pB','pA/pB Horloge','pA/pB SC2', ...(k === 'modeDist' ? ['Charge loc CD','Charge CD','pA/pB CD','pA/pB Séquenc'] : [])]).map(o => `<option${m[k]===o?' selected':''}>${esc(o)}</option>`).join('')}</select></div>`).join('')}
+        <div class="f"><label><span class="lt">Mode de régulation</span></label><select data-m="${m.id}" data-k="modeReg"><option value="">Choisir…</option>${avecAjouts('modeReg', ['DUAL','QUADRO','VARIO','MONO (continu)','DYNAMIC']).map(o => `<option${m.modeReg===o?' selected':''}>${esc(o)}</option>`).join('')}</select></div>
+        ${isSFC(m) ? `<div class="f"><label><span class="lt">Valeur kp</span></label><input class="num" inputmode="decimal" data-m="${m.id}" data-k="kp" value="${esc(m.kp)}"></div><div class="f"><label><span class="lt">Valeur ki</span></label><input class="num" inputmode="decimal" data-m="${m.id}" data-k="ki" value="${esc(m.ki)}"></div>` : ''}
+        <div class="f"><label><span class="lt">Interface de communication</span></label><select data-m="${m.id}" data-k="commIf"><option value="">Choisir…</option>${['ND','Modbus TCP','Modbus RTU','Profibus','Profinet','DeviceNet','Ethernet IP','OPC UA','BACnet'].map(o => `<option${m.commIf===o?' selected':''}>${o}</option>`).join('')}</select></div>
+      </div>
+      <div class="grid g4">
+        <div class="f span2"><label><span class="lt">Configuration DI/AI</span></label>${blocIO(m, 'diList')}</div>
+        <div class="f span2"><label><span class="lt">Configuration DO/AO</span></label>${blocIO(m, 'doList')}</div>
+      </div>`}
 
       <div class="sect">Implantation de l'équipement</div>
       <div class="f implant-wrap">
@@ -2844,11 +2967,32 @@ function renderMachines(a){
     </div>`;
   }).join('') + (enAttente.length ? `<div class="group" id="machinesEnAttente">${enAttente.map(({m,i}) => machineCard(m,i,a)).join('')}</div>` : '');
 
+  const machineDe = id => S.machines.find(x => x.id === id);
+  box.querySelectorAll('[data-ioadd]').forEach(el => el.onclick = () => {
+    const m = machineDe(el.dataset.ioadd), k = el.dataset.list;
+    m[k] = [...(m[k] || []), {e:'', f:'', v:''}]; touch();
+  });
+  box.querySelectorAll('[data-iodel]').forEach(el => el.onclick = () => {
+    machineDe(el.dataset.iodel)[el.dataset.list].splice(+el.dataset.i, 1); touch();
+  });
+  box.querySelectorAll('[data-io]').forEach(el => {
+    const ligne = () => machineDe(el.dataset.io)[el.dataset.list][+el.dataset.i];
+    if (el.tagName === 'SELECT') el.onchange = () => {
+      const l = ligne();
+      l[el.dataset.col] = el.value;
+      if (el.dataset.col === 'f') l.v = '';
+      touch();
+    };
+    else {
+      el.oninput = () => { ligne().v = el.value; save(); };
+      el.onchange = () => { ligne().v = el.value; touch(); };
+    }
+  });
   box.querySelectorAll('[data-m]').forEach(el => {
     const m = S.machines.find(x => x.id === el.dataset.m);
     if (!m) return;
     const k = el.dataset.k;
-    if (el.type === 'checkbox') el.onchange = () => { m[k] = el.checked; if (!el.checked && /^(cableCat|protCat|courbeCat|ddrSensCat|ddrTypeCat)$/.test(k)) decocherCatalogue(m, k); touch(); };
+    if (el.type === 'checkbox') el.onchange = () => { m[k] = el.checked; if (el.checked && k === 'liaisonPrim') m.liaisonSec = false; if (el.checked && k === 'liaisonSec') m.liaisonPrim = false; if (!el.checked && /^(cableCat|protCat|courbeCat|ddrSensCat|ddrTypeCat)$/.test(k)) decocherCatalogue(m, k); touch(); };
     else if (el.tagName === 'BUTTON') el.onclick = () => { m[k] = (m[k] === el.dataset.v) ? '' : el.dataset.v; touch(); };
     else if (el.tagName === 'SELECT') el.onchange = () => {
       m[k] = el.value;
@@ -4461,7 +4605,7 @@ const ALIAS = { s_tech2:'s_tech', s_date2:'s_date' };
 
 /* pavé numérique pour les champs chiffrés. Les champs de section (calculateur) gardent leur fenêtre. */
 (function(){
-  const SEL = 'input[type="number"], input.imp-in[data-k^="dist"], #sfL, #sfW, #s_sap, #s_cs, input[data-k="emr"], input[data-k="protTaille"], input[data-k="protDdrSens"], input[data-k="p210"], input[data-k="cableUtil"]';
+  const SEL = 'input[type="number"], input.imp-in[data-k^="dist"], #sfL, #sfW, #s_sap, #s_cs, input[data-k="emr"], input[data-k="hTot"], input[data-k="hCharge"], input[data-k="protDdrSens"], input[data-k="p210"], input[data-k="cableUtil"], input[data-k="pA"], input[data-k="pB"], input[data-k="sdA"], input[data-k="sdB"], input[data-k="kp"], input[data-k="ki"]';
   const SECTION = '#s_surfmes, input[data-k="gaineMes"], input[data-c="c_gaineMes"]';
   const vise = t => !!(t && t.matches && t.matches(SEL) && !t.matches(SECTION) && !t.disabled && !t.readOnly);
   let ov = null, cible = null, val = '', neuf = true;
@@ -4499,6 +4643,7 @@ const ALIAS = { s_tech2:'s_tech', s_date2:'s_date' };
       <div class="sfhead" style="display:flex;align-items:center;gap:8px;padding:8px 8px 8px 12px;font-size:12.5px"><span class="nptit" style="flex:1"></span>
       <button type="button" data-np="annuler" aria-label="Fermer" style="background:none;border:0;color:#fff;font-size:22px;line-height:1;width:32px;height:32px;cursor:pointer">×</button></div>
       <div style="padding:10px;display:grid;grid-template-columns:repeat(3,1fr);gap:6px">
+      <div class="nppro" style="grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px"></div>
       <div class="sfres npval" aria-live="polite" style="grid-column:1/-1;font-size:18px;text-align:right;padding:6px 10px"></div>
       ${['1','2','3','4','5','6','7','8','9',',','0','⌫','±','C'].map(k => k === '±' ? b(k).replace('class="btn"', 'class="btn npsp"') : b(k)).join('')}
       <button type="button" class="btn primary" data-np="ok" style="min-height:40px;justify-content:center">Valider</button></div></div>`;
@@ -4518,6 +4663,13 @@ const ALIAS = { s_tech2:'s_tech', s_date2:'s_date' };
     /* câble posé : la touche x (4x70) remplace ± */
     const sp = q('.npsp'), cable = el.dataset.k === 'cableUtil';
     sp.dataset.np = sp.textContent = cable ? 'x' : '±';
+    const propos = /^dist[1-4]$/.test(el.dataset.k) ? ajouts(el.dataset.k) : [];
+    q('.nppro').replaceChildren(...propos.map(v => {
+      const bt = document.createElement('button');
+      bt.type = 'button'; bt.className = 'btn'; bt.textContent = v + ' mm';
+      bt.onclick = () => { val = v; valide(); };
+      return bt;
+    }));
     el.blur(); maj(); ov.classList.remove('hidden'); q('[data-np="ok"]').focus();
   };
   /* avant la prise de focus : empêche le clavier du téléphone de s'ouvrir */
@@ -5219,7 +5371,7 @@ async function importSheets(){
   if (nonNum.length) notes.push(`${nonNum.length} valeur(s) non numérique(s) dans une colonne de nombres, conservée(s) telle(s) quelle(s) : ${nonNum.slice(0, 3).join(' ; ')}${nonNum.length > 3 ? '…' : ''}`);
   if (utilises) notes.push(`${utilises} machine(s) du chantier en cours utilisent un modèle absent du Sheets et perdront leurs valeurs constructeur`);
   if (!confirm(`Remplacer le catalogue actuel par le Google Sheets (${cat.m.length} modèles : ${ajoutes} nouveau(x), ${retires} retiré(s)) ?` + (notes.length ? '\n\n' + notes.join('\n') : ''))) return;
-  CAT = completerColonnes(cat);
+  CAT = completerColonnes({ ...cat, l:CAT.l });
   await catSave('Catalogue importé depuis Google Sheets');
   fill('#admGamme', CAT.g, '', 'Toutes gammes'); ADM.gamme = '';
   catRefresh();
@@ -5259,15 +5411,56 @@ const USR = { list:null, filtre:'' };
 const usrDate = ms => ms ? new Date(+ms).toLocaleDateString('fr-FR') : '—';
 const usrMsg = t => { $('#usrMsg').textContent = t || ''; };
 
+const LISTES = [
+  ['modeDist','Mode distance'], ['modeReg','Mode de régulation'],
+  ['marqueF','Marques de fusible'], ['tailleF','Calibres de fusible (A)', true],
+  ['marqueD','Marques de disjoncteur'], ['tailleD','Calibres de disjoncteur (A)', true],
+  ['di','Affectation DI/AI'], ['do','Affectation DO/AO'],
+  ['dist1','Distance 1, gauche (mm)', true], ['dist2','Distance 2, devant (mm)', true],
+  ['dist3','Distance 3, droite (mm)', true], ['dist4','Distance 4, arrière (mm)', true],
+  ['reports','Report signalisation sécheur']
+];
+async function lstModifier(cle, valeurs){
+  CAT.l = { ...CAT.l, [cle]: valeurs };
+  await catSave('Liste enregistrée');
+  lstRender(); render();
+}
+function lstRender(){
+  const boite = $('#admLst');
+  boite.innerHTML = '<p style="margin:0 0 12px">Les valeurs ajoutées ici complètent les listes d’origine sur cet appareil. Pour les distances, elles apparaissent en boutons dans le pavé numérique.</p>'
+    + LISTES.map(([cle, titre, nombre]) => `<div data-cle="${cle}" style="padding:8px 0;border-top:1px solid #dde3ea">
+      <b>${titre}</b>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin:6px 0">${ajouts(cle).map((v, i) => `<button type="button" class="btn" data-ret="${i}" title="Retirer">${esc(v)} ×</button>`).join('') || '<span style="opacity:.6">Aucun ajout</span>'}</div>
+      <div style="display:flex;gap:6px"><input style="flex:1;max-width:320px;padding:6px 10px" maxlength="60" aria-label="Nouvelle valeur : ${titre}"${nombre ? ' inputmode="decimal"' : ''} placeholder="Nouvelle valeur"><button type="button" class="btn primary" data-plus>Ajouter</button></div>
+    </div>`).join('');
+  boite.querySelectorAll('[data-cle]').forEach(bloc => {
+    const cle = bloc.dataset.cle, champ = bloc.querySelector('input');
+    const nombre = !!LISTES.find(l => l[0] === cle)[2];
+    const ajouter = () => {
+      const v = champ.value.trim();
+      if (!v) return;
+      if (nombre && !/^\d+([.,]\d+)?$/.test(v)){ alert('Saisissez un nombre.'); return; }
+      if (!ajouts(cle).includes(v)) lstModifier(cle, [...ajouts(cle), v]);
+      champ.value = '';
+    };
+    bloc.querySelector('[data-plus]').onclick = ajouter;
+    champ.onkeydown = e => { if (e.key === 'Enter') ajouter(); };
+    bloc.querySelectorAll('[data-ret]').forEach(bt => bt.onclick = () =>
+      lstModifier(cle, ajouts(cle).filter((_, i) => i !== +bt.dataset.ret)));
+  });
+}
+
 function admView(v){
-  const u = v === 'usr';
-  document.querySelectorAll('#admOvl .cat-v').forEach(e => { e.hidden = u; });
+  const u = v === 'usr', l = v === 'lst';
+  document.querySelectorAll('#admOvl .cat-v').forEach(e => { e.hidden = u || l; });
   document.querySelectorAll('#admOvl .usr-v').forEach(e => { e.hidden = !u; });
-  $('#admTabCat').classList.toggle('on', !u);
+  $('#admLst').hidden = !l;
+  $('#admTabCat').classList.toggle('on', !u && !l);
+  $('#admTabLst').classList.toggle('on', l);
   $('#admTabUsr').classList.toggle('on', u);
-  $('#admTitle').textContent = u ? 'Accès utilisateurs' : 'Catalogue machines';
-  $('#admSub').textContent = u ? 'comptes autorisés à se connecter' : 'valeurs constructeur et données de ventilation';
-  if (u) usrLoad(); else admSyncTop();
+  $('#admTitle').textContent = u ? 'Accès utilisateurs' : (l ? 'Listes déroulantes' : 'Catalogue machines');
+  $('#admSub').textContent = u ? 'comptes autorisés à se connecter' : (l ? 'valeurs ajoutées aux champs' : 'valeurs constructeur et données de ventilation');
+  if (u) usrLoad(); else if (l) lstRender(); else admSyncTop();
 }
 
 function usrErr(err){
@@ -5336,6 +5529,7 @@ async function usrDelete(u){
 function usrWire(){
   $('#admTabCat').onclick = () => admView('cat');
   $('#admTabUsr').onclick = () => admView('usr');
+  $('#admTabLst').onclick = () => admView('lst');
   $('#usrSearch').oninput = e => { USR.filtre = e.target.value; usrRender(); };
   $('#usrRefresh').onclick = () => usrLoad();
   $('#usrTbl').addEventListener('click', e => {
@@ -5403,7 +5597,7 @@ function admWire(){
         const d = JSON.parse(rd.result);
         if (!d || !Array.isArray(d.m) || !Array.isArray(d.g) || !Array.isArray(d.f)) throw 0;
         if (!confirm(`Remplacer le catalogue actuel par ce fichier (${d.m.length} modèles) ?`)) return;
-        CAT = completerColonnes({ g:d.g, f:d.f, m:d.m, t:d.t || CAT.t });
+        CAT = completerColonnes({ g:d.g, f:d.f, m:d.m, t:d.t || CAT.t, l:d.l || CAT.l });
         await catSave('Catalogue importé');
         fill('#admGamme', CAT.g, '', 'Toutes gammes'); ADM.gamme = '';
         catRefresh();
@@ -5419,7 +5613,7 @@ function admWire(){
 /* ===================== démarrage ===================== */
 (async function init(){
   const cat = await Store.get('mer:catalogue');
-  if (cat){ try { const d = JSON.parse(cat); if (Array.isArray(d.m) && d.m.length) CAT = completerColonnes({ g:d.g, f:d.f, m:d.m, t:d.t || CAT.t }); } catch(e){} }
+  if (cat){ try { const d = JSON.parse(cat); if (Array.isArray(d.m) && d.m.length) CAT = completerColonnes({ g:d.g, f:d.f, m:d.m, t:d.t || CAT.t, l:d.l || CAT.l }); } catch(e){} }
   const code = await Store.get('mer:code');
   if (code) ADM.code = code;
   const ccd = await Store.get('mer:ccDanger');
