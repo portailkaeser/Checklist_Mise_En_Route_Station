@@ -1231,7 +1231,7 @@ input.miss:not(:disabled)::placeholder,textarea.miss:not(:disabled)::placeholder
     </div>
     <div class="adm-top cat-v" id="admTop" aria-hidden="true"><div id="admTopIn"></div></div>
     <div class="adm-body cat-v" id="admBody"><table class="adm-tbl" id="admTbl"></table></div>
-    <div class="adm-foot cat-v">
+    <div class="adm-foot">
       <button class="btn" id="admSheets" title="Met à jour le Google Sheets du catalogue avec le catalogue actuel (à défaut : copie + ouverture du Sheets pour coller)">Exporter vers Google Sheets</button>
       <button class="btn" id="admImportSheets" title="Remplace le catalogue actuel par le contenu du Google Sheets du catalogue">Importer depuis Google Sheets</button>
       <button class="btn" id="admImport">Importer un catalogue</button>
@@ -5217,11 +5217,12 @@ async function exportSheets(){
     try {
       const r = await postSupport({ jeton: MAIL_CONFIG.jeton, action: 'catalogue',
                                     nom: 'Catalogue machines', sheetId: CAT_SHEET.id,
-                                    onglet: CAT_SHEET.onglet, lignes: catTableBrut() }, 90000);
+                                    onglet: CAT_SHEET.onglet, lignes: catTableBrut(),
+                                    listes: listesTable() }, 90000);
       btn.disabled = false; btn.textContent = txt;
       if (r.lien){
         window.open(r.lien, '_blank', 'noopener');
-        if (r.id === CAT_SHEET.id) catStatus(`Google Sheets mis à jour (${r.modeles} modèles)`);
+        if (r.id === CAT_SHEET.id) catStatus(`Google Sheets mis à jour (${r.modeles} modèles` + (r.listes ? ' et onglet « Listes »)' : ') ; listes NON exportées : redéployez la Apps Script'));
         else catStatus(`La Apps Script n'est pas à jour : un NOUVEAU Sheets a été créé (${r.fichier}) au lieu de mettre à jour le classeur du catalogue`);
         return;
       }
@@ -5339,7 +5340,7 @@ async function lireSheets(){
     try {
       const r = await postSupport({ jeton: MAIL_CONFIG.jeton, action: 'catalogue_lire',
                                     sheetId: CAT_SHEET.id, onglet: CAT_SHEET.onglet }, 60000);
-      if (Array.isArray(r.lignes)) return r.lignes;
+      if (Array.isArray(r.lignes)) return { lignes: r.lignes, listes: r.listes };
     } catch(e){ /* script injoignable ou pas à jour : lecture directe */ }
   }
   const base = 'https://docs.google.com/spreadsheets/d/' + CAT_SHEET.id;
@@ -5352,7 +5353,7 @@ async function lireSheets(){
       if (!res.ok) continue;
       const t = await res.text();
       if (/^\s*<(!doctype|html)/i.test(t)) continue;          /* page de connexion : classeur non partagé */
-      return csvParse(t);
+      return { lignes: csvParse(t) };       /* lecture directe : les listes ne sont pas lues */
     } catch(e){}
   }
   throw new Error('lecture impossible. Vérifiez la connexion, que la Apps Script est à jour (action « catalogue_lire »), ou partagez le classeur en lecture « toute personne disposant du lien ».');
@@ -5361,8 +5362,8 @@ async function lireSheets(){
 async function importSheets(){
   const btn = $('#admImportSheets'), txt = btn.textContent;
   btn.disabled = true; btn.textContent = 'Lecture du Sheets…';
-  let res;
-  try { res = catDepuisLignes(await lireSheets()); }
+  let res, lst;
+  try { const lu = await lireSheets(); res = catDepuisLignes(lu.lignes); lst = listesDepuisLignes(lu.listes); }
   catch(e){ alert('Import depuis Google Sheets impossible : ' + e.message); return; }
   finally { btn.disabled = false; btn.textContent = txt; }
   const { cat, doublons, ignores, nonNum } = res;
@@ -5375,11 +5376,14 @@ async function importSheets(){
   if (ignores.length) notes.push(`${ignores.length} ligne(s) sans gamme ignorée(s) : ${ignores.slice(0, 5).join(' ; ')}${ignores.length > 5 ? '…' : ''}`);
   if (nonNum.length) notes.push(`${nonNum.length} valeur(s) non numérique(s) dans une colonne de nombres, conservée(s) telle(s) quelle(s) : ${nonNum.slice(0, 3).join(' ; ')}${nonNum.length > 3 ? '…' : ''}`);
   if (utilises) notes.push(`${utilises} machine(s) du chantier en cours utilisent un modèle absent du Sheets et perdront leurs valeurs constructeur`);
+  if (!lst.l) notes.push('Onglet « Listes » non lu : les listes de cet appareil sont conservées.');
+  else notes.push(`Listes : ${lst.ajoutes} valeur(s) ajoutée(s), ${lst.retirees} retirée(s)` + (lst.refus.length ? ` ; ignorées car non numériques : ${lst.refus.slice(0, 5).join(' ; ')}` : ''));
   if (!confirm(`Remplacer le catalogue actuel par le Google Sheets (${cat.m.length} modèles : ${ajoutes} nouveau(x), ${retires} retiré(s)) ?` + (notes.length ? '\n\n' + notes.join('\n') : ''))) return;
-  CAT = completerColonnes({ ...cat, l:CAT.l });
+  CAT = completerColonnes({ ...cat, l: lst.l || CAT.l });
   await catSave('Catalogue importé depuis Google Sheets');
   fill('#admGamme', CAT.g, '', 'Toutes gammes'); ADM.gamme = '';
   catRefresh();
+  if (!$('#admLst').hidden) lstRender();
 }
 
 function admOpen(){
@@ -5425,6 +5429,35 @@ const LISTES = [
   ['dist3','Distance 3, droite (mm)', true], ['dist4','Distance 4, arrière (mm)', true],
   ['reports','Report signalisation sécheur']
 ];
+/* onglet « Listes » du Google Sheets : une colonne par liste, titre en ligne 1 */
+function listesTable(){
+  const n = Math.max(0, ...LISTES.map(([cle]) => ajouts(cle).length));
+  return [LISTES.map(x => x[1]),
+          ...Array.from({ length:n }, (_, i) => LISTES.map(([cle]) => ajouts(cle)[i] ?? ''))];
+}
+/* colonne absente = liste conservée ; colonne présente mais vide = liste vidée */
+function listesDepuisLignes(lignes){
+  const res = { l:null, ajoutes:0, retirees:0, refus:[] };
+  if (!Array.isArray(lignes) || !lignes.length) return res;
+  const tete = lignes[0].map(hdrKey);
+  LISTES.forEach(([cle, titre, nombre]) => {
+    const j = tete.indexOf(hdrKey(titre));
+    if (j < 0) return;
+    const vals = [];
+    lignes.slice(1).forEach(ligne => {
+      const brut = ligne[j];
+      const v = (typeof brut === 'number' ? String(brut).replace('.', ',') : String(brut ?? '').trim()).slice(0, 60);
+      if (!v || vals.includes(v)) return;
+      if (nombre && !/^\d+([.,]\d+)?$/.test(v)) res.refus.push(v + ' (' + titre + ')');
+      else vals.push(v);
+    });
+    res.l = res.l || { ...CAT.l };
+    res.ajoutes += vals.filter(v => !ajouts(cle).includes(v)).length;
+    res.retirees += ajouts(cle).filter(v => !vals.includes(v)).length;
+    res.l[cle] = vals;
+  });
+  return res;
+}
 async function lstModifier(cle, valeurs){
   CAT.l = { ...CAT.l, [cle]: valeurs };
   await catSave('Liste enregistrée');
@@ -5432,7 +5465,7 @@ async function lstModifier(cle, valeurs){
 }
 function lstRender(){
   const boite = $('#admLst');
-  boite.innerHTML = '<p style="margin:0 0 12px">Les valeurs ajoutées ici complètent les listes d’origine sur cet appareil. Pour les distances, elles apparaissent en boutons dans le pavé numérique.</p>'
+  boite.innerHTML = '<p style="margin:0 0 12px">Les valeurs ajoutées ici complètent les listes d’origine. Elles sont enregistrées sur cet appareil : « Exporter vers Google Sheets » puis « Importer depuis Google Sheets » les transmet aux autres. Pour les distances, elles apparaissent en boutons dans le pavé numérique.</p>'
     + LISTES.map(([cle, titre, nombre]) => `<div data-cle="${cle}" style="padding:8px 0;border-top:1px solid #dde3ea">
       <b>${titre}</b>
       <div style="display:flex;flex-wrap:wrap;gap:6px;margin:6px 0">${ajouts(cle).map((v, i) => `<button type="button" class="btn" data-ret="${i}" title="Retirer">${esc(v)} ×</button>`).join('') || '<span style="opacity:.6">Aucun ajout</span>'}</div>
@@ -5460,6 +5493,7 @@ function admView(v){
   document.querySelectorAll('#admOvl .cat-v').forEach(e => { e.hidden = u || l; });
   document.querySelectorAll('#admOvl .usr-v').forEach(e => { e.hidden = !u; });
   $('#admLst').hidden = !l;
+  $('#admOvl .adm-foot').hidden = u;
   $('#admTabCat').classList.toggle('on', !u && !l);
   $('#admTabLst').classList.toggle('on', l);
   $('#admTabUsr').classList.toggle('on', u);
