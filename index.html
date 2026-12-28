@@ -1132,7 +1132,7 @@ input.miss:not(:disabled)::placeholder,textarea.miss:not(:disabled)::placeholder
           </div>
           <label class="chk"><input type="checkbox" data-chk="r_pente"><span>Pente du collecteur &gt; 1 % vers le traitement</span></label>
           <label class="chk"><input type="checkbox" data-chk="r_colcygne"><span>Col de cygne sur chaque point de purge</span></label>
-          <label class="chk"><input type="checkbox" data-chk="r_hauteur"><span>Hauteur conduite évacuation purgeur &lt; 5 m</span></label>
+          <label class="chk"><input type="checkbox" data-chk="r_hauteurSup"><span>Hauteur conduite évacuation purgeur &gt; 5 m</span></label>
           <div style="padding:6px 14px 6px 44px"><div class="f" style="display:flex;flex-direction:row;justify-content:flex-start;align-items:center;gap:10px"><label for="r_diampurg" style="margin:0;min-height:0"><span class="lt">Diamètre conduite d&#39;évacuation purgeur <span class="u">mm</span></span></label><input id="r_diampurg" type="number" step="1" style="width:110px"></div></div>
         </div>
       </div>
@@ -2051,7 +2051,7 @@ const blank = () => ({
   s_surfmes:'', s_grille:'', s_coef:'', s_remarques:'', s_observations:'', s_prononcee:'', s_danger:false, s_dangerTxt:'', s_drive:true, s_driveLien:'',
   r_liaison:'', r_liaisonok:'', r_compensateur:'', r_vanne:'', r_huile:'', r_niveau:'',
   r_collecteur:'', r_diamcoll:'', r_pente:'',
-  r_diampurg:'', r_colcygne:'', r_hauteur:'',
+  r_diampurg:'', r_colcygne:'', r_hauteurSup:'',
   r_vanneres:'', r_bypassres:'', r_vannesech:'', r_bypasssech:'', r_vannefilt:'', r_bypassfilt:'',
   machines: [],
   pid: { nodes: [], links: [] }
@@ -2513,7 +2513,7 @@ function analyse(){
   if (S.r_collecteur === 'Oui'){
     if (non('r_pente')) add('bad','racc','Collecteur de condensat sans pente supérieure à 1 % vers le traitement.');
     if (non('r_colcygne')) add('warn','racc','Col de cygne absent sur les points de purge.');
-    if (non('r_hauteur')) add('bad','racc','Conduite d\'évacuation du purgeur au-delà de 5 m de hauteur.');
+    if (S.r_hauteurSup === 'Oui') add('bad','racc','Conduite d\'évacuation du purgeur au-delà de 5 m de hauteur.');
   }
 
   const counts = { bad:F.filter(f=>f.sev==='bad').length, warn:F.filter(f=>f.sev==='warn').length };
@@ -3445,7 +3445,7 @@ function marqueVides(){
   /* contrôles avant mise sous tension non validés */
   zone.querySelectorAll('.chk').forEach(l => {
     const c = l.querySelector('input[type=checkbox]');
-    l.classList.toggle('miss', !!c && !c.checked);
+    l.classList.toggle('miss', !!c && !c.checked && c.dataset.chk !== 'r_hauteurSup');
   });
   /* le libellé passe au rouge dès qu'un champ de la case est vide */
   zone.querySelectorAll('.f').forEach(f => f.classList.toggle('miss', !!f.querySelector('.miss')));
@@ -4660,7 +4660,7 @@ function segments(){
    Les deux cases « liaison en sortie machine » s'excluent l'une l'autre (S.r_liaison). */
 /* la section est « entamée » dès qu'une case est cochée (ou une ancienne réponse « Non » reprise d'un dossier) */
 function raccDemarre(){
-  const cles = ['r_compensateur','r_vanne','r_huile','r_niveau','r_vanneres','r_bypassres','r_vannesech','r_bypasssech','r_vannefilt','r_bypassfilt','r_collecteur','r_pente','r_colcygne','r_hauteur'];
+  const cles = ['r_compensateur','r_vanne','r_huile','r_niveau','r_vanneres','r_bypassres','r_vannesech','r_bypasssech','r_vannefilt','r_bypassfilt','r_collecteur','r_pente','r_colcygne','r_hauteurSup'];
   return !!S.r_liaison || cles.some(k => S[k] === 'Oui' || S[k] === 'Non');
 }
 function cases(){
