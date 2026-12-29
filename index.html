@@ -956,6 +956,10 @@ input.miss:not(:disabled)::placeholder,textarea.miss:not(:disabled)::placeholder
 .pdf-print #panel-schema .card{break-inside:avoid !important;page-break-inside:avoid !important}
 .pdf-print #pidPrev{display:flex;flex-direction:column;align-items:stretch;min-width:0;overflow:visible}
 .pdf-print #pidPrev > img{max-width:100% !important;height:auto !important}
+.pdf-txt{border:1px solid #ccd3dd;border-radius:2px;padding:5px 7px;font-size:10.5px;line-height:1.45;color:#111;background:#fff}
+.pdf-l{white-space:pre-wrap;overflow-wrap:break-word}
+@media print{.pdf-l{break-inside:avoid}}
+@media screen and (max-width:640px){html:not(.pdf-print) main{padding-bottom:150px}}
 </style>
 </head>
 <body>
@@ -1167,9 +1171,6 @@ input.miss:not(:disabled)::placeholder,textarea.miss:not(:disabled)::placeholder
       <div class="card-body btnbar">
         <button class="btn primary" id="btnPrint">Aperçu PDF</button>
         <button class="btn" id="btnMail">Envoyer au support technique</button>
-        <button class="btn" id="btnJson">Exporter le dossier (.json)</button>
-        <button class="btn" id="btnImport">Rouvrir un dossier</button>
-        <input type="file" id="fileImport" accept=".json" class="hidden">
       </div>
       <div class="card-body" style="padding-top:0;padding-bottom:0">
         <div id="driveInfo" style="margin-top:0;font-weight:600">Créer un répertoire sur le Drive <small id="driveNom" style="font-weight:400;color:var(--muted,#64748b)"></small></div>
@@ -1196,8 +1197,9 @@ input.miss:not(:disabled)::placeholder,textarea.miss:not(:disabled)::placeholder
     <span class="save" id="saveState">—</span>
     <button class="btn" id="btnAdmin">Catalogue</button>
     <button class="btn" id="btnNew">Nouveau chantier</button>
-    <button class="btn" id="btnPrev">Précédent</button>
-    <button class="btn primary" id="btnNext">Suivant</button>
+    <button class="btn" id="btnJson">Exporter le dossier (.json)</button>
+    <button class="btn" id="btnImport">Rouvrir un dossier</button>
+    <input type="file" id="fileImport" accept=".json" class="hidden">
   </div>
 </div>
 
@@ -1240,8 +1242,8 @@ input.miss:not(:disabled)::placeholder,textarea.miss:not(:disabled)::placeholder
     <div class="adm-top cat-v" id="admTop" aria-hidden="true"><div id="admTopIn"></div></div>
     <div class="adm-body cat-v" id="admBody"><table class="adm-tbl" id="admTbl"></table></div>
     <div class="adm-foot">
-      <button class="btn" id="admSheets" title="Met à jour le Google Sheets du catalogue avec le catalogue actuel (à défaut : copie + ouverture du Sheets pour coller)">Exporter vers Google Sheets</button>
-      <button class="btn" id="admImportSheets" title="Remplace le catalogue actuel par le contenu du Google Sheets du catalogue">Importer depuis Google Sheets</button>
+      <button class="btn primary" id="admSheets" title="Envoie ce catalogue à tous les utilisateurs (administrateur)">Publier le catalogue</button>
+      <button class="btn" id="admImportSheets" title="Remplace le catalogue de cet appareil par le catalogue partagé">Recharger le catalogue partagé</button>
       <button class="btn" id="admImport">Importer un catalogue</button>
       <input type="file" id="admFile" accept=".json" class="hidden">
       <span class="msg" id="admMsg"></span>
@@ -1650,7 +1652,7 @@ function paginerPdf(travail, echelle){
   const racine = travail.prop.container.firstElementChild || travail.prop.container;
   const ratio = travail.prop.pageSize.inner.ratio;
   const H = Math.floor(Math.floor(travail.prop.container.getBoundingClientRect().width * echelle) * ratio) / echelle;
-  const SEL = '.card > h2, .ghead, .mhead, .sect, .sub, .implant, .f, .chk, .spec, .gauge, .finding, .tbl tr, #panel-schema .card, #pidPrev svg, #pidPrev img, img';
+  const SEL = '.card > h2, .ghead, .mhead, .sect, .sub, .implant, .f, .chk, .spec, .gauge, .finding, .tbl tr, .pdf-l, #panel-schema .card, #pidPrev svg, #pidPrev img, img';
   const TITRE = 'h2, h3, h4, .ghead, .mhead, .sect, .sub';
   for (let n = 0; n < 400; n++){
     const y0 = travail.prop.container.getBoundingClientRect().top;
@@ -1686,6 +1688,44 @@ function paginerPdf(travail, echelle){
   }
 }
 
+/* html2canvas écrit le contenu d'un <textarea> sur une seule ligne, coupée au bord :
+   on le remplace, le temps du PDF ou de l'impression, par un bloc de texte qui
+   revient à la ligne. Une ligne saisie = un bloc, pour ne pas la trancher entre
+   deux pages. */
+function deplierTextes(){
+  const poses = [...document.querySelectorAll('main textarea')].filter(t => t.value.trim()).map(t => {
+    const bloc = document.createElement('div');
+    bloc.className = 'pdf-txt';
+    t.value.replace(/\s+$/, '').split('\n').forEach(ligne => {
+      const l = document.createElement('div');
+      l.className = 'pdf-l';
+      l.textContent = ligne.trim() ? ligne : '\u00a0';
+      bloc.appendChild(l);
+    });
+    t.after(bloc);
+    const avant = t.style.display;
+    t.style.display = 'none';
+    return [t, bloc, avant];
+  });
+  return () => poses.forEach(([t, bloc, avant]) => { bloc.remove(); t.style.display = avant; });
+}
+let replierImpression = null;
+window.addEventListener('beforeprint', () => {
+  if (!replierImpression) replierImpression = deplierTextes();
+});
+window.addEventListener('afterprint', () => {
+  if (replierImpression){ replierImpression(); replierImpression = null; }
+});
+
+/* netteté maximale sans dépasser la taille de canevas acceptée par l'appareil */
+function echellePdf(boite, voulue){
+  const r = boite.getBoundingClientRect();
+  const mobile = /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent) || navigator.maxTouchPoints > 1;
+  const aireMax = mobile ? 15e6 : 60e6;
+  const h = r.height * 1.15;   /* marge pour les cales de pagination */
+  return Math.max(1.4, Math.min(voulue, Math.sqrt(aireMax / (r.width * h)), 30000 / h));
+}
+
 async function genererPdfBlob(echelle){
   if (typeof html2pdf === 'undefined'){
     throw new Error("bibliothèque PDF non chargée : le fichier index.html a été tronqué ou modifié, récupérez-en une copie intacte.");
@@ -1702,12 +1742,13 @@ async function genererPdfBlob(echelle){
      blanche. On remonte donc en haut avant la capture, puis on restaure. */
   const yAvant = window.pageYOffset || 0;
   window.scrollTo(0, 0);
+  const replier = deplierTextes();
   const restaurerStyles = activerFiltreStyles();
   try {
     const opt = {
       margin: 8,
       filename: nomFichier('pdf'),
-      image: { type:'jpeg', quality:0.92 },
+      image: { type:'jpeg', quality:0.95 },
       html2canvas: { scale: echelle || 2, useCORS:true, backgroundColor:'#ffffff', logging:false, scrollX:0, scrollY:0 },
       jsPDF: { unit:'mm', format:'a4', orientation:'portrait', compress:true },
       /* on ne protège plus que les petits blocs : interdire la coupure des
@@ -1719,6 +1760,8 @@ async function genererPdfBlob(echelle){
     try {
       await travail.toContainer();
       calerPdf(travail);
+      opt.html2canvas.scale = echellePdf(travail.prop.container, echelle || 2);
+      travail.opt.html2canvas.scale = opt.html2canvas.scale;
       paginerPdf(travail, opt.html2canvas.scale);
       await travail.toCanvas();
       travail.prop.canvas = rognerCanvas(travail.prop.canvas, opt.html2canvas.scale);
@@ -1726,10 +1769,12 @@ async function genererPdfBlob(echelle){
     } catch(e){
       /* si la version de html2pdf n'expose pas les étapes intermédiaires,
          on retombe sur la génération standard (avec ses pages blanches) */
+      opt.html2canvas.scale = Math.min(2, echelle || 2);
       return await html2pdf().set(opt).from($('main')).outputPdf('blob');
     }
   } finally {
     restaurerStyles();
+    replier();
     document.documentElement.classList.remove('pdf-print');
     reperes.forEach(([e, v]) => { e.placeholder = v; });
     window.scrollTo(0, yAvant);
@@ -1885,7 +1930,7 @@ async function envoyerSupport(){
     msg.textContent = 'Génération du PDF…';
     let blob;
     try {
-      blob = await genererPdfBlob(2);
+      blob = await genererPdfBlob(3);
     } catch(e1){
       /* seconde chance en qualité réduite : sur mobile, l'échec vient le plus
          souvent de la taille du canevas plutôt que du contenu lui-même. */
@@ -2411,7 +2456,8 @@ function analyse(){
     else if (m.cableMat === 'Cuivre' && cu !== null && cp !== null && cu < cp)
       add('bad','machines',`Câble posé en ${esc(m.cableUtil)} contre ${esc(sp.cable)} préconisé : section insuffisante.`, tag);
 
-    controleDist(m).filter(d => d.ecart).forEach(d => add('warn','machines',isSecheur(m) ? `Incohérence : ${d.t}, ${m[d.k]} mm insuffisants.` : `${d.t} : ${m[d.k]} mm, inférieure aux ${d.ref} mm préconisés.`, tag));
+    const dist = controleDist(m).filter(d => d.ecart);
+    if (dist.length) add('warn','machines', 'Distances insuffisantes autour de la machine : ' + dist.map(d => `${d.t} ${m[d.k]} mm` + (isSecheur(m) ? '' : ` (${d.ref} mm préconisés)`)).join(' ; ') + '.', tag);
     const pu = firstNum(m.protTaille), pp = sp ? sp.protection : null;
     if (!m.protType && !m.protMarque && !m.protTaille) add('warn','machines','Protection installée non relevée.', tag);
     else {
@@ -3411,7 +3457,7 @@ async function apercuPdf(){
   pdfEtat('Génération du PDF…');
   try {
     let blob;
-    try { blob = await genererPdfBlob(2); }
+    try { blob = await genererPdfBlob(3); }
     catch(e1){ pdfEtat('Génération du PDF (qualité réduite)…'); blob = await genererPdfBlob(1.4); }
     PDF_BLOB = new Blob([blob], {type:'application/pdf'});
     PDF_URL = URL.createObjectURL(PDF_BLOB);
@@ -4903,11 +4949,6 @@ function go(tab){
   TAB = tab;
   render();
   window.scrollTo({top:0, behavior:'smooth'});
-  const i = TABS.findIndex(t => t[0] === TAB);
-  $('#btnPrev').disabled = i === 0;
-  /* sur la dernière étape, le bouton de navigation disparaît : l'impression se lance
-     depuis le bouton « Aperçu PDF » de la section 12 */
-  $('#btnNext').classList.toggle('hidden', i === TABS.length-1);
 }
 
 /* ===================== persistance ===================== */
@@ -5213,8 +5254,6 @@ function wire(){
   $('#btnMail').onclick = envoyerSupport;
   pjWire();
   $('#btnNew').onclick = () => { if (confirm('Fermer ce dossier et repartir d\'une fiche vierge ?')) { S = blank(); seq = 1; paint(); const mo = $('#m_ordre'); if (mo){ mo.textContent = ''; mo.className = 'msg'; } go('station'); save(); } };
-  $('#btnPrev').onclick = () => { const i = TABS.findIndex(t=>t[0]===TAB); if (i>0) go(TABS[i-1][0]); };
-  $('#btnNext').onclick = () => { const i = TABS.findIndex(t=>t[0]===TAB); if (i<TABS.length-1) go(TABS[i+1][0]); };
   $('#btnJson').onclick = () => download(nomFichier('json'), JSON.stringify(S,null,2), 'application/json');
   $('#btnImport').onclick = () => $('#fileImport').click();
   $('#fileImport').onchange = e => {
@@ -5255,10 +5294,13 @@ function etatRow(r){
 function catStatus(msg){
   const n = CAT.m.filter(r => etatRow(r)).length;
   $('#admMsg').textContent = (msg ? msg + ' — ' : '') +
+    (CAT_PART.modifie ? 'NON PUBLIÉ — ' : '') +
     (n ? `${n} modèle${n>1?'s':''} personnalisé${n>1?'s':''}` : 'catalogue d\'origine, aucune modification');
 }
 async function catSave(msg){
   await Store.set('mer:catalogue', JSON.stringify(CAT));
+  CAT_PART.modifie = true;
+  await Store.set('mer:catModifie', '1');
   catStatus(msg || 'Enregistré');
 }
 function catRefresh(){ admRender(); render(); }
@@ -5366,45 +5408,84 @@ function copierTexte(t){
   ta.remove();
   return ok;
 }
-async function exportSheets(){
-  const btn = $('#admSheets');
-  /* 1) création directe du Google Sheets dans le Drive via la Apps Script */
-  if (navigator.onLine !== false && MAIL_CONFIG.url){
-    const txt = btn.textContent;
-    btn.disabled = true; btn.textContent = 'Création du Sheets…';
-    try {
-      const r = await postSupport({ jeton: MAIL_CONFIG.jeton, action: 'catalogue',
-                                    nom: 'Catalogue machines', sheetId: CAT_SHEET.id,
-                                    onglet: CAT_SHEET.onglet, lignes: catTableBrut(),
-                                    listes: listesTable() }, 90000);
-      btn.disabled = false; btn.textContent = txt;
-      if (r.lien){
-        window.open(r.lien, '_blank', 'noopener');
-        if (r.id === CAT_SHEET.id) catStatus(`Google Sheets mis à jour (${r.modeles} modèles` + (r.listes ? ' et onglet « Listes »)' : ') ; listes NON exportées : redéployez la Apps Script'));
-        else catStatus(`La Apps Script n'est pas à jour : un NOUVEAU Sheets a été créé (${r.fichier}) au lieu de mettre à jour le classeur du catalogue`);
-        return;
+/* ===================== catalogue partagé =====================
+   Le Google Sheets du catalogue est la référence commune. Chaque appareil le
+   recharge à l'ouverture et garde une copie pour le hors connexion. Seul un
+   administrateur peut publier (contrôle fait par la Apps Script). */
+const CAT_PART = { modifie:false, encours:false };
+function catSignature(c){
+  return JSON.stringify([
+    c.m.map(r => [c.g[r[8]] ?? '', c.f[r[9]] ?? '', ...[0,1,2,3,4,5,6,7,10,11,12,13,14,15,16,17,18,19].map(i => String(r[i] ?? ''))]),
+    LISTES.map(([cle]) => ((c.l || {})[cle] || []).map(String))
+  ]);
+}
+async function catLirePartage(){
+  const lu = await lireSheets();
+  const res = catDepuisLignes(lu.lignes), lst = listesDepuisLignes(lu.listes);
+  return completerColonnes({ ...res.cat, l: lst.l || CAT.l });
+}
+async function catMarquerPartage(){
+  CAT_PART.modifie = false;
+  await Store.set('mer:catModifie', '');
+  await Store.set('mer:catPartage', catSignature(CAT));
+}
+async function catPartageCharger(){
+  if (CAT_PART.encours || navigator.onLine === false) return;
+  CAT_PART.encours = true;
+  try {
+    if (await Store.get('mer:catModifie')){ CAT_PART.modifie = true; return; }
+    const partage = await catLirePartage();
+    if (CAT_PART.modifie) return;                       /* modifié pendant la lecture */
+    const connu = await Store.get('mer:catPartage'), local = await Store.get('mer:catalogue');
+    const sig = catSignature(partage);
+    if (sig !== catSignature(CAT)){
+      if (!connu && local){
+        /* premier partage sur un appareil qui a son propre catalogue : rien n'est écrasé sans accord */
+        await Store.set('mer:catalogue_avant_partage', local);
+        if (!confirm('Le catalogue est désormais partagé, et celui de cet appareil est différent.\n\nOK : utiliser le catalogue partagé (recommandé).\nAnnuler : garder celui de cet appareil (responsable du catalogue, avant sa première publication).')){
+          CAT_PART.modifie = true;
+          await Store.set('mer:catModifie', '1');
+          return;
+        }
       }
-    } catch(e){
-      btn.disabled = false; btn.textContent = txt;
-      catStatus('Mise à jour du Sheets impossible (' + e.message + ') : copie dans le presse-papiers');
+      CAT = partage;
+      await Store.set('mer:catalogue', JSON.stringify(CAT));
+      ADM.gamme = '';
+      fill('#admGamme', CAT.g, '', 'Toutes gammes');
+      catRefresh();
+      if (!$('#admLst').hidden) lstRender();
+      if (!$('#admOvl').hidden) catStatus('Catalogue partagé mis à jour');
     }
-    btn.disabled = false; btn.textContent = txt;
-  }
-  /* 2) repli : copie + Sheets vierge */
-  const tab = catTable();
-  const tsv = tab.map(l => l.map(v => {
-    v = v.replace(/[\t\r\n]+/g, ' ');
-    return /"/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
-  }).join('\t')).join('\n');
-  if (copierTexte(tsv)){
-    window.open(catSheetUrl(), '_blank', 'noopener');
-    catStatus(`${CAT.m.length} modèles copiés : dans le Google Sheets du catalogue, sélectionnez A1 puis collez (Ctrl+V)`);
-  } else {
-    const csv = '\ufeff' + tab.map(l => l.map(v => '"' + v.replace(/"/g, '""') + '"').join(',')).join('\r\n');
-    download('catalogue_machines.csv', csv, 'text/csv;charset=utf-8');
-    window.open(catSheetUrl(), '_blank', 'noopener');
-    catStatus('Copie impossible : fichier CSV téléchargé, à importer dans le Sheets (Fichier > Importer > Remplacer la feuille)');
-  }
+    await Store.set('mer:catPartage', sig);
+  } catch(e){
+    console.warn('Catalogue partagé non chargé : ' + e.message);
+    if (!$('#admOvl').hidden) catStatus('Catalogue partagé injoignable : copie de cet appareil');
+  } finally { CAT_PART.encours = false; }
+}
+window.addEventListener('online', () => catPartageCharger());
+
+async function publierCatalogue(){
+  const btn = $('#admSheets'), txt = btn.textContent;
+  btn.disabled = true; btn.textContent = 'Publication…';
+  try {
+    const idToken = window.MER_AUTH ? await window.MER_AUTH.token() : '';
+    if (!idToken) throw new Error('session expirée, reconnectez-vous');
+    let avis = '';
+    try {
+      const connu = await Store.get('mer:catPartage');
+      const actuel = catSignature(await catLirePartage());
+      if (connu && actuel !== connu) avis = '\n\nAttention : le catalogue partagé a changé depuis votre dernier chargement. Ces changements seront écrasés.';
+    } catch(e){}
+    if (!confirm(`Publier ce catalogue (${CAT.m.length} modèles) pour tous les utilisateurs ?` + avis)) return;
+    const r = await postSupport({ jeton: MAIL_CONFIG.jeton, action: 'catalogue', idToken,
+                                  sheetId: CAT_SHEET.id, onglet: CAT_SHEET.onglet,
+                                  lignes: catTableBrut(), listes: listesTable() }, 90000);
+    await catMarquerPartage();
+    catStatus(`Catalogue publié (${r.modeles} modèles)`);
+  } catch(e){
+    catStatus('Publication impossible : ' + e.message);
+    alert('Publication impossible : ' + e.message);
+  } finally { btn.disabled = false; btn.textContent = txt; }
 }
 
 /* ===================== import depuis Google Sheets =====================
@@ -5538,7 +5619,9 @@ async function importSheets(){
   else notes.push(`Listes : ${lst.ajoutes} valeur(s) ajoutée(s), ${lst.retirees} retirée(s)` + (lst.refus.length ? ` ; ignorées car non numériques : ${lst.refus.slice(0, 5).join(' ; ')}` : ''));
   if (!confirm(`Remplacer le catalogue actuel par le Google Sheets (${cat.m.length} modèles : ${ajoutes} nouveau(x), ${retires} retiré(s)) ?` + (notes.length ? '\n\n' + notes.join('\n') : ''))) return;
   CAT = completerColonnes({ ...cat, l: lst.l || CAT.l });
-  await catSave('Catalogue importé depuis Google Sheets');
+  await catSave('Catalogue partagé rechargé');
+  await catMarquerPartage();
+  catStatus('Catalogue partagé rechargé');
   fill('#admGamme', CAT.g, '', 'Toutes gammes'); ADM.gamme = '';
   catRefresh();
   if (!$('#admLst').hidden) lstRender();
@@ -5549,6 +5632,7 @@ function admOpen(){
   $('#admOvl').hidden = false;
   admView('cat');
   admRender(); catStatus(''); admSyncTop();
+  catPartageCharger();
 }
 
 /* barre de défilement horizontale du haut, synchronisée avec celle du tableau */
@@ -5781,7 +5865,7 @@ function admWire(){
     ADM.code = b.trim(); await Store.set('mer:code', ADM.code);
     alert('Code modifié.');
   };
-  $('#admSheets').onclick = () => exportSheets();
+  $('#admSheets').onclick = () => publierCatalogue();
   $('#admImportSheets').onclick = () => importSheets();
   $('#admImport').onclick = () => $('#admFile').click();
   $('#admFile').onchange = e => {
@@ -5830,6 +5914,7 @@ function admWire(){
   surveillerReseau();
   await majFileUI();
   viderFileEnvoi();
+  catPartageCharger();
   /* si le fichier est servi par un site (http/https) plutôt qu'ouvert en
      local, on enregistre un service worker pour que l'adresse reste
      accessible hors connexion. Absent ou en échec : sans conséquence. */
@@ -6128,6 +6213,30 @@ function admWire(){
   });
   new MutationObserver(deplacer).observe(document.body, { childList:true, subtree:true });
   deplacer();
+})();
+</script>
+<script id="zones-auto">
+/* les zones de texte prennent la hauteur de leur contenu (saisie, dossier rouvert, changement de largeur) */
+(function(){
+  const natif = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value');
+  document.querySelectorAll('main textarea').forEach(t => {
+    const ajuster = () => {
+      if (!t.offsetWidth) return;               /* onglet masqué : ajusté à son affichage */
+      const y = window.scrollY;
+      t.style.height = 'auto';
+      t.style.height = (t.scrollHeight + t.offsetHeight - t.clientHeight) + 'px';
+      window.scrollTo(window.scrollX, y);
+    };
+    Object.defineProperty(t, 'value', { configurable:true,
+      get(){ return natif.get.call(this); },
+      set(v){ natif.set.call(this, v); ajuster(); } });
+    t.addEventListener('input', ajuster);
+    let largeur = 0;
+    if (window.ResizeObserver) new ResizeObserver(() => {
+      if (t.offsetWidth !== largeur){ largeur = t.offsetWidth; requestAnimationFrame(ajuster); }
+    }).observe(t);
+    ajuster();
+  });
 })();
 </script>
 </body>
