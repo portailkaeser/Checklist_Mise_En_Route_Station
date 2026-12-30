@@ -961,6 +961,14 @@ input.miss:not(:disabled)::placeholder,textarea.miss:not(:disabled)::placeholder
 @media print{.pdf-l{break-inside:avoid}}
 @media screen and (max-width:640px){html:not(.pdf-print) main{padding-bottom:150px}}
 </style>
+<style>
+/* Machines : trois tailles de texte (écran uniquement) : 14 titre, 12 contenu, 11 aide */
+@media screen{
+html:not(.pdf-print) #panel-machines .mhead .t{font-size:14px}
+html:not(.pdf-print) #panel-machines .f label,html:not(.pdf-print) #panel-machines .f input,html:not(.pdf-print) #panel-machines .f select,html:not(.pdf-print) #panel-machines .f textarea,html:not(.pdf-print) #panel-machines .f input.num,html:not(.pdf-print) #panel-machines .f input[type=number],html:not(.pdf-print) #panel-machines .f .multi > *,html:not(.pdf-print) #panel-machines .spec,html:not(.pdf-print) #panel-machines .chk,html:not(.pdf-print) #panel-machines .cat,html:not(.pdf-print) #panel-machines .btn,html:not(.pdf-print) #panel-machines .sect,html:not(.pdf-print) #panel-machines .dchk,html:not(.pdf-print) #panel-machines .implant .imp-in,html:not(.pdf-print) #panel-machines .mbody b,html:not(.pdf-print) #panel-machines .ghead h3,html:not(.pdf-print) #panel-machines .common > h4,html:not(.pdf-print) #panel-machines .note{font-size:12px}
+html:not(.pdf-print) #panel-machines .f .msg,html:not(.pdf-print) #panel-machines .f .msg b,html:not(.pdf-print) #panel-machines .f label .u,html:not(.pdf-print) #panel-machines .spec .tag,html:not(.pdf-print) #panel-machines .chk .state,html:not(.pdf-print) #panel-machines .mhead .n,html:not(.pdf-print) #panel-machines .mhead .cool,html:not(.pdf-print) #panel-machines .mhead .st,html:not(.pdf-print) #panel-machines .mhead button.x,html:not(.pdf-print) #panel-machines .ghead .gn,html:not(.pdf-print) #panel-machines .common > h4 .hint{font-size:11px}
+}
+</style>
 </head>
 <body>
 <header class="topbar">
@@ -2917,12 +2925,12 @@ function machineCard(m, i, a){
         </div>
         </div>
         ${(() => {
-          const sech = isSecheur(m), c = controleDist(m).filter(d => d.ref !== '' && (!sech || d.ecart));
+          const c = controleDist(m).filter(d => d.ref !== '');
           if (!c.length) return '';
           return `<div style="flex:1 1 220px;max-width:340px;border:1px solid var(--line-2);border-radius:10px;padding:10px 12px">
-            <label><span class="lt">${sech ? 'Contrôle des distances' : 'Distances préconisées (minimum)'}</span></label>
-            ${sech ? '' : c.map(d => `<div class="msg">${d.t} : <b>${esc(d.ref)} mm</b></div>`).join('')}
-            ${c.filter(d => d.ecart).map(d => `<div class="msg bad">Incohérence : ${d.t}, ${esc(m[d.k])} mm ${sech ? 'insuffisants' : `relevés pour ${esc(d.ref)} mm minimum`}.</div>`).join('')}
+            <label><span class="lt">Distances préconisées (minimum)</span></label>
+            ${c.map(d => `<div class="msg">${d.t} : <b>${esc(d.ref)} mm</b></div>`).join('')}
+            ${c.filter(d => d.ecart).map(d => `<div class="msg bad">Incohérence : ${d.t}, ${esc(m[d.k])} mm relevés pour ${esc(d.ref)} mm minimum.</div>`).join('')}
           </div>`;
         })()}
         </div>
@@ -4418,7 +4426,7 @@ function editRep(id){
   if (r && P().nodes.some(o => o.id !== id && t[o.id] === r)) pidMsg('Attention : le repère ' + r + ' est déjà utilisé par un autre composant.', 'warn');
 }
 function listeComp(p){ const t = reperes(p); return p.nodes.filter(n => n.t !== 'reseau').map(n => ({ n, rep: t[n.id] || '\u2014' })); }
-const sigListe = L => L.map(x => x.n.id + '|' + x.rep + '|' + x.n.l + '|' + (x.n.ref || '') + '|' + (x.n.sn || '') + '|' + (x.n.fab || '')).join(';');
+const sigListe = L => L.map(x => x.n.id + '|' + x.rep + '|' + x.n.l + '|' + (x.n.ref || '') + '|' + (x.n.sn || '') + '|' + (x.n.nid || '') + '|' + (x.n.fab || '')).join(';');
 let lstSig = '';
 function lst(force){
   const el = document.getElementById('pidList'); if (!el) return;
@@ -4427,16 +4435,16 @@ function lst(force){
   const nb = {}; L.forEach(x => { if (x.rep !== '\u2014') nb[x.rep] = (nb[x.rep] || 0) + 1; });
   const inp = (n, k, ph) => `<input type="text" data-f="${k}" data-id="${esc(n.id)}" value="${esc(n[k] || '')}" placeholder="${esc(ph)}" autocomplete="off">`;
   const repIn = x => { const d = nb[x.rep] > 1; return `<input type="text" data-f="rep" data-id="${esc(x.n.id)}" value="${esc(x.rep === '\u2014' ? '' : x.rep)}" placeholder="\u2014" autocomplete="off" title="${d ? 'Repère en double' : 'Modifier le repère'}" style="width:52px;font-weight:700;text-transform:uppercase${d ? ';border-color:#DC2626;background:#FEF2F2' : ''}">`; };
-  el.innerHTML = L.length ? '<div class="pidlt">Composants de l\u2019installation</div><table><thead><tr><th>Rep.</th><th>Composant</th><th>R\u00e9f\u00e9rence</th><th>N\u00b0 de s\u00e9rie</th><th>Fabricant</th></tr></thead><tbody>'
-    + L.map(x => `<tr><td>${repIn(x)}</td><td>${inp(x.n, 'l', 'Composant')}</td><td>${inp(x.n, 'ref', '')}</td><td>${inp(x.n, 'sn', '')}</td><td>${inp(x.n, 'fab', '')}</td></tr>`).join('') + '</tbody></table>' : '';
+  el.innerHTML = L.length ? '<div class="pidlt">Composants de l\u2019installation</div><table><thead><tr><th>Rep.</th><th>Composant</th><th>R\u00e9f\u00e9rence</th><th>N\u00b0 de s\u00e9rie</th><th>N\u00b0 id</th><th>Fabricant</th></tr></thead><tbody>'
+    + L.map(x => `<tr><td>${repIn(x)}</td><td>${inp(x.n, 'l', 'Composant')}</td><td>${inp(x.n, 'ref', '')}</td><td>${inp(x.n, 'sn', '')}</td><td>${inp(x.n, 'nid', '')}</td><td>${inp(x.n, 'fab', '')}</td></tr>`).join('') + '</tbody></table>' : '';
 }
 function listePdf(p, opt){
   const L = listeComp(p); if (!L.length) return '';
   const left = !!(opt && opt.align === 'left'), full = !!(opt && opt.full);
   const td = 'border:1px solid #CBD5E1;padding:1.5px 5px;font-size:8px;line-height:1.2';
   const tbl = arr => '<table style="border-collapse:collapse;width:100%"><thead><tr>'
-    + ['Rep.', 'Composant', 'R\u00e9f\u00e9rence', 'N\u00b0 de s\u00e9rie', 'Fabricant'].map(h => `<th style="${td};background:#F1F5F9;text-align:left">${h}</th>`).join('') + '</tr></thead><tbody>'
-    + arr.map(x => `<tr><td style="${td};white-space:nowrap"><b>${esc(x.rep)}</b></td><td style="${td};text-align:left">${esc(x.n.l)}</td><td style="${td};text-align:left">${esc(x.n.ref || '')}</td><td style="${td};text-align:left">${esc(x.n.sn || '')}</td><td style="${td};text-align:left">${esc(x.n.fab || '')}</td></tr>`).join('') + '</tbody></table>';
+    + ['Rep.', 'Composant', 'R\u00e9f\u00e9rence', 'N\u00b0 de s\u00e9rie', 'N\u00b0 id', 'Fabricant'].map(h => `<th style="${td};background:#F1F5F9;text-align:left">${h}</th>`).join('') + '</tr></thead><tbody>'
+    + arr.map(x => `<tr><td style="${td};white-space:nowrap"><b>${esc(x.rep)}</b></td><td style="${td};text-align:left">${esc(x.n.l)}</td><td style="${td};text-align:left">${esc(x.n.ref || '')}</td><td style="${td};text-align:left">${esc(x.n.sn || '')}</td><td style="${td};text-align:left">${esc(x.n.nid || '')}</td><td style="${td};text-align:left">${esc(x.n.fab || '')}</td></tr>`).join('') + '</tbody></table>';
   const deuxCol = L.length > 7, mid = Math.ceil(L.length / 2);
   const corps = deuxCol
     ? `<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start">${tbl(L.slice(0, mid))}${tbl(L.slice(mid))}</div>`
@@ -4469,7 +4477,7 @@ function init(){
     + '#pidBar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 14px;border-bottom:1px solid var(--line);background:#fff}'
     + '#pidBar .hint{font-size:12px;color:var(--ink-2);flex:1 1 320px}'
     + '#pidBar .btn[hidden]{display:none}'
-    + '#pidList{margin:0 auto 12px 14px;max-width:520px;width:100%}#pidList .pidlt{font:700 10.5px var(--sans);margin:2px 0 3px}'
+    + '#pidList{margin:0 auto 12px 14px;max-width:620px;width:100%}#pidList .pidlt{font:700 10.5px var(--sans);margin:2px 0 3px}'
     + '#pidList table{width:100%;border-collapse:collapse;font-size:10px;line-height:1.2}#pidList th,#pidList td{border:1px solid var(--line-2);padding:1px 4px;text-align:left}'
     + '#pidList th{background:#F1F5F9;font-weight:600}#pidList input{width:100%;min-width:0;box-sizing:border-box;border:1px solid transparent;background:#fff;padding:1px 3px;font:10px var(--sans);border-radius:4px}'
     + '#pidList input:focus{outline:none;border-color:var(--accent-2);background:#FFFBEB}#pidBar .pidlg{flex:1 1 100%;margin:0}#pidCv{overflow:auto;padding:12px 14px}';
